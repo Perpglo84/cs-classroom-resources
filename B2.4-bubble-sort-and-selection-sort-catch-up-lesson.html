@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorting Catch-Up: Bubble Sort and Selection Sort</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#f5f3ee; --card:#ffffff; --ink:#1c2430; --muted:#5d6876; --line:#dcd8cf; --soft:#efece5;
+  --accent:#2457c5; --accent-soft:#e3ebfb;
+  --cmp:#2457c5; --cmp-soft:#dfe8fb;
+  --swap:#c2410c; --swap-soft:#fde4d8;
+  --min:#7c3aed; --min-soft:#ede4fd;
+  --done:#15803d; --done-soft:#dcf3e3;
+  --warn:#b91c1c; --warn-soft:#fde2e2;
+  --gold:#b7791f; --gold-soft:#fdf1d8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:17px;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}
+p code,li code,td code,.msg code,.why code{background:var(--soft);padding:1px 5px;border-radius:5px}
+
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+@media (max-width:900px){.app{grid-template-columns:1fr}.side{position:static!important;height:auto!important}}
+.side{background:#1c2430;color:#e8ecf1;padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.side h1{font-size:20px;margin:0 0 4px;line-height:1.2}
+.side .syl{font-size:13px;color:#9fb0c3;margin-bottom:18px}
+.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
+.steps button{width:100%;text-align:left;background:none;border:0;color:#c6d0dc;padding:9px 10px;border-radius:10px;font-size:15px;display:flex;gap:10px;align-items:center}
+.steps button:hover{background:#2a3545}
+.steps button.cur{background:#e8ecf1;color:#1c2430;font-weight:700}
+.steps .n{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid #4b5b70;display:grid;place-items:center;font-size:12px;font-weight:700}
+.steps button.cur .n{border-color:#1c2430}
+.steps button.done .n{background:#22c55e;border-color:#22c55e;color:#0b2a16}
+.steps button.done .n::after{content:"✓"}
+.steps button.done .n span{display:none}
+.side .tip{margin-top:20px;font-size:13px;color:#9fb0c3;border-top:1px solid #34404f;padding-top:14px}
+
+main{padding:28px 34px 60px;max-width:1250px;width:100%}
+@media (max-width:700px){main{padding:18px}}
+.page{display:none}
+.page.show{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent)}
+h2{font-size:32px;margin:2px 0 14px;line-height:1.15}
+h3{font-size:20px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1000px){.grid2{grid-template-columns:1fr}}
+.lede{font-size:19px;color:#2c3644;max-width:900px}
+.obj li{margin-bottom:6px}
+.big-ico{font-size:34px;line-height:1}
+.idea{display:flex;gap:14px;align-items:flex-start;background:var(--gold-soft);border:1px solid #f0dcaa;border-radius:14px;padding:14px 18px;margin-bottom:16px}
+.idea b{color:#8a5a12}
+ol.how{margin:6px 0 0;padding-left:22px}
+ol.how li{margin-bottom:5px}
+.navrow{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.btn{background:var(--card);border:2px solid var(--line);color:var(--ink);font-weight:700;font-size:16px;padding:9px 16px;border-radius:11px}
+.btn:hover{border-color:#b9b3a6}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#1c47a6}
+.btn.good{background:var(--done);border-color:var(--done);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{font-size:14px;padding:6px 11px}
+
+/* ---- visualiser ---- */
+.vis{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px}
+@media (max-width:1050px){.vis{grid-template-columns:1fr}}
+.codebox{background:#1c2430;color:#e8ecf1;border-radius:14px;padding:12px 0;font-family:"JetBrains Mono",monospace;font-size:15px;overflow:auto}
+.codebox .ln{display:flex;padding:2px 14px 2px 0;white-space:pre;border-left:4px solid transparent}
+.codebox .ln .no{width:38px;text-align:right;padding-right:12px;color:#6b7a8d;flex:0 0 auto;user-select:none}
+.codebox .ln.hl{background:#33435a;border-left-color:#ffd34d}
+.k{color:#ff9fb6}.f{color:#7cc4ff}.num{color:#ffd28a}.c{color:#8fa3b8;font-style:italic}.s{color:#a6e3a1}
+.arr{display:flex;gap:10px;justify-content:center;padding:26px 6px 8px;flex-wrap:wrap}
+.cell{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.box{width:64px;height:64px;border-radius:12px;border:3px solid var(--line);background:var(--card);display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:24px;transition:all .2s}
+.idx{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted)}
+.ptr{position:absolute;top:-24px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;white-space:nowrap}
+.cell.cmp .box{background:var(--cmp-soft);border-color:var(--cmp)}
+.cell.swp .box{background:var(--swap-soft);border-color:var(--swap);transform:translateY(-8px)}
+.cell.min .box{background:var(--min-soft);border-color:var(--min)}
+.cell.sorted .box{background:var(--done-soft);border-color:var(--done);color:#0e5a2a}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:6px 0 4px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid;vertical-align:-2px;margin-right:5px}
+.msg{background:var(--accent-soft);border-radius:12px;padding:12px 16px;min-height:86px;font-size:17px}
+.msg b{color:#173c8c}
+.vars{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.var{background:var(--soft);border-radius:9px;padding:4px 10px;font-family:"JetBrains Mono",monospace;font-size:14px}
+.var b{color:var(--accent)}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.ctrls .count{margin-left:auto;font-size:14px;color:var(--muted)}
+.speed{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+details.check{background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:10px}
+details.check summary{cursor:pointer;font-weight:700}
+details.check p{margin:8px 0 2px}
+
+/* ---- coding ---- */
+.code-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-items:start}
+@media (max-width:1050px){.code-layout{grid-template-columns:1fr}}
+.timer{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.timer .t{font-family:"JetBrains Mono",monospace;font-size:28px;font-weight:700;min-width:96px}
+.timer.up .t{color:var(--warn)}
+.expect{background:#1c2430;color:#a6e3a1;font-family:"JetBrains Mono",monospace;border-radius:10px;padding:8px 12px;font-size:15px;white-space:pre}
+.hint{background:var(--gold-soft);border-radius:10px;padding:9px 13px;margin-top:8px;font-size:15.5px}
+.editor{width:100%;min-height:330px;background:#1c2430;color:#e8ecf1;border:0;border-radius:14px;padding:14px 16px;font-family:"JetBrains Mono",monospace;font-size:15px;line-height:1.55;resize:vertical;tab-size:4;outline:none}
+.editor:focus{box-shadow:0 0 0 3px #7cc4ff}
+.out{background:#0f141b;color:#d6dde6;font-family:"JetBrains Mono",monospace;font-size:14px;border-radius:12px;padding:10px 14px;min-height:70px;white-space:pre-wrap;margin-top:10px;max-height:300px;overflow:auto}
+.out .pass{color:#4ade80}.out .fail{color:#f87171}.out .info{color:#93c5fd}
+.lockbox{border:2px dashed var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.lockbox .why{color:var(--muted);font-size:15px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--muted);margin-left:6px;vertical-align:2px}
+.badge.ok{background:var(--done-soft);color:var(--done)}
+
+/* ---- compare ---- */
+table.cmp{width:100%;border-collapse:collapse;font-size:16px}
+table.cmp th,table.cmp td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp th{background:var(--soft);font-size:14px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+table.cmp td:first-child{font-weight:700}
+.race{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:800px){.race{grid-template-columns:1fr}}
+.race .lane{background:var(--soft);border-radius:12px;padding:12px}
+.race .stat{font-family:"JetBrains Mono",monospace;font-size:15px}
+.minibars{display:flex;align-items:flex-end;gap:3px;height:90px;margin:8px 0}
+.minibars div{flex:1;background:#94a3b8;border-radius:3px 3px 0 0;transition:height .05s}
+
+/* ---- quiz ---- */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.qtag{font-size:13px;font-weight:700;background:var(--soft);padding:3px 10px;border-radius:999px;color:var(--muted)}
+.progress{height:8px;background:var(--soft);border-radius:999px;overflow:hidden;margin:6px 0 16px}
+.progress div{height:100%;background:var(--accent);transition:width .3s}
+.qtext{font-size:19px;margin-bottom:12px}
+.qtext pre{background:#1c2430;color:#e8ecf1;border-radius:10px;padding:10px 14px;font-size:15px;overflow:auto}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px 14px;font-size:17px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--done);background:var(--done-soft)}
+.opt.wrong{border-color:var(--warn);background:var(--warn-soft)}
+.opt:disabled{cursor:default}
+.why{margin-top:12px;border-radius:12px;padding:12px 16px;font-size:16.5px}
+.why.good{background:var(--done-soft)} .why.bad{background:var(--warn-soft)}
+textarea.long{width:100%;min-height:150px;border:2px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:17px;resize:vertical}
+.ms{background:var(--soft);border-radius:12px;padding:12px 16px;margin-top:12px}
+.ms label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.ms input{width:20px;height:20px;margin-top:3px;flex:0 0 auto}
+.score-big{font-size:54px;font-weight:700;line-height:1}
+.areas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+@media (max-width:700px){.areas{grid-template-columns:1fr}}
+.area{background:var(--soft);border-radius:12px;padding:12px}
+.area .pct{font-size:26px;font-weight:700}
+.bar{height:8px;background:#ddd8cd;border-radius:999px;overflow:hidden;margin-top:6px}
+.bar div{height:100%}
+.namefield{border:2px solid var(--line);border-radius:10px;padding:8px 12px;font-size:17px;font-family:inherit;width:min(360px,100%)}
+@media print{
+  .side,.navrow,.noprint{display:none!important}
+  .app{display:block} main{padding:0}
+  .page{display:none!important} #p-results{display:block!important}
+  .card{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <h1>Sorting Catch-Up</h1>
+  <div class="syl">IB DP Computer Science · B2.4.3</div>
+  <ol class="steps" id="steps"></ol>
+  <div class="tip">Work through in order. You can jump back to any step whenever you like. Allow about <b>75 minutes</b>.</div>
+</aside>
+
+<main>
+
+<!-- 0 START -->
+<section class="page" id="p-start">
+  <div class="eyebrow">Start here</div>
+  <h2>Bubble sort and selection sort</h2>
+  <p class="lede">You missed the lessons on sorting, so this page teaches them to you step by step. You'll watch each algorithm run line by line, write it yourself in Python, then take an IB-style quiz.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>🎯 By the end you can…</h3>
+      <ul class="obj">
+        <li><b>Explain</b> how bubble sort and selection sort work</li>
+        <li><b>Trace</b> both algorithms on a list, pass by pass</li>
+        <li><b>Construct</b> both algorithms in Python</li>
+        <li><b>Evaluate</b> their time and space complexity using Big O</li>
+      </ul>
+      <p style="margin:10px 0 0;color:var(--muted);font-size:15px">Syllabus B2.4.3: <i>Construct and trace algorithms to implement bubble sort and selection sort, evaluating their time and space complexities.</i></p>
+    </div>
+    <div class="card">
+      <h3>🗺️ Your route</h3>
+      <ol class="how">
+        <li>Why sort? <span class="badge">3 min</span></li>
+        <li>Bubble sort: watch it run <span class="badge">10 min</span></li>
+        <li>Bubble sort: code it <span class="badge">15 min</span></li>
+        <li>Selection sort: watch it run <span class="badge">10 min</span></li>
+        <li>Selection sort: code it <span class="badge">15 min</span></li>
+        <li>Compare them and Big O <span class="badge">7 min</span></li>
+        <li>Quiz, then save your results <span class="badge">15 min</span></li>
+      </ol>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Why sort at all?</h3>
+    <p style="margin:0">Sorted data is much faster to search. You've already met <b>binary search</b>, which halves the list each step but <b>only works on a sorted list</b>. Leaderboards, contacts and file explorers all sort data too. Bubble sort and selection sort are two simple ways to put a list in order. Neither is the fastest, but they show you how sorting works and how to judge an algorithm's efficiency.</p>
+  </div>
+  <div class="navrow"><span></span><button class="btn primary" data-go="1">Start with bubble sort ▶</button></div>
+</section>
+
+<!-- 1 BUBBLE LEARN -->
+<section class="page" id="p-bubble">
+  <div class="eyebrow">Step 2 · Bubble sort</div>
+  <h2>Bubble sort: watch it run</h2>
+  <div class="idea"><span class="big-ico">🫧</span><div><b>The big idea:</b> walk along the list comparing <b>neighbours</b>. If a pair is in the wrong order, swap them. After one full pass, the biggest value has "bubbled up" to the end, like a bubble rising to the top.
+    <ol class="how"><li>Compare item <code>j</code> with item <code>j + 1</code>.</li><li>If the left one is bigger, swap them.</li><li>Move one step right and repeat to the end of the unsorted part. That's one <b>pass</b>.</li><li>Do another pass, ignoring the items already in place at the end. Repeat until sorted.</li></ol></div></div>
+  <div class="vis" id="vis-bubble"></div>
+  <details class="check"><summary>Check: why does the outer loop use <code>range(n - 1)</code>?</summary><p>Each pass fixes one value in its final place. For 5 items, after 4 passes four values are in place, so the last one must already be in the right place too. That means only n − 1 passes are needed.</p></details>
+  <details class="check"><summary>Check: why does the inner loop use <code>range(n - i - 1)</code>?</summary><p>After <code>i</code> passes, the last <code>i</code> items are already sorted, so there's no need to compare them again. The extra <code>- 1</code> stops <code>arr[j + 1]</code> going past the end of the list.</p></details>
+  <details class="check"><summary>Check: passes 3 and 4 made no swaps. What could we improve?</summary><p>Add a <code>swapped</code> flag. Set it to <code>False</code> at the start of each pass and to <code>True</code> whenever a swap happens. If a whole pass ends with <code>swapped</code> still <code>False</code>, the list is sorted, so <code>break</code>. This is the <b>optimised bubble sort</b>. On an already sorted list it does just one pass, so its best case is <b>O(n)</b>.</p></details>
+  <div class="navrow"><button class="btn" data-go="0">◀ Back</button><button class="btn primary" data-go="2">Now code it ▶</button></div>
+</section>
+
+<!-- 2 BUBBLE CODE -->
+<section class="page" id="p-bubble-code">
+  <div class="eyebrow">Step 3 · Bubble sort</div>
+  <h2>Code bubble sort yourself</h2>
+  <div class="code-layout" id="code-bubble"></div>
+  <div class="navrow"><button class="btn" data-go="1">◀ Back</button><button class="btn primary" data-go="3">On to selection sort ▶</button></div>
+</section>
+
+<!-- 3 SELECTION LEARN -->
+<section class="page" id="p-selection">
+  <div class="eyebrow">Step 4 · Selection sort</div>
+  <h2>Selection sort: watch it run</h2>
+  <div class="idea"><span class="big-ico">🔎</span><div><b>The big idea:</b> <b>select</b> the smallest value from the unsorted part and swap it to the front. It's like lining people up by height: find the shortest person and put them first, then find the shortest of the rest and put them second, and so on.
+    <ol class="how"><li>Assume the first unsorted item (index <code>i</code>) is the smallest. Store its position in <code>min_index</code>.</li><li>Scan the rest of the list. Whenever you find something smaller, update <code>min_index</code>.</li><li>After the scan, swap the smallest into position <code>i</code>. That's one <b>pass</b>, with at most <b>one swap</b>.</li><li>Move the boundary one place right and repeat.</li></ol></div></div>
+  <div class="vis" id="vis-selection"></div>
+  <details class="check"><summary>Check: why does the inner loop start at <code>i + 1</code>?</summary><p>Item <code>i</code> is already the "smallest so far", so there's no point comparing it with itself. Everything before <code>i</code> is already sorted.</p></details>
+  <details class="check"><summary>Check: how is this different from bubble sort?</summary><p>Bubble sort may swap many times per pass, every time two neighbours are out of order. Selection sort only <b>remembers the position</b> of the smallest while it scans, then does <b>at most one swap per pass</b>, so at most n − 1 swaps in total. But it always scans the whole unsorted part, even if the list is already sorted.</p></details>
+  <div class="navrow"><button class="btn" data-go="2">◀ Back</button><button class="btn primary" data-go="4">Now code it ▶</button></div>
+</section>
+
+<!-- 4 SELECTION CODE -->
+<section class="page" id="p-selection-code">
+  <div class="eyebrow">Step 5 · Selection sort</div>
+  <h2>Code selection sort yourself</h2>
+  <div class="code-layout" id="code-selection"></div>
+  <div class="navrow"><button class="btn" data-go="3">◀ Back</button><button class="btn primary" data-go="5">Compare them ▶</button></div>
+</section>
+
+<!-- 5 COMPARE -->
+<section class="page" id="p-compare">
+  <div class="eyebrow">Step 6 · Evaluate</div>
+  <h2>Compare them: time and space complexity</h2>
+  <div class="card">
+    <h3>Big O in one minute</h3>
+    <p style="margin:0">Big O describes how the work grows as the list gets bigger (<b>n</b> = number of items). Both algorithms have a loop inside a loop, so for n items they make roughly <b>n × n</b> comparisons. That's <b>O(n²)</b>: double the list and the work roughly <b>quadruples</b>. Exactly, both make <code>(n − 1) + (n − 2) + … + 1 = n(n − 1) ÷ 2</code> comparisons. For 5 items that's 4 + 3 + 2 + 1 = <b>10</b>.</p>
+  </div>
+  <div class="card">
+    <table class="cmp">
+      <tr><th></th><th>Bubble sort</th><th>Selection sort</th></tr>
+      <tr><td>How it works</td><td>Swaps adjacent pairs that are out of order</td><td>Finds the smallest in the unsorted part and swaps it to the front</td></tr>
+      <tr><td>Worst / average time</td><td><b>O(n²)</b></td><td><b>O(n²)</b></td></tr>
+      <tr><td>Best time (already sorted)</td><td><b>O(n)</b> with the <code>swapped</code> flag (one pass, no swaps). O(n²) without it.</td><td><b>O(n²)</b>: it still scans everything to be sure it has the smallest</td></tr>
+      <tr><td>Swaps</td><td>Up to n(n − 1) ÷ 2 (a reversed list swaps on every comparison)</td><td>At most <b>n − 1</b> (one per pass)</td></tr>
+      <tr><td>Space</td><td><b>O(1)</b>: sorts <b>in place</b>, using only a few extra variables (<code>i</code>, <code>j</code>, <code>swapped</code>)</td><td><b>O(1)</b>: sorts <b>in place</b>, using only a few extra variables (<code>i</code>, <code>j</code>, <code>min_index</code>)</td></tr>
+      <tr><td>Good for</td><td>Small or <b>nearly sorted</b> lists (with the flag)</td><td>Small lists where <b>swapping or writing is expensive</b></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>🏁 Race them</h3>
+    <p style="margin:0 0 10px">Pick a list type and press Race. Watch the comparisons and swaps counters. (Bubble sort here uses the <code>swapped</code> flag.)</p>
+    <div class="ctrls" style="margin:0 0 12px">
+      <select id="raceType" class="btn small"><option value="random">Random (30 items)</option><option value="sorted">Already sorted</option><option value="nearly">Nearly sorted</option><option value="reversed">Reversed</option></select>
+      <button class="btn primary small" id="raceBtn">▶ Race</button>
+    </div>
+    <div class="race">
+      <div class="lane"><b>Bubble sort</b><div class="minibars" id="rbB"></div><div class="stat" id="rsB">Comparisons: 0 · Swaps: 0</div></div>
+      <div class="lane"><b>Selection sort</b><div class="minibars" id="rbS"></div><div class="stat" id="rsS">Comparisons: 0 · Swaps: 0</div></div>
+    </div>
+    <p id="raceMsg" style="margin:10px 0 0;color:var(--muted)"></p>
+  </div>
+  <div class="navrow"><button class="btn" data-go="4">◀ Back</button><button class="btn primary" data-go="6">Take the quiz ▶</button></div>
+</section>
+
+<!-- 6 QUIZ -->
+<section class="page" id="p-quiz">
+  <div class="eyebrow">Step 7 · Quiz</div>
+  <h2>Check your understanding</h2>
+  <div class="card" id="quiz"></div>
+</section>
+
+<!-- 7 RESULTS -->
+<section class="page" id="p-results">
+  <div class="eyebrow">Step 8 · Results</div>
+  <h2>Your results</h2>
+  <div class="card">
+    <label class="noprint">Your name: <input class="namefield" id="name" placeholder="Type your name"></label>
+    <div id="printName" style="font-size:20px;font-weight:700"></div>
+    <div id="results"></div>
+  </div>
+  <div class="card noprint">
+    <h3>📤 Send this to your teacher</h3>
+    <p style="margin:0 0 10px">Type your name above, then press <b>Save as PDF</b>. In the print window, choose <b>Save as PDF</b> as the destination, then upload the PDF to the Toddle task along with your two Python files.</p>
+    <button class="btn primary" onclick="window.print()">🖨️ Save as PDF</button>
+    <button class="btn" id="retake">↺ Retake quiz</button>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const fmtList = a => "[" + a.join(", ") + "]";
+
+/* ================= navigation ================= */
+const PAGES = [
+  ["p-start","Start here"],["p-bubble","Bubble sort: watch"],["p-bubble-code","Bubble sort: code"],
+  ["p-selection","Selection sort: watch"],["p-selection-code","Selection sort: code"],
+  ["p-compare","Compare + Big O"],["p-quiz","Quiz"],["p-results","Results"]
+];
+const visited = new Set([0]);
+let cur = 0;
+function go(i){
+  visited.add(cur); cur = i; visited.add(i);
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("show"));
+  $(PAGES[i][0]).classList.add("show");
+  drawSteps(); window.scrollTo({top:0,behavior:"smooth"});
+  if (i === 7) renderResults();
+}
+function drawSteps(){
+  $("steps").innerHTML = PAGES.map((p,i)=>`<li><button class="${i===cur?"cur":""} ${visited.has(i)&&i!==cur&&i<cur?"done":""}" data-go="${i}"><span class="n"><span>${i+1}</span></span>${p[1]}</button></li>`).join("");
+}
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(+g.dataset.go); });
+
+/* ================= syntax highlight ================= */
+function hl(line){
+  let out = "", m;
+  const re = /(#.*$)|("[^"]*"|'[^']*')|\b(def|for|in|if|else|elif|return|while|break|True|False|and|or|not)\b|\b(range|len|print)\b|\b(\d+)\b|([^#"'\w]+|\w+)/g;
+  while ((m = re.exec(line))) {
+    if (m[1]) out += `<span class="c">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="s">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="k">${m[3]}</span>`;
+    else if (m[4]) out += `<span class="f">${m[4]}</span>`;
+    else if (m[5]) out += `<span class="num">${m[5]}</span>`;
+    else out += esc(m[0]);
+  }
+  return out;
+}
+
+/* ================= visualiser ================= */
+const BUBBLE_CODE = [
+"def bubble_sort(arr):",
+"    n = len(arr)",
+"    for i in range(n - 1):",
+"        for j in range(n - i - 1):",
+"            if arr[j] > arr[j + 1]:",
+"                arr[j], arr[j + 1] = arr[j + 1], arr[j]"
+];
+const SELECTION_CODE = [
+"def selection_sort(arr):",
+"    n = len(arr)",
+"    for i in range(n - 1):",
+"        min_index = i",
+"        for j in range(i + 1, n):",
+"            if arr[j] < arr[min_index]:",
+"                min_index = j",
+"        arr[i], arr[min_index] = arr[min_index], arr[i]"
+];
+
+function bubbleSteps(start){
+  const a = start.slice(), n = a.length, S = [];
+  let comps = 0, swaps = 0; const sorted = new Set();
+  const push = (line, msg, extra = {}) => S.push({line, arr:a.slice(), msg, sorted:new Set(sorted), comps, swaps, ...extra});
+  push(1, `We call <code>bubble_sort(${fmtList(start)})</code>. The list is passed in as <code>arr</code>.`, {vars:{}});
+  push(2, `<code>n = len(arr)</code>, so <b>n = ${n}</b>.`, {vars:{n}});
+  for (let i = 0; i < n - 1; i++) {
+    const k = n - i - 1; let passSwaps = 0;
+    push(3, `<b>Pass ${i+1}</b> starts (<code>i = ${i}</code>). The inner loop runs <code>range(${n} - ${i} - 1)</code> = <code>range(${k})</code>, so it makes <b>${k}</b> comparison${k>1?"s":""}.`, {vars:{n,i}});
+    for (let j = 0; j < k; j++) {
+      comps++;
+      const c = a[j] > a[j+1];
+      push(5, `<code>j = ${j}</code>. Is <code>arr[${j}] > arr[${j+1}]</code>, that is, is <b>${a[j]} > ${a[j+1]}</b>? <b>${c?"True":"False"}</b>. ${c?"They're in the wrong order, so we swap them.":"They're already in order, so no swap."}`, {vars:{n,i,j}, cmp:[j,j+1]});
+      if (c) {
+        [a[j], a[j+1]] = [a[j+1], a[j]]; swaps++; passSwaps++;
+        push(6, `<b>Swap!</b> ${a[j+1]} and ${a[j]} change places. The list is now <code>${fmtList(a)}</code>.`, {vars:{n,i,j}, swp:[j,j+1]});
+      }
+    }
+    sorted.add(k);
+    push(4, `Pass ${i+1} is done. <b>${a[k]}</b> has bubbled up to its final place at index ${k} (green).` + (passSwaps===0 ? ` <b>This pass made no swaps</b>, so the list was already sorted! An optimised bubble sort would stop here.` : ""), {vars:{n,i}});
+  }
+  sorted.add(0);
+  push(0, `<b>Finished!</b> The list is sorted: <code>${fmtList(a)}</code>. That took <b>${comps} comparisons</b> and <b>${swaps} swaps</b>.`, {vars:{}, all:true});
+  return S;
+}
+
+function selectionSteps(start){
+  const a = start.slice(), n = a.length, S = [];
+  let comps = 0, swaps = 0; const sorted = new Set();
+  const push = (line, msg, extra = {}) => S.push({line, arr:a.slice(), msg, sorted:new Set(sorted), comps, swaps, ...extra});
+  push(1, `We call <code>selection_sort(${fmtList(start)})</code>.`, {vars:{}});
+  push(2, `<code>n = len(arr)</code>, so <b>n = ${n}</b>.`, {vars:{n}});
+  for (let i = 0; i < n - 1; i++) {
+    push(3, `<b>Pass ${i+1}</b> starts (<code>i = ${i}</code>). We'll find the smallest value from index ${i} onwards and put it at index ${i}.`, {vars:{n,i}});
+    let mi = i;
+    push(4, `<code>min_index = ${i}</code>. For now, assume <b>${a[i]}</b> (purple) is the smallest.`, {vars:{n,i,min_index:mi}, min:mi});
+    for (let j = i + 1; j < n; j++) {
+      comps++;
+      const c = a[j] < a[mi];
+      push(6, `<code>j = ${j}</code>. Is <code>arr[${j}] < arr[min_index]</code>, that is, is <b>${a[j]} < ${a[mi]}</b>? <b>${c?"True":"False"}</b>.${c?" We've found a new smallest.":" Keep looking."}`, {vars:{n,i,j,min_index:mi}, min:mi, cmp:[j]});
+      if (c) { mi = j; push(7, `<code>min_index = ${j}</code>. The smallest so far is now <b>${a[mi]}</b>.`, {vars:{n,i,j,min_index:mi}, min:mi}); }
+    }
+    if (mi !== i) {
+      [a[i], a[mi]] = [a[mi], a[i]]; swaps++;
+      push(8, `The scan is finished, so the smallest is <b>${a[i]}</b>. <b>Swap</b> it into index ${i}. The list is now <code>${fmtList(a)}</code>.`, {vars:{n,i,min_index:mi}, swp:[i,mi]});
+    } else {
+      push(8, `The scan is finished. The smallest was already at index ${i}, so it "swaps" with itself and nothing moves.`, {vars:{n,i,min_index:mi}, min:i});
+    }
+    sorted.add(i);
+    push(3, `Pass ${i+1} is done. <b>${a[i]}</b> is in its final place (green).`, {vars:{n,i}});
+  }
+  push(0, `<b>Finished!</b> The last item must already be the largest. Sorted: <code>${fmtList(a)}</code>. That took <b>${comps} comparisons</b> but only <b>${swaps} swaps</b>.`, {vars:{}, all:true});
+  return S;
+}
+
+function makeVis(el, code, gen, lists){
+  let li = 0, S = gen(lists[0]), k = 0, timer = null;
+  el.innerHTML = `
+    <div>
+      <div class="codebox">${code.map((l,i)=>`<div class="ln" data-l="${i+1}"><span class="no">${i+1}</span><span>${hl(l)}</span></div>`).join("")}</div>
+      <div class="vars"></div>
+      <div class="ctrls">
+        <select class="btn small listpick" aria-label="Choose a list">${lists.map((l,i)=>`<option value="${i}">${fmtList(l)}</option>`).join("")}</select>
+        <label class="speed">Speed <input type="range" min="1" max="5" value="2" class="spd"></label>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin:0">
+        <div class="arr"></div>
+        <div class="legend"><span><i style="border-color:var(--cmp);background:var(--cmp-soft)"></i>Comparing</span><span><i style="border-color:var(--swap);background:var(--swap-soft)"></i>Swapped</span>${code===SELECTION_CODE?'<span><i style="border-color:var(--min);background:var(--min-soft)"></i>Smallest so far</span>':""}<span><i style="border-color:var(--done);background:var(--done-soft)"></i>In final place</span></div>
+        <div class="msg" aria-live="polite"></div>
+        <div class="ctrls">
+          <button class="btn small b-reset">⏮ Restart</button>
+          <button class="btn small b-back">◀ Back</button>
+          <button class="btn primary small b-next">Next step ▶</button>
+          <button class="btn small b-play">▶ Play</button>
+          <span class="count"></span>
+        </div>
+        <div class="vars stats"></div>
+      </div>
+    </div>`;
+  const q = s => el.querySelector(s);
+  function render(){
+    const st = S[k];
+    el.querySelectorAll(".ln").forEach(l => l.classList.toggle("hl", +l.dataset.l === st.line));
+    const v = st.vars || {};
+    q(".vars").innerHTML = Object.keys(v).length ? Object.entries(v).map(([a,b])=>`<span class="var">${a} = <b>${b}</b></span>`).join("") : `<span class="var" style="color:var(--muted)">Variables appear here as the code runs</span>`;
+    q(".arr").innerHTML = st.arr.map((x,i)=>{
+      let cls = "";
+      if (st.all || st.sorted.has(i)) cls = "sorted";
+      if (st.min === i) cls = "min";
+      if (st.cmp && st.cmp.includes(i)) cls = "cmp";
+      if (st.swp && st.swp.includes(i)) cls = "swp";
+      let ptr = "";
+      const labs = [];
+      if (v.j === i) labs.push("j");
+      if (v.min_index === i) labs.push("min");
+      if (v.i === i && code === SELECTION_CODE) labs.push("i");
+      if (st.cmp && code === BUBBLE_CODE && st.cmp[1] === i) labs.push("j+1");
+      if (labs.length) ptr = `<span class="ptr" style="color:${labs.includes("min")?"var(--min)":"var(--cmp)"}">${labs.join(", ")} ↓</span>`;
+      return `<div class="cell ${cls}">${ptr}<div class="box">${x}</div><div class="idx">[${i}]</div></div>`;
+    }).join("");
+    q(".msg").innerHTML = st.msg;
+    q(".count").textContent = `Step ${k+1} of ${S.length}`;
+    q(".stats").innerHTML = `<span class="var">comparisons = <b>${st.comps}</b></span><span class="var">swaps = <b>${st.swaps}</b></span>`;
+    q(".b-back").disabled = k === 0; q(".b-next").disabled = k === S.length - 1;
+  }
+  const stop = () => { clearInterval(timer); timer = null; q(".b-play").textContent = "▶ Play"; };
+  const delay = () => [2600,1800,1200,700,350][q(".spd").value - 1];
+  function play(){ if (timer) return stop(); if (k === S.length-1) k = 0; q(".b-play").textContent = "⏸ Pause"; timer = setInterval(()=>{ if (k < S.length-1){k++;render();} else stop(); }, delay()); }
+  q(".b-next").onclick = () => { stop(); if (k < S.length-1) k++; render(); };
+  q(".b-back").onclick = () => { stop(); if (k > 0) k--; render(); };
+  q(".b-reset").onclick = () => { stop(); k = 0; render(); };
+  q(".b-play").onclick = play;
+  q(".spd").oninput = () => { if (timer){ stop(); play(); } };
+  q(".listpick").onchange = e => { stop(); li = +e.target.value; S = gen(lists[li]); k = 0; render(); };
+  el.addEventListener("keydown", e => { if (e.key === "ArrowRight") q(".b-next").click(); if (e.key === "ArrowLeft") q(".b-back").click(); });
+  render();
+}
+
+/* ================= Python runner (Pyodide in a worker) ================= */
+const PYO = new URL(new URLSearchParams(location.search).get("pyodide") || "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/", location.href).href;
+let worker = null, workerReady = null;
+function makeWorker(){
+  const src = `
+    importScripts(${JSON.stringify(PYO)} + "pyodide.js");
+    let py; const ready = loadPyodide({indexURL:${JSON.stringify(PYO)}}).then(p => { py = p; postMessage({ready:true}); }).catch(e => postMessage({loadError:String(e)}));
+    onmessage = async (e) => {
+      await ready;
+      const out = [];
+      py.setStdout({batched: s => out.push(s)});
+      py.setStderr({batched: s => out.push(s)});
+      const g = py.globals.get("dict")();
+      let err = null;
+      try { await py.runPythonAsync(e.data.code, {globals: g}); }
+      catch (x) { err = String(x.message || x); }
+      let testOut = [];
+      if (!err && e.data.tests) {
+        py.setStdout({batched: s => testOut.push(s)});
+        try { await py.runPythonAsync(e.data.tests, {globals: g}); }
+        catch (x) { testOut.push("@@FAIL Your function crashed while being tested: " + String(x.message || x).trim().split("\\n").pop()); }
+      }
+      postMessage({out: out.join("\\n"), err, tests: testOut});
+    };`;
+  worker = new Worker(URL.createObjectURL(new Blob([src], {type:"text/javascript"})));
+  workerReady = new Promise((res, rej) => {
+    worker.addEventListener("message", function h(e){ if (e.data.ready){ worker.removeEventListener("message", h); res(); } else if (e.data.loadError){ rej(e.data.loadError); } });
+    worker.onerror = ev => rej(ev.message || "error");
+  });
+}
+async function runPython(code, tests, onStatus){
+  if (!worker) { makeWorker(); onStatus("Loading Python in your browser (only the first time, about 10 seconds)…"); }
+  try { await Promise.race([workerReady, new Promise((_,r)=>setTimeout(()=>r("timeout"),45000))]); }
+  catch (e) { worker && worker.terminate(); worker = null; throw new Error("load"); }
+  onStatus("Running…");
+  return new Promise(res => {
+    const t = setTimeout(() => { worker.terminate(); worker = null; res({timeout:true}); }, 6000);
+    worker.onmessage = e => { if (e.data.ready) return; clearTimeout(t); res(e.data); };
+    worker.postMessage({code, tests});
+  });
+}
+
+/* ================= coding tasks ================= */
+const TASKS = {
+  bubble: {
+    fn: "bubble_sort",
+    minutes: 15,
+    steps: [
+      "Look at the starter code. <code>n = len(arr)</code> is done for you.",
+      "<b>TODO 1:</b> write the <b>outer loop</b>: <code>for i in range(n - 1):</code> (one pass each time).",
+      "<b>TODO 2:</b> inside it, write the <b>inner loop</b>: <code>for j in range(n - i - 1):</code>",
+      "<b>TODO 3:</b> inside that, compare <code>arr[j]</code> with <code>arr[j + 1]</code>. If the left one is bigger, swap them.",
+      "Press <b>Run and test</b>. Fix any errors until all tests pass. Don't use Python's built-in <code>sort()</code>!"
+    ],
+    expected: "[1, 2, 4, 5, 8]",
+    starter:
+`def bubble_sort(arr):
+    n = len(arr)
+    # TODO 1: outer loop - one pass for each of the n - 1 items
+    # TODO 2: inner loop - compare neighbours in the unsorted part
+    # TODO 3: if the left item is bigger than the right item, swap them
+
+
+nums = [5, 1, 4, 2, 8]
+bubble_sort(nums)
+print(nums)   # EXPECTED: [1, 2, 4, 5, 8]
+`,
+    hints: [
+      "Your loops need to be <b>nested</b>: the inner <code>for j</code> loop is indented inside the outer <code>for i</code> loop, and the <code>if</code> is indented inside the inner loop.",
+      "The comparison is <code>if arr[j] > arr[j + 1]:</code>. Watch your indentation: 4 spaces per level.",
+      "Python can swap in one line: <code>arr[j], arr[j + 1] = arr[j + 1], arr[j]</code>"
+    ],
+    solution:
+`def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n - 1):          # n - 1 passes
+        for j in range(n - i - 1):  # skip sorted end
+            if arr[j] > arr[j + 1]: # wrong order?
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+
+
+nums = [5, 1, 4, 2, 8]
+bubble_sort(nums)
+print(nums)   # [1, 2, 4, 5, 8]`,
+    stretch:
+`<b>Stretch (if you finish early):</b> make it an <b>optimised bubble sort</b>. Add <code>swapped = False</code> at the start of each pass, set it to <code>True</code> when you swap, and <code>break</code> if a pass ends with no swaps. Then add a counter and print how many passes it took for <code>[1, 2, 3, 4, 5]</code>. It should be 1.`,
+    stretchSol:
+`def bubble_sort(arr):
+    n = len(arr)
+    passes = 0
+    for i in range(n - 1):
+        swapped = False
+        passes += 1
+        for j in range(n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                swapped = True
+        if not swapped:      # no swaps means already sorted
+            break
+    print("Passes:", passes)
+
+
+bubble_sort([1, 2, 3, 4, 5])   # Passes: 1`
+  },
+  selection: {
+    fn: "selection_sort",
+    minutes: 15,
+    steps: [
+      "<b>TODO 1:</b> write the <b>outer loop</b>: <code>for i in range(n - 1):</code>",
+      "<b>TODO 2:</b> inside it, set <code>min_index = i</code> (assume the first unsorted item is the smallest).",
+      "<b>TODO 3:</b> write the <b>inner loop</b>: <code>for j in range(i + 1, n):</code>. If <code>arr[j]</code> is smaller than <code>arr[min_index]</code>, set <code>min_index = j</code>.",
+      "<b>TODO 4:</b> <b>after</b> the inner loop (back in line with it), swap <code>arr[i]</code> and <code>arr[min_index]</code>.",
+      "Press <b>Run and test</b>. Fix any errors until all tests pass."
+    ],
+    expected: "[11, 12, 22, 25, 64]",
+    starter:
+`def selection_sort(arr):
+    n = len(arr)
+    # TODO 1: outer loop - i marks the start of the unsorted part
+    # TODO 2: assume the item at i is the smallest (store its index)
+    # TODO 3: inner loop - scan the rest; remember the index of anything smaller
+    # TODO 4: after the scan, swap the smallest into position i
+
+
+nums = [64, 25, 12, 22, 11]
+selection_sort(nums)
+print(nums)   # EXPECTED: [11, 12, 22, 25, 64]
+`,
+    hints: [
+      "You store the <b>position</b> (index) of the smallest, not its value: <code>min_index = i</code>.",
+      "The inner loop is <code>for j in range(i + 1, n):</code> with <code>if arr[j] < arr[min_index]:</code> and then <code>min_index = j</code> inside it.",
+      "The swap goes <b>after</b> the inner loop, indented to line up with <code>for j</code>, not inside it: <code>arr[i], arr[min_index] = arr[min_index], arr[i]</code>"
+    ],
+    solution:
+`def selection_sort(arr):
+    n = len(arr)
+    for i in range(n - 1):          # start of unsorted part
+        min_index = i               # assume it's the smallest
+        for j in range(i + 1, n):   # scan the rest
+            if arr[j] < arr[min_index]:
+                min_index = j       # new smallest found
+        # one swap per pass:
+        arr[i], arr[min_index] = arr[min_index], arr[i]
+
+
+nums = [64, 25, 12, 22, 11]
+selection_sort(nums)
+print(nums)   # [11, 12, 22, 25, 64]`,
+    stretch:
+`<b>Stretch (if you finish early):</b> below your working function, write a new one called <code>selection_sort_desc(arr)</code> that sorts into <b>descending</b> order (biggest first). Add a <code>swaps</code> counter and print it. Is it ever more than <code>n - 1</code>?`,
+    stretchSol:
+`def selection_sort_desc(arr):
+    n = len(arr)
+    swaps = 0
+    for i in range(n - 1):
+        max_index = i
+        for j in range(i + 1, n):
+            if arr[j] > arr[max_index]:     # > instead of <
+                max_index = j
+        if max_index != i:
+            arr[i], arr[max_index] = arr[max_index], arr[i]
+            swaps += 1
+    print("Swaps:", swaps)       # never more than n - 1
+
+
+nums = [64, 25, 12, 22, 11]
+selection_sort_desc(nums)
+print(nums)   # [64, 25, 22, 12, 11]`
+  }
+};
+
+function testCode(fn){
+  return `
+import random as _r
+_cases = [[5, 1, 4, 2, 8], [64, 25, 12, 22, 11], [3, 2, 1], [1, 2, 3, 4], [7], [], [4, 4, 2, 9, 2], [-3, 10, 0, -8]]
+_r.seed(7)
+_cases += [[_r.randint(-50, 99) for _ in range(_r.randint(5, 15))] for _ in range(4)]
+if "${fn}" not in globals() or not callable(globals()["${fn}"]):
+    print("@@FAIL I can't find a function called ${fn}. Did you rename it?")
+else:
+    _f = globals()["${fn}"]
+    _ok = 0
+    for _c in _cases:
+        _a = list(_c)
+        _res = _f(_a)
+        _want = sorted(_c)
+        if _a == _want or _res == _want:
+            _ok += 1
+        else:
+            print("@@FAIL ${fn}(" + str(_c) + ") gave " + str(_a) + ", expected " + str(_want))
+            break
+    if _ok == len(_cases):
+        print("@@PASS All " + str(len(_cases)) + " tests passed, including empty, single-item, duplicate and negative lists.")
+`;
+}
+
+const solved = {};
+function makeTask(el, key){
+  const T = TASKS[key];
+  let left = T.minutes * 60, ticking = null, hintsShown = 0, passed = false, timeUp = false, unlocked = false;
+  el.innerHTML = `
+    <div>
+      <div class="card">
+        <div class="timer"><span class="t">${String(T.minutes).padStart(2,"0")}:00</span><button class="btn small t-btn">▶ Start timer</button><span style="font-size:14px;color:var(--muted)">Suggested time</span></div>
+        <h3>What to do</h3>
+        <ol class="how">${T.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+        <p style="margin:12px 0 4px"><b>Expected output</b></p>
+        <div class="expect">${esc(T.expected)}</div>
+        <p style="margin:14px 0 6px"><b>Stuck?</b> Take a hint. Each one gives a bit more away.</p>
+        <button class="btn small h-btn">💡 Show hint 1 of 3</button>
+        <div class="hints"></div>
+      </div>
+      <div class="card"><div style="font-size:15.5px">${T.stretch}</div></div>
+    </div>
+    <div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <h3 style="margin:0">Your code <span class="badge status">Not tested yet</span></h3>
+          <span style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn small c-copy" title="Copy to paste into IDLE or VS Code">📋 Copy</button>
+            <button class="btn small c-reset">↺ Reset</button>
+            <button class="btn primary small c-run">▶ Run and test</button>
+          </span>
+        </div>
+        <textarea class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code editor"></textarea>
+        <div class="out" aria-live="polite"><span class="info">Your output and test results appear here.</span></div>
+        <p style="font-size:14px;color:var(--muted);margin:8px 0 0">Prefer IDLE or VS Code? Press <b>Copy</b>, write it there, then paste it back here to test it. Save your finished file as <code>${T.fn}.py</code>.</p>
+      </div>
+      <div class="lockbox">
+        <h3 style="margin:0 0 4px">🔒 Model answer</h3>
+        <div class="why lockwhy" style="padding:0;margin:0">This unlocks when your tests pass, the timer runs out, or you've used all 3 hints. Have a proper go first!</div>
+        <button class="btn small s-btn" style="margin-top:10px" disabled>Show model answer</button>
+        <div class="sol"></div>
+      </div>
+    </div>`;
+  const q = s => el.querySelector(s);
+  const ed = q(".editor");
+  ed.value = T.starter;
+
+  // editor: tab = 4 spaces, auto-indent
+  ed.addEventListener("keydown", e => {
+    const s = ed.selectionStart, en = ed.selectionEnd, v = ed.value;
+    if (e.key === "Tab") {
+      e.preventDefault();
+      if (e.shiftKey) {
+        const ls = v.lastIndexOf("\n", s - 1) + 1;
+        if (v.slice(ls, ls + 4) === "    ") { ed.value = v.slice(0, ls) + v.slice(ls + 4); ed.selectionStart = ed.selectionEnd = Math.max(ls, s - 4); }
+      } else { ed.setRangeText("    ", s, en, "end"); }
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const ls = v.lastIndexOf("\n", s - 1) + 1, line = v.slice(ls, s);
+      let ind = line.match(/^ */)[0];
+      if (/:\s*(#.*)?$/.test(line)) ind += "    ";
+      ed.setRangeText("\n" + ind, s, en, "end");
+    }
+  });
+
+  function updateLock(){
+    unlocked = passed || timeUp || hintsShown >= 3;
+    q(".s-btn").disabled = !unlocked;
+    if (unlocked) q(".lockwhy").textContent = passed ? "Well done! Compare your code with the model answer." : "Compare the model answer with your code carefully, then try to fix yours.";
+  }
+  q(".t-btn").onclick = () => {
+    if (ticking) { clearInterval(ticking); ticking = null; q(".t-btn").textContent = "▶ Resume"; return; }
+    q(".t-btn").textContent = "⏸ Pause";
+    ticking = setInterval(() => {
+      left--; q(".t").textContent = `${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;
+      if (left <= 0) { clearInterval(ticking); ticking = null; timeUp = true; q(".timer").classList.add("up"); q(".t-btn").textContent = "Time's up"; q(".t-btn").disabled = true; updateLock(); }
+    }, 1000);
+  };
+  q(".h-btn").onclick = () => {
+    if (hintsShown >= 3) return;
+    q(".hints").insertAdjacentHTML("beforeend", `<div class="hint"><b>Hint ${hintsShown+1}:</b> ${T.hints[hintsShown]}</div>`);
+    hintsShown++;
+    q(".h-btn").textContent = hintsShown < 3 ? `💡 Show hint ${hintsShown+1} of 3` : "No more hints";
+    q(".h-btn").disabled = hintsShown >= 3;
+    updateLock();
+  };
+  q(".s-btn").onclick = () => {
+    q(".sol").innerHTML = `<div class="codebox" style="margin-top:10px">${T.solution.split("\n").map((l,i)=>`<div class="ln"><span class="no">${i+1}</span><span>${hl(l)}</span></div>`).join("")}</div>
+      <details class="check"><summary>Stretch task answer</summary><div class="codebox" style="margin-top:8px">${T.stretchSol.split("\n").map((l,i)=>`<div class="ln"><span class="no">${i+1}</span><span>${hl(l)}</span></div>`).join("")}</div></details>`;
+    q(".s-btn").hidden = true;
+  };
+  q(".c-reset").onclick = () => { if (confirm("Reset to the starter code? Your changes will be lost.")) ed.value = T.starter; };
+  q(".c-copy").onclick = async () => { try { await navigator.clipboard.writeText(ed.value); q(".c-copy").textContent = "✓ Copied"; } catch { ed.select(); document.execCommand("copy"); q(".c-copy").textContent = "✓ Copied"; } setTimeout(()=>q(".c-copy").textContent="📋 Copy", 1500); };
+  q(".c-run").onclick = async () => {
+    const out = q(".out"), code = ed.value;
+    const status = q(".status");
+    if (/\bsorted\s*\(|\.sort\s*\(/.test(code.replace(/#.*$/gm, ""))) {
+      out.innerHTML = `<span class="fail">✗ You've used Python's built-in sort. Write the algorithm yourself, using loops and swaps!</span>`;
+      return;
+    }
+    q(".c-run").disabled = true;
+    try {
+      const r = await runPython(code, testCode(T.fn), msg => out.innerHTML = `<span class="info">${msg}</span>`);
+      if (r.timeout) {
+        out.innerHTML = `<span class="fail">✗ Your code ran for too long and was stopped. Have you made an infinite loop (for example a <code>while</code> loop that never ends)?</span>`;
+        status.textContent = "Not passing"; status.className = "badge status";
+      } else {
+        let h = "";
+        if (r.out) h += `<b>Your output:</b>\n${esc(r.out)}\n`;
+        if (r.err) {
+          const lines = r.err.trim().split("\n");
+          const lineNo = (r.err.match(/File "<exec>", line (\d+)/g) || []).pop();
+          h += `\n<span class="fail">✗ Error: ${esc(lines[lines.length-1])}${lineNo ? ` (${lineNo.replace(/File "<exec>", /, "")})` : ""}</span>`;
+          if (/IndentationError|expected an indented block/.test(r.err)) h += `\n<span class="info">Tip: everything inside a loop or an if must be indented 4 more spaces than the line above it.</span>`;
+          if (/IndexError/.test(r.err)) h += `\n<span class="info">Tip: you're reading past the end of the list. Check your range() values.</span>`;
+          status.textContent = "Error"; status.className = "badge status";
+        } else {
+          const outLast = (r.out || "").trim().split("\n").pop();
+          if (outLast === T.expected) h += `<span class="pass">✓ Output matches the expected output.</span>\n`;
+          else h += `<span class="info">Expected output: ${esc(T.expected)}</span>\n`;
+          r.tests.forEach(t => {
+            if (t.startsWith("@@PASS")) h += `<span class="pass">✓ ${esc(t.slice(7))}</span>\n`;
+            else if (t.startsWith("@@FAIL")) h += `<span class="fail">✗ ${esc(t.slice(7))}</span>\n`;
+          });
+          const ok = r.tests.some(t => t.startsWith("@@PASS"));
+          if (ok) { passed = true; solved[key] = true; status.textContent = "✓ All tests pass"; status.className = "badge status ok"; updateLock(); }
+          else { status.textContent = "Not passing yet"; status.className = "badge status"; }
+        }
+        out.innerHTML = h;
+      }
+    } catch (e) {
+      out.innerHTML = `<span class="fail">Python couldn't load in this browser (you might be offline or the school network might block it).</span>\n<span class="info">No problem: press Copy, run your code in IDLE or VS Code, and check your output matches the expected output on the left. The model answer will unlock when the timer finishes or after 3 hints.</span>`;
+    }
+    q(".c-run").disabled = false;
+  };
+}
+
+/* ================= race ================= */
+function raceData(type){
+  const n = 30, base = Array.from({length:n},(_,i)=>i+1);
+  if (type === "sorted") return base;
+  if (type === "reversed") return base.slice().reverse();
+  if (type === "nearly") { const a = base.slice(); [a[5],a[6]]=[a[6],a[5]]; [a[20],a[21]]=[a[21],a[20]]; return a; }
+  const a = base.slice(); for (let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a;
+}
+function* bubbleGen(a){ const n=a.length; let c=0,s=0; for(let i=0;i<n-1;i++){ let sw=false; for(let j=0;j<n-i-1;j++){ c++; if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];s++;sw=true;} yield {c,s,hot:[j,j+1]}; } if(!sw) break; } yield {c,s,done:true}; }
+function* selGen(a){ const n=a.length; let c=0,s=0; for(let i=0;i<n-1;i++){ let m=i; for(let j=i+1;j<n;j++){ c++; if(a[j]<a[m]) m=j; yield {c,s,hot:[j,m]}; } if(m!==i){[a[i],a[m]]=[a[m],a[i]];s++;} } yield {c,s,done:true}; }
+let raceT = null;
+function drawBars(el, a, hot){ el.innerHTML = a.map((v,i)=>`<div style="height:${v/a.length*100}%;${hot&&hot.includes(i)?"background:var(--swap)":""}"></div>`).join(""); }
+function race(){
+  clearInterval(raceT);
+  const base = raceData($("raceType").value), A = base.slice(), B = base.slice();
+  const gA = bubbleGen(A), gB = selGen(B); let dA = null, dB = null, lastA = {c:0,s:0}, lastB = {c:0,s:0};
+  $("raceMsg").textContent = "";
+  raceT = setInterval(() => {
+    for (let k=0;k<3;k++){
+      if (!dA){ const r = gA.next().value; lastA = r; if (r.done) dA = r; }
+      if (!dB){ const r = gB.next().value; lastB = r; if (r.done) dB = r; }
+    }
+    drawBars($("rbB"), A, dA?null:lastA.hot); drawBars($("rbS"), B, dB?null:lastB.hot);
+    $("rsB").textContent = `Comparisons: ${lastA.c} · Swaps: ${lastA.s}${dA?" ✓":""}`;
+    $("rsS").textContent = `Comparisons: ${lastB.c} · Swaps: ${lastB.s}${dB?" ✓":""}`;
+    if (dA && dB){
+      clearInterval(raceT);
+      const t = $("raceType").value;
+      $("raceMsg").innerHTML = {
+        sorted: "Already sorted: bubble sort (with the flag) made one pass of 29 comparisons and stopped. That's <b>O(n)</b>. Selection sort still made all 435, which is <b>O(n²)</b>.",
+        nearly: "Nearly sorted: bubble sort finished after just a few passes. Selection sort still made all 435 comparisons.",
+        reversed: "Reversed (worst case): bubble sort swapped on <b>every</b> comparison. Selection sort did the same number of comparisons but only a handful of swaps.",
+        random: "Random: both made a few hundred comparisons. That's O(n²). Selection sort made far fewer swaps."
+      }[t];
+    }
+  }, 30);
+}
+
+/* ================= quiz ================= */
+const QUIZ = [
+  {area:"Bubble", cmd:"State", q:"In bubble sort, which items are compared at each step?", opts:["The item at index i and the smallest item","Two adjacent (neighbouring) items","The first and last items","Every item with every other item at once"], a:1, why:"Bubble sort always compares <b>neighbours</b>, <code>arr[j]</code> and <code>arr[j + 1]</code>, and swaps them if they're in the wrong order."},
+  {area:"Bubble", cmd:"Trace", q:"A bubble sort (ascending) is applied to <code>[6, 3, 8, 2]</code>. State the list after the <b>first pass</b>.", opts:["[3, 6, 2, 8]","[2, 3, 6, 8]","[3, 6, 8, 2]","[2, 6, 8, 3]"], a:0, why:"6 > 3, so swap: [3, 6, 8, 2]. 6 > 8? No. 8 > 2, so swap: <b>[3, 6, 2, 8]</b>. The largest value (8) has bubbled to the end."},
+  {area:"Selection", cmd:"Trace", q:"A selection sort (ascending) is applied to <code>[6, 3, 8, 2]</code>. State the list after the <b>first two passes</b>.", opts:["[2, 3, 6, 8]","[3, 6, 2, 8]","[2, 3, 8, 6]","[2, 6, 8, 3]"], a:2, why:"Pass 1: the smallest is 2 (index 3), so swap it with index 0: [2, 3, 8, 6]. Pass 2: the smallest of [3, 8, 6] is 3, which is already at index 1, so nothing moves: <b>[2, 3, 8, 6]</b>."},
+  {area:"Selection", cmd:"Identify", q:"A list changes from <code>[4, 1, 3, 2]</code> to <code>[1, 4, 3, 2]</code> after one pass. Which algorithm was used?", opts:["Bubble sort","Selection sort","Either one","Neither"], a:1, why:"<b>Selection sort</b> found the smallest (1) and swapped it into index 0. One pass of bubble sort would give [1, 3, 2, 4], with the largest value moved to the end."},
+  {area:"Selection", cmd:"Construct", q:"Line 7 of this selection sort is missing. Which line goes in the gap?<pre>for i in range(n - 1):\n    min_index = i\n    for j in range(i + 1, n):\n        if arr[j] < arr[min_index]:\n            ________\n    arr[i], arr[min_index] = arr[min_index], arr[i]</pre>", opts:["min_index = i","arr[i] = arr[j]","min_index = j","j = min_index"], a:2, why:"We've found a smaller value at <code>j</code>, so we <b>remember its position</b>: <code>min_index = j</code>. Nothing is swapped until the scan has finished."},
+  {area:"Bubble", cmd:"Explain", q:"In bubble sort, why does the inner loop use <code>range(n - i - 1)</code> instead of <code>range(n)</code>?", opts:["To make the list sort in descending order","After i passes, the last i items are already in place, and −1 stops arr[j + 1] going out of range","Because Python lists start at index 1","So it runs more comparisons and is more accurate"], a:1, why:"Each pass fixes one more item at the end, so there's no need to compare those again. The <code>- 1</code> stops <code>j + 1</code> going past the last index, which would cause an IndexError."},
+  {area:"Complexity", cmd:"Calculate", q:"How many comparisons does a standard (non-optimised) bubble sort make on a list of <b>5</b> items?", opts:["5","10","20","25"], a:1, why:"4 + 3 + 2 + 1 = <b>10</b>, which is n(n − 1) ÷ 2. Selection sort also makes 10."},
+  {area:"Complexity", cmd:"State", q:"State the <b>worst-case time complexity</b> of bubble sort and selection sort.", opts:["Both O(n)","Bubble O(n²), selection O(n)","Both O(n²)","Both O(log n)"], a:2, why:"Both have a loop inside a loop over the list, which is roughly n × n operations, so <b>O(n²)</b>."},
+  {area:"Complexity", cmd:"Compare", q:"The list is <b>already sorted</b>. Which statement is true?", opts:["Both algorithms finish after one pass","Optimised bubble sort is O(n); selection sort is still O(n²)","Selection sort is O(n); bubble sort is O(n²)","Neither algorithm can sort an already sorted list"], a:1, why:"With a <code>swapped</code> flag, bubble sort notices that the first pass made no swaps and stops: <b>O(n)</b>. Selection sort can't know a value is the smallest without scanning the whole unsorted part, so it is still <b>O(n²)</b>."},
+  {area:"Complexity", cmd:"State", q:"State the <b>space complexity</b> of both algorithms.", opts:["O(1): they sort in place using only a few extra variables","O(n): they make a copy of the list","O(n²): they store every comparison","O(log n)"], a:0, why:"Both sort <b>in place</b>. They only need a fixed number of extra variables (<code>i</code>, <code>j</code>, <code>min_index</code> or <code>swapped</code>) however big the list is, so <b>O(1)</b>."},
+  {area:"Selection", cmd:"State", q:"What is the <b>maximum</b> number of swaps selection sort makes on a list of 8 items?", opts:["7","8","28","64"], a:0, why:"At most one swap per pass, and there are n − 1 = <b>7</b> passes. Bubble sort could make up to 28 swaps on the same list."},
+  {area:"Bubble", cmd:"Explain", self:true, marks:3, q:"Explain how adding a <code>swapped</code> flag improves the efficiency of bubble sort. <b>[3 marks]</b>", points:[
+    "A flag/Boolean is set to False at the start of each pass and set to True when a swap is made",
+    "If a whole pass completes with no swaps, the list is already sorted, so the algorithm stops early (break)",
+    "This avoids unnecessary passes, so the best case (already sorted) improves from O(n²) to O(n)"]},
+  {area:"Complexity", cmd:"Evaluate", self:true, marks:4, q:"A program needs to sort a list of 10,000 exam scores that is <b>almost sorted</b>. Evaluate whether bubble sort or selection sort would be the better choice. <b>[4 marks]</b>", points:[
+    "Both have a worst/average time complexity of O(n²), so both are slow for a large list like 10,000 items",
+    "Optimised bubble sort benefits from nearly sorted data: it needs only a few passes, so it is close to O(n)",
+    "Selection sort always makes n(n − 1)/2 comparisons (about 50 million) whatever the order of the data, though it makes at most n − 1 swaps",
+    "Conclusion: optimised bubble sort is the better choice here (both use O(1) space, so space isn't a deciding factor)"]}
+];
+let qi = 0, answers = [], selected = null;
+function renderQuiz(){
+  const el = $("quiz");
+  if (qi >= QUIZ.length) { go(7); return; }
+  const Q = QUIZ[qi]; selected = null;
+  const total = QUIZ.length;
+  let h = `<div class="qhead"><span><b>Question ${qi+1}</b> of ${total}</span><span><span class="qtag">${Q.area === "Complexity" ? "Time and space complexity" : Q.area + " sort"}</span> <span class="qtag">${Q.cmd}</span> <span class="qtag">${Q.marks||1} mark${(Q.marks||1)>1?"s":""}</span></span></div>
+    <div class="progress"><div style="width:${qi/total*100}%"></div></div>
+    <div class="qtext">${Q.q}</div>`;
+  if (!Q.self) {
+    h += `<div class="opts">${Q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o).replace(/O\(n²\)/g,"O(n²)")}</button>`).join("")}</div>
+      <div class="navrow"><span></span><button class="btn primary" id="qCheck" disabled>Check answer</button></div>`;
+  } else {
+    h += `<textarea class="long" id="qLong" placeholder="Write your answer here, as you would in the exam…"></textarea>
+      <div class="navrow"><span></span><button class="btn primary" id="qShow">Show mark scheme</button></div>`;
+  }
+  el.innerHTML = h;
+  if (!Q.self) {
+    el.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      el.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); selected = +b.dataset.i; $("qCheck").disabled = false;
+    });
+    $("qCheck").onclick = () => {
+      const ok = selected === Q.a;
+      el.querySelectorAll(".opt").forEach((b,i)=>{ b.disabled = true; if (i===Q.a) b.classList.add("right"); else if (i===selected) b.classList.add("wrong"); });
+      answers[qi] = {score: ok?1:0, of:1, given: Q.opts[selected]};
+      $("qCheck").parentElement.outerHTML = `<div class="why ${ok?"good":"bad"}">${ok?"✓ <b>Correct!</b> ":"✗ <b>Not quite.</b> "}${Q.why}</div><div class="navrow"><span></span><button class="btn primary" id="qNext">${qi===total-1?"See my results ▶":"Next question ▶"}</button></div>`;
+      $("qNext").onclick = () => { qi++; renderQuiz(); };
+    };
+  } else {
+    $("qShow").onclick = () => {
+      const txt = $("qLong").value.trim();
+      if (!txt && !confirm("You haven't written anything. Show the mark scheme anyway?")) return;
+      $("qLong").readOnly = true;
+      $("qShow").parentElement.outerHTML = `<div class="ms"><b>Mark scheme:</b> tick each point your answer clearly makes (1 mark each). Be honest!${Q.points.map((p,i)=>`<label><input type="checkbox" data-i="${i}"> <span>${p}</span></label>`).join("")}</div>
+        <div class="navrow"><span></span><button class="btn primary" id="qNext">${qi===total-1?"See my results ▶":"Next question ▶"}</button></div>`;
+      $("qNext").onclick = () => {
+        const s = [...el.querySelectorAll(".ms input")].filter(x=>x.checked).length;
+        answers[qi] = {score: Math.min(s, Q.marks), of: Q.marks, given: txt || "(no answer)"};
+        qi++; renderQuiz();
+      };
+    };
+  }
+}
+function renderResults(){
+  if (!answers.length) { $("results").innerHTML = `<p>You haven't taken the quiz yet. <button class="btn primary small" data-go="6">Take the quiz ▶</button></p>`; return; }
+  let tot = 0, max = 0; const ar = {Bubble:[0,0], Selection:[0,0], Complexity:[0,0]};
+  QUIZ.forEach((Q,i)=>{ const a = answers[i]; if (!a) return; tot += a.score; max += a.of; ar[Q.area][0] += a.score; ar[Q.area][1] += a.of; });
+  const pct = Math.round(tot/max*100);
+  const col = p => p >= 75 ? "var(--done)" : p >= 50 ? "var(--gold)" : "var(--warn)";
+  const names = {Bubble:"Bubble sort", Selection:"Selection sort", Complexity:"Time and space complexity"};
+  const go2 = {Bubble:1, Selection:3, Complexity:5};
+  let h = `<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-top:8px"><div class="score-big" style="color:${col(pct)}">${tot} / ${max}</div><div style="font-size:20px">${pct}%<br><span style="color:var(--muted);font-size:15px">${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</span></div></div>`;
+  h += `<div class="areas">${Object.keys(ar).map(k=>{ const [s,m]=ar[k], p = m?Math.round(s/m*100):0; return `<div class="area"><b>${names[k]}</b><div class="pct" style="color:${col(p)}">${s} / ${m}</div><div class="bar"><div style="width:${p}%;background:${col(p)}"></div></div>${p<75?`<button class="btn small noprint" style="margin-top:8px" data-go="${go2[k]}">Revisit ▶</button>`:""}</div>`; }).join("")}</div>`;
+  h += `<p><b>Coding tasks:</b> Bubble sort ${solved.bubble?"✓ all tests passed":"not tested in the browser"} · Selection sort ${solved.selection?"✓ all tests passed":"not tested in the browser"}</p>`;
+  const wrong = QUIZ.map((Q,i)=>[Q,answers[i],i]).filter(([Q,a])=>a && a.score < a.of);
+  if (wrong.length) {
+    h += `<h3 style="margin-top:16px">To review</h3>`;
+    h += wrong.map(([Q,a,i])=>`<div class="card" style="padding:12px 16px;margin-bottom:10px"><b>Q${i+1}.</b> ${Q.q.replace(/<pre>[\s\S]*<\/pre>/,"")}<br><span style="color:var(--warn)">You: ${esc(a.given)} (${a.score}/${a.of})</span><br>${Q.self ? `<span style="color:var(--done)">Mark scheme: ${Q.points.join("; ")}</span>` : `<span style="color:var(--done)">Answer: ${esc(Q.opts[Q.a])}</span>`}</div>`).join("");
+  } else h += `<p style="color:var(--done);font-weight:700">Full marks. Brilliant work!</p>`;
+  $("results").innerHTML = h;
+}
+$("name").oninput = () => $("printName").textContent = $("name").value;
+$("retake").onclick = () => { qi = 0; answers = []; go(6); renderQuiz(); };
+
+/* ================= init ================= */
+makeVis($("vis-bubble"), BUBBLE_CODE, bubbleSteps, [[5,1,4,2,8],[6,3,8,2],[9,7,5,3,1]]);
+makeVis($("vis-selection"), SELECTION_CODE, selectionSteps, [[64,25,12,22,11],[6,3,8,2],[1,2,3,4,5]]);
+makeTask($("code-bubble"), "bubble");
+makeTask($("code-selection"), "selection");
+$("raceBtn").onclick = race;
+drawBars($("rbB"), raceData("random")); drawBars($("rbS"), raceData("random"));
+renderQuiz();
+go(0);
+</script>
+</body>
+</html>
