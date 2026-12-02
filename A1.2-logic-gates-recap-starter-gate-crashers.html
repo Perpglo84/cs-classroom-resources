@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate Crashers: Logic Gates Recap Starter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#101826; --panel:#18233a; --panel2:#1f2c48; --line:#33456b; --ink:#eef2fb; --muted:#93a3c4;
+  --red:#e5484d; --blue:#3b82f6; --on:#36e08a; --off:#56627d; --bulb:#ffd34d; --warn:#ff6b78; --good:#36e08a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;touch-action:manipulation;overflow:hidden}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+.mono{font-family:"JetBrains Mono",monospace}
+.screen{position:fixed;inset:0;display:none;flex-direction:column}
+.screen.show{display:flex}
+
+/* start */
+#start{align-items:center;justify-content:center;gap:2.2vh;text-align:center;padding:3vh}
+#start h1{font-size:clamp(48px,7.5vw,130px);margin:0;line-height:.95;letter-spacing:-1px}
+#start h1 span{color:var(--bulb)}
+#start .sub{font-size:clamp(18px,1.9vw,32px);color:var(--muted);max-width:1100px}
+.teams{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center}
+.teams label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:clamp(14px,1.2vw,20px);color:var(--muted);text-align:left}
+.teams input{font-family:inherit;font-size:clamp(20px,2vw,34px);padding:12px 18px;border-radius:14px;border:3px solid var(--line);background:var(--panel);color:var(--ink);width:min(380px,40vw)}
+.teams .r input{border-color:var(--red)} .teams .b input{border-color:var(--blue)}
+.rounds{display:flex;gap:10px;align-items:center;font-size:clamp(16px,1.4vw,24px);color:var(--muted)}
+.chip{background:var(--panel);border:3px solid var(--line);color:var(--ink);font-weight:700;font-size:clamp(16px,1.4vw,24px);padding:8px 18px;border-radius:999px}
+.chip.sel{border-color:var(--bulb);color:var(--bulb)}
+.big{background:var(--bulb);color:#2a2100;border:0;font-weight:800;font-size:clamp(24px,2.6vw,46px);padding:16px 48px;border-radius:18px}
+.big:active{transform:scale(.97)}
+.gates-row{display:flex;gap:1.2vw;justify-content:center;flex-wrap:wrap;opacity:.9}
+.gates-row svg{width:clamp(70px,7vw,120px);height:auto}
+
+/* game */
+#game{padding:1.4vh 1.6vw;gap:1.2vh}
+.top{display:grid;grid-template-columns:1fr auto 1fr;gap:1.2vw;align-items:stretch}
+.team{display:flex;align-items:center;gap:14px;padding:10px 18px;border-radius:16px;background:var(--panel);border:4px solid transparent;transition:all .2s}
+.team .sc{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(30px,3.4vw,60px);line-height:1}
+.team .nm{font-weight:700;font-size:clamp(16px,1.6vw,28px)}
+.team .st{font-size:clamp(12px,1vw,17px);color:var(--muted)}
+.team.red .sc{color:var(--red)} .team.blue .sc{color:var(--blue)}
+.team.blue{flex-direction:row-reverse;text-align:right}
+.team.turn.red{border-color:var(--red);background:#3a1d2a}
+.team.turn.blue{border-color:var(--blue);background:#1b2b52}
+.team .yt{display:none;font-size:clamp(11px,.9vw,15px);font-weight:800;letter-spacing:1px;padding:3px 8px;border-radius:999px;background:var(--ink);color:var(--bg)}
+.team.turn .yt{display:inline-block}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:220px}
+.rnd{font-weight:700;font-size:clamp(14px,1.2vw,20px);color:var(--muted)}
+.bar{width:100%;height:8px;background:var(--panel);border-radius:999px;overflow:hidden}
+.bar div{height:100%;background:var(--bulb);transition:width .3s}
+.tools{display:flex;gap:6px}
+.tool{background:var(--panel);border:2px solid var(--line);color:var(--muted);font-weight:700;font-size:clamp(11px,.85vw,14px);padding:5px 10px;border-radius:8px}
+
+.stage{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.6vw;min-height:0}
+.left,.right{background:var(--panel);border-radius:22px;padding:2vh 1.8vw;display:flex;flex-direction:column;min-height:0}
+.kind{font-size:clamp(13px,1.1vw,19px);font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--bulb)}
+.q{font-size:clamp(22px,2.4vw,42px);font-weight:700;line-height:1.2;margin:.6vh 0 1.4vh}
+.q code{font-family:"JetBrains Mono",monospace;background:#0e1524;padding:2px 10px;border-radius:10px;color:var(--on)}
+.visual{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.visual svg{width:100%;max-height:100%;height:auto}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:1.4vh 1vw;align-content:center;flex:1}
+.opt{background:var(--panel2);border:4px solid var(--line);color:var(--ink);border-radius:18px;font-weight:800;font-size:clamp(24px,2.8vw,50px);padding:2.2vh 1vw;transition:transform .08s}
+.opt:active{transform:scale(.97)}
+.opt.bin{font-size:clamp(40px,5vw,90px);display:flex;flex-direction:column;align-items:center;gap:4px}
+.opt.bin small{font-size:clamp(14px,1.2vw,22px);color:var(--muted);font-weight:700}
+.opt.col{font-family:"JetBrains Mono",monospace;font-size:clamp(22px,2.4vw,42px);line-height:1.25}
+.opt.right{border-color:var(--good);background:#123d2b}
+.opt.wrong{border-color:var(--warn);background:#43161f;animation:shake .35s}
+.opt.dim{opacity:.35}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+.reveal{display:none;flex-direction:column;gap:1.2vh;flex:1;min-height:0}
+.reveal.show{display:flex}
+.verdict{font-size:clamp(26px,3vw,54px);font-weight:800}
+.verdict.good{color:var(--good)} .verdict.bad{color:var(--warn)}
+.explain{font-size:clamp(17px,1.6vw,28px);line-height:1.35;color:#d7def0}
+.explain b{color:var(--bulb)}
+.explain code{font-family:"JetBrains Mono",monospace;background:#0e1524;padding:1px 8px;border-radius:8px;color:var(--on)}
+.next{align-self:flex-end;margin-top:auto}
+
+table.tt{border-collapse:separate;border-spacing:0;font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(22px,2.4vw,44px);margin:0 auto}
+table.tt th,table.tt td{padding:.5vh 1.6vw;text-align:center;border-bottom:2px solid var(--line)}
+table.tt th{color:var(--muted);font-size:.7em}
+table.tt th.q,table.tt td.q{background:#0e1524;color:var(--bulb)}
+table.tt td.on{color:var(--on)} table.tt td.off{color:var(--off)}
+table.tt tr.hl td{background:#2b3c66}
+table.tt tr.hl td.q{background:#3a4a24}
+table.tt td.gap{color:var(--warn);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.mini{transform:scale(.8);transform-origin:top center}
+
+/* svg */
+.gb{fill:#24345a;stroke:#c9d4ee;stroke-width:4;stroke-linejoin:round}
+.gl{fill:none;stroke:#c9d4ee;stroke-width:4}
+.w{fill:none;stroke:#8394b8;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.w.on{stroke:var(--on)} .w.off{stroke:var(--off)}
+.lab{font-family:"JetBrains Mono",monospace;font-weight:800;fill:var(--ink);font-size:22px;dominant-baseline:middle;text-anchor:middle}
+.val{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:22px;dominant-baseline:middle;text-anchor:middle}
+.val.on{fill:#0b2a19}.val.off{fill:#e6ebf7}
+.vbox.on{fill:var(--on)} .vbox.off{fill:var(--off)}
+.bulb{fill:#2a3550;stroke:#c9d4ee;stroke-width:3}
+.bulb.lit{fill:var(--bulb);filter:drop-shadow(0 0 14px #ffd34d)}
+.qmark{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:26px;fill:var(--bulb);text-anchor:middle;dominant-baseline:middle}
+.gname{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:16px;fill:var(--muted);text-anchor:middle}
+.mid-val{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:20px}
+
+/* end */
+#end{align-items:center;justify-content:center;text-align:center;gap:2.4vh;padding:3vh}
+#end h2{font-size:clamp(40px,6vw,104px);margin:0;line-height:1}
+#end .final{display:flex;gap:4vw;font-family:"JetBrains Mono",monospace;font-weight:800;font-size:clamp(40px,5vw,90px)}
+.bridge{background:var(--panel);border-radius:22px;padding:2.4vh 2.4vw;max-width:1200px;display:grid;grid-template-columns:1fr 1.1fr;gap:2vw;align-items:center;text-align:left}
+@media (max-width:900px){.bridge{grid-template-columns:1fr}}
+.bridge h3{margin:0 0 1vh;font-size:clamp(22px,2.2vw,38px);color:var(--bulb)}
+.bridge ul{margin:0;padding-left:1.2em;font-size:clamp(16px,1.5vw,26px);line-height:1.4}
+.confetti{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<section class="screen show" id="start">
+  <div class="gates-row" id="gatesRow"></div>
+  <h1>Gate <span>Crashers</span></h1>
+  <div class="sub">Recap the 7 logic gates, then crack your first logic circuits. Teams take turns: tap your answer on the board.</div>
+  <div class="teams">
+    <label class="r">Team 1<input id="t1" value="Team AND" maxlength="18"></label>
+    <label class="b">Team 2 (leave blank to play solo)<input id="t2" value="Team OR" maxlength="18"></label>
+  </div>
+  <div class="rounds">Rounds: <button class="chip" data-r="8">8 · quick</button><button class="chip sel" data-r="12">12 · full</button></div>
+  <button class="big" id="go">▶ Start</button>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="game">
+  <div class="top">
+    <div class="team red" id="T0"><div class="sc">0</div><div><div class="nm"></div><div class="st"></div><span class="yt">YOUR TURN</span></div></div>
+    <div class="mid">
+      <div class="rnd" id="rnd"></div>
+      <div class="bar"><div id="prog"></div></div>
+      <div class="tools"><button class="tool" id="snd">🔊 Sound: on</button><button class="tool" id="skip">⏭ Skip</button><button class="tool" id="fs">⛶ Full screen</button></div>
+    </div>
+    <div class="team blue" id="T1"><div class="sc">0</div><div><div class="nm"></div><div class="st"></div><span class="yt">YOUR TURN</span></div></div>
+  </div>
+  <div class="stage">
+    <div class="left">
+      <div class="kind" id="kind"></div>
+      <div class="q" id="q"></div>
+      <div class="visual" id="visual"></div>
+    </div>
+    <div class="right">
+      <div class="opts" id="opts"></div>
+      <div class="reveal" id="reveal">
+        <div class="verdict" id="verdict"></div>
+        <div class="explain" id="explain"></div>
+        <div id="rtable" style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0"></div>
+        <button class="big next" id="next">Next round ▶</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- END -->
+<section class="screen" id="end">
+  <h2 id="winner"></h2>
+  <div class="final" id="final"></div>
+  <div class="bridge">
+    <div>
+      <h3>⚡ Today: logic circuits</h3>
+      <ul>
+        <li>Chain gates together into <b>circuits</b></li>
+        <li>Construct <b>truth tables</b> to predict a circuit's output</li>
+        <li>Solve <b>real-world problems</b> with truth tables</li>
+        <li>Link <b>Boolean expressions</b> to truth tables</li>
+      </ul>
+    </div>
+    <div id="endCircuit"></div>
+  </div>
+  <button class="big" id="again">↺ Play again</button>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[rnd(a.length)];
+
+/* ---------- logic ---------- */
+const GATES = ["AND","OR","NOT","NAND","NOR","XOR","XNOR"];
+const F = {
+  AND:(a,b)=>a&b, OR:(a,b)=>a|b, NOT:a=>1-a, NAND:(a,b)=>1-(a&b),
+  NOR:(a,b)=>1-(a|b), XOR:(a,b)=>a^b, XNOR:(a,b)=>1-(a^b)
+};
+const RULE = {
+  AND:"Output is 1 only when <b>both</b> inputs are 1.",
+  OR:"Output is 1 when <b>at least one</b> input is 1.",
+  NOT:"Output is the <b>opposite</b> of the input.",
+  NAND:"NOT AND: output is 0 only when <b>both</b> inputs are 1.",
+  NOR:"NOT OR: output is 1 only when <b>both</b> inputs are 0.",
+  XOR:"Exclusive OR: output is 1 when the inputs are <b>different</b>.",
+  XNOR:"Exclusive NOR: output is 1 when the inputs are <b>the same</b>."
+};
+const EXPR = {AND:"A AND B", OR:"A OR B", NOT:"NOT A", NAND:"NOT (A AND B)", NOR:"NOT (A OR B)", XOR:"A XOR B", XNOR:"NOT (A XOR B)"};
+const rows = g => g === "NOT" ? [[0],[1]] : [[0,0],[0,1],[1,0],[1,1]];
+const outCol = g => rows(g).map(r => F[g](...r));
+
+/* ---------- SVG gates ---------- */
+const GEO = {
+  AND:{ins:[[50,40],[50,80]], out:[140,60]}, NAND:{ins:[[50,40],[50,80]], out:[154,60]},
+  OR:{ins:[[53,40],[53,80]], out:[150,60]}, NOR:{ins:[[53,40],[53,80]], out:[164,60]},
+  XOR:{ins:[[41,40],[41,80]], out:[150,60]}, XNOR:{ins:[[41,40],[41,80]], out:[164,60]},
+  NOT:{ins:[[55,60]], out:[147,60]}
+};
+function body(g){
+  const AND = `<path class="gb" d="M50,20 H100 A40,40 0 0 1 100,100 H50 Z"/>`;
+  const OR = `<path class="gb" d="M45,20 Q105,20 150,60 Q105,100 45,100 Q65,60 45,20 Z"/>`;
+  const X = `<path class="gl" d="M33,20 Q53,60 33,100"/>`;
+  const bub = cx => `<circle class="gb" cx="${cx}" cy="60" r="7"/>`;
+  return {
+    AND, NAND: AND + bub(147), OR, NOR: OR + bub(157), XOR: OR + X, XNOR: OR + X + bub(157),
+    NOT: `<path class="gb" d="M55,22 L133,60 L55,98 Z"/>` + bub(140)
+  }[g];
+}
+const tr = (x, y, s, [lx, ly]) => [x + lx * s, y + ly * s];
+const wcls = v => v === undefined ? "w" : "w " + (v ? "on" : "off");
+function inputChip(x, y, name, v, show){
+  let h = `<text class="lab" x="${x}" y="${y}">${name}</text>`;
+  if (show) h += `<rect class="vbox ${v?"on":"off"}" x="${x+18}" y="${y-16}" width="32" height="32" rx="8"/><text class="val ${v?"on":"off"}" x="${x+34}" y="${y+1}">${v}</text>`;
+  return h;
+}
+function bulb(x, y, v, known){
+  return `<circle class="bulb ${known && v ? "lit" : ""}" cx="${x}" cy="${y}" r="20"/>` +
+    (known ? `<text class="val ${v?"on":"off"}" x="${x}" y="${y+1}" style="fill:${v?"#2a2100":"#e6ebf7"}">${v}</text>` : `<text class="qmark" x="${x}" y="${y+1}">?</text>`) +
+    `<text class="lab" x="${x}" y="${y+38}" style="font-size:18px">Q</text>`;
+}
+// single gate: inputs vals (array or null), known output?
+function gateSVG(g, vals, revealOut, small){
+  const s = 1.15, gx = 95, gy = 8;
+  const geo = GEO[g];
+  const out = vals ? F[g](...vals) : undefined;
+  let h = `<svg viewBox="0 0 390 160" role="img" aria-label="${g} gate">`;
+  geo.ins.forEach((p, i) => {
+    const [x, y] = tr(gx, gy, s, p);
+    h += `<path class="${wcls(vals ? vals[i] : undefined)}" d="M70,${y} H${x}"/>`;
+    h += inputChip(22, y, i ? "B" : "A", vals ? vals[i] : 0, !!vals);
+  });
+  const [ox, oy] = tr(gx, gy, s, geo.out);
+  h += `<path class="${revealOut ? wcls(out) : "w"}" d="M${ox},${oy} H330"/>`;
+  h += `<g transform="translate(${gx},${gy}) scale(${s})">${body(g)}</g>`;
+  if (vals) h += bulb(352, oy, out, revealOut);
+  if (small) h += `<text class="gname" x="${gx + 95 * s}" y="156">${revealOut ? g : ""}</text>`;
+  return h + `</svg>`;
+}
+function iconSVG(g){ return `<svg viewBox="0 0 200 120"><path class="w" d="M10,${g==="NOT"?60:40} H${GEO[g].ins[0][0]}"/>${g==="NOT"?"":`<path class="w" d="M10,80 H${GEO[g].ins[1][0]}"/>`}<path class="w" d="M${GEO[g].out[0]},60 H195"/>${body(g)}</svg>`; }
+
+/* ---------- two-gate circuits ---------- */
+const CIRCUITS = [
+  {g1:"AND", g2:"OR",   vars:"ABC", expr:"Q = (A AND B) OR C",        f:(a,b,c)=>(a&b)|c},
+  {g1:"NOT", g2:"AND",  vars:"AB",  expr:"Q = (NOT A) AND B",         f:(a,b)=>(1-a)&b},
+  {g1:"OR",  g2:"NAND", vars:"ABC", expr:"Q = NOT ((A OR B) AND C)",  f:(a,b,c)=>1-((a|b)&c)},
+  {g1:"XOR", g2:"AND",  vars:"ABC", expr:"Q = (A XOR B) AND C",       f:(a,b,c)=>(a^b)&c},
+  {g1:"NOR", g2:"OR",   vars:"ABC", expr:"Q = (NOT (A OR B)) OR C",   f:(a,b,c)=>(1-(a|b))|c}
+];
+function circuitSVG(C, v, reveal){
+  const s = .9, g1x = 95, g1y = 12, g2x = 300, g2y = 70;
+  const g1 = GEO[C.g1], g2 = GEO[C.g2];
+  const two = C.g1 !== "NOT";
+  const a = v ? v[0] : undefined, b = v ? v[1] : undefined, c = v ? v[2] : undefined;
+  const mid = v ? (two ? F[C.g1](a, b) : F.NOT(a)) : undefined;
+  const out = v ? (two ? F[C.g2](mid, c) : F[C.g2](mid, b)) : undefined;
+  let h = `<svg viewBox="0 0 520 225" role="img" aria-label="Logic circuit">`;
+  const p1 = g1.ins.map(p => tr(g1x, g1y, s, p));
+  const p2 = g2.ins.map(p => tr(g2x, g2y, s, p));
+  const [o1x, o1y] = tr(g1x, g1y, s, g1.out);
+  const [o2x, o2y] = tr(g2x, g2y, s, g2.out);
+  // inputs to gate 1
+  h += `<path class="${wcls(a)}" d="M70,${p1[0][1]} H${p1[0][0]}"/>` + inputChip(22, p1[0][1], "A", a, !!v);
+  if (two) h += `<path class="${wcls(b)}" d="M70,${p1[1][1]} H${p1[1][0]}"/>` + inputChip(22, p1[1][1], "B", b, !!v);
+  // second input of gate 2
+  const lastName = two ? "C" : "B", lastVal = two ? c : b;
+  h += `<path class="${wcls(lastVal)}" d="M70,${p2[1][1]} H${p2[1][0]}"/>` + inputChip(22, p2[1][1], lastName, lastVal, !!v);
+  // gate1 -> gate2
+  const midCls = reveal ? wcls(mid) : "w";
+  h += `<path class="${midCls}" d="M${o1x},${o1y} H272 V${p2[0][1]} H${p2[0][0]}"/>`;
+  if (reveal) h += `<rect x="236" y="${o1y-38}" width="62" height="28" rx="8" fill="${mid?"#36e08a":"#56627d"}"/><text class="mid-val" x="267" y="${o1y-23}" text-anchor="middle" dominant-baseline="middle" fill="${mid?"#0b2a19":"#e6ebf7"}">= ${mid}</text>`;
+  h += `<path class="${reveal ? wcls(out) : "w"}" d="M${o2x},${o2y} H458"/>`;
+  h += `<g transform="translate(${g1x},${g1y}) scale(${s})">${body(C.g1)}</g><g transform="translate(${g2x},${g2y}) scale(${s})">${body(C.g2)}</g>`;
+  h += `<text class="gname" x="${g1x + 95*s}" y="${g1y + 118*s}">${C.g1}</text><text class="gname" x="${g2x + 95*s}" y="${g2y + 118*s}">${C.g2}</text>`;
+  if (v) h += bulb(482, o2y, out, reveal);
+  return {svg: h + `</svg>`, mid, out};
+}
+
+/* ---------- truth table HTML ---------- */
+function ttHTML(g, {hlRow = -1, hideQ = false, gapRow = -1} = {}){
+  const R = rows(g), names = g === "NOT" ? ["A"] : ["A","B"];
+  let h = `<table class="tt"><tr>${names.map(n=>`<th>${n}</th>`).join("")}<th class="q">Q</th></tr>`;
+  R.forEach((r, i) => {
+    const q = F[g](...r);
+    const qc = hideQ ? `<td class="q">?</td>` : i === gapRow ? `<td class="q gap">?</td>` : `<td class="q ${q?"on":"off"}">${q}</td>`;
+    h += `<tr class="${i===hlRow?"hl":""}">${r.map(x=>`<td class="${x?"on":"off"}">${x}</td>`).join("")}${qc}</tr>`;
+  });
+  return h + `</table>`;
+}
+function exprTable(fn, names, hlRow = -1){
+  const R = names.length === 1 ? [[0],[1]] : names.length === 2 ? [[0,0],[0,1],[1,0],[1,1]] : [[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1]];
+  let h = `<table class="tt" style="font-size:clamp(16px,1.6vw,30px)"><tr>${names.map(n=>`<th>${n}</th>`).join("")}<th class="q">Q</th></tr>`;
+  R.forEach((r,i) => { const q = fn(...r); h += `<tr class="${i===hlRow?"hl":""}">${r.map(x=>`<td class="${x?"on":"off"}">${x}</td>`).join("")}<td class="q ${q?"on":"off"}">${q}</td></tr>`; });
+  return h + `</table>`;
+}
+
+/* ---------- round builders ---------- */
+const EXPRS = [
+  {t:"NOT (A AND B)", f:(a,b)=>1-(a&b), note:"That's a <b>NAND</b> gate."},
+  {t:"NOT (A OR B)", f:(a,b)=>1-(a|b), note:"That's a <b>NOR</b> gate."},
+  {t:"A AND (NOT B)", f:(a,b)=>a&(1-b), note:"Only true when A is 1 <b>and</b> B is 0."},
+  {t:"(NOT A) OR B", f:(a,b)=>(1-a)|b, note:"False only when A is 1 and B is 0."},
+  {t:"NOT (A XOR B)", f:(a,b)=>1-(a^b), note:"That's an <b>XNOR</b> gate: 1 when the inputs match."}
+];
+const SCENARIOS = [
+  {t:"A car's interior light comes on if the driver's door <b>or</b> the passenger's door is open (or both).", g:"OR"},
+  {t:"A microwave only runs if the door is closed <b>and</b> the start button is pressed.", g:"AND"},
+  {t:"A hallway light has a switch at each end. Flipping <b>either</b> switch changes the light, so it's on when the switches are in <b>different</b> positions.", g:"XOR"},
+  {t:"A seatbelt warning light comes on when the seatbelt is <b>not</b> fastened.", g:"NOT"},
+  {t:"A garden sprinkler switches on only when it is <b>not</b> raining <b>and</b> the soil is <b>not</b> wet (both sensors read 0).", g:"NOR"},
+  {t:"A vending machine shows \"Sold out\" unless the item is in stock <b>and</b> the machine has change. Q = 0 only when both are 1.", g:"NAND"}
+];
+function gateOpts(correct){ return shuffle([correct, ...shuffle(GATES.filter(g=>g!==correct)).slice(0,3)]); }
+function rand01(n){ return Array.from({length:n}, () => rnd(2)); }
+
+function buildRounds(n){
+  const deck = shuffle(GATES), d2 = shuffle(["NAND","NOR","XOR","XNOR"]), sc = shuffle(SCENARIOS), ex = shuffle(EXPRS), ci = shuffle(CIRCUITS);
+  const nameR = g => ({kind:"Name that gate", g, type:"name"});
+  const predR = g => ({kind:"Light it up?", g, type:"predict", v: rand01(g==="NOT"?1:2)});
+  const mystR = g => ({kind:"Mystery gate", g, type:"mystery"});
+  const gapR = g => ({kind:"Fill the gap", g, type:"gap", row: rnd(rows(g).length)});
+  const exprR = e => ({kind:"Expression → truth table", e, type:"expr"});
+  const scR = s => ({kind:"Real-world logic", s, type:"scenario"});
+  const ciR = c => ({kind:"Circuit challenge ⚡", c, type:"circuit", v: rand01(c.vars.length)});
+  const easy = shuffle(["AND","OR","NOT"]);
+  if (n === 8) return [nameR(deck[0]), predR(easy[0]), mystR(d2[0]), scR(sc[0]), predR(d2[1]), exprR(ex[0]), ciR(ci[0]), ciR(ci[1])];
+  return [nameR(deck[0]), predR(easy[0]), nameR(deck[1]), predR(d2[0]), mystR(d2[1]), scR(sc[0]),
+          gapR(d2[2]), predR(pick(["XNOR","NOT","NOR"])), exprR(ex[0]), scR(sc[1]), ciR(ci[0]), ciR(ci[1])];
+}
+
+/* ---------- game state ---------- */
+let R = [], ri = 0, turn = 0, solo = false, score = [0,0], streak = [0,0], answered = false, sound = true, nRounds = 12;
+const names = ["",""];
+
+function render(){
+  const r = R[ri];
+  answered = false;
+  $("rnd").textContent = `Round ${ri+1} of ${R.length}`;
+  $("prog").style.width = `${ri / R.length * 100}%`;
+  [0,1].forEach(t => {
+    const el = $("T"+t);
+    el.querySelector(".sc").textContent = score[t];
+    el.querySelector(".nm").textContent = names[t];
+    el.querySelector(".st").textContent = streak[t] >= 2 ? `🔥 ${streak[t]} in a row` : "";
+    el.classList.toggle("turn", t === turn);
+    el.style.visibility = (t === 1 && solo) ? "hidden" : "visible";
+  });
+  $("kind").textContent = r.kind;
+  $("reveal").classList.remove("show");
+  $("opts").style.display = "grid";
+  let q = "", vis = "", opts = [];
+  if (r.type === "name") {
+    q = "Which gate is this?"; vis = gateSVG(r.g, null, false);
+    opts = gateOpts(r.g).map(g => ({label:g, ok:g===r.g}));
+  }
+  if (r.type === "predict") {
+    q = `This is <code>${r.g}</code>. What is the output <b>Q</b>?`; vis = gateSVG(r.g, r.v, false);
+    r.ans = F[r.g](...r.v);
+    opts = binOpts(r.ans);
+  }
+  if (r.type === "mystery") {
+    q = "Which gate has this truth table?"; vis = ttHTML(r.g);
+    opts = gateOpts(r.g).map(g => ({label:g, ok:g===r.g}));
+  }
+  if (r.type === "gap") {
+    q = `This is the <code>${r.g}</code> truth table. What's the missing output?`; vis = ttHTML(r.g, {gapRow:r.row});
+    r.ans = outCol(r.g)[r.row];
+    opts = binOpts(r.ans);
+  }
+  if (r.type === "expr") {
+    q = `Which output column matches <code>Q = ${r.e.t}</code>?`;
+    vis = `<table class="tt"><tr><th>A</th><th>B</th></tr>${[[0,0],[0,1],[1,0],[1,1]].map(x=>`<tr><td class="${x[0]?"on":"off"}">${x[0]}</td><td class="${x[1]?"on":"off"}">${x[1]}</td></tr>`).join("")}</table>`;
+    const right = [[0,0],[0,1],[1,0],[1,1]].map(x => r.e.f(...x)).join("");
+    const pool = shuffle(["0001","0111","0110","1001","1110","1000","0010","1011","0100","1101"].filter(c=>c!==right)).slice(0,3);
+    opts = shuffle([right, ...pool]).map(c => ({label:c.split("").join("<br>"), ok:c===right, cls:"col"}));
+  }
+  if (r.type === "scenario") {
+    q = r.s.t + "<br><span style='color:var(--muted);font-size:.75em'>Which gate models this?</span>";
+    vis = `<div style="font-size:clamp(60px,8vw,140px)">${{OR:"🚗",AND:"🍲",XOR:"💡",NOT:"🔔",NOR:"🌱",NAND:"🥤"}[r.s.g]}</div>`;
+    opts = gateOpts(r.s.g).map(g => ({label:g, ok:g===r.s.g}));
+  }
+  if (r.type === "circuit") {
+    q = "Two gates! Work out the middle wire first, then the output <b>Q</b>.";
+    const c = circuitSVG(r.c, r.v, false); vis = c.svg; r.ans = c.out; r.mid = c.mid;
+    opts = binOpts(r.ans);
+  }
+  $("q").innerHTML = q; $("visual").innerHTML = vis;
+  $("opts").innerHTML = "";
+  opts.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "opt " + (o.cls || "");
+    b.innerHTML = o.label; b.dataset.ok = o.ok ? 1 : 0;
+    b.onclick = () => answer(b, o.ok);
+    $("opts").appendChild(b);
+  });
+}
+function binOpts(ans){ return [0,1].map(x => ({label:`${x}<small>${x ? "💡 ON" : "OFF"}</small>`, ok:x===ans, cls:"bin"})); }
+
+function answer(btn, ok){
+  if (answered) return; answered = true;
+  const r = R[ri];
+  document.querySelectorAll(".opt").forEach(b => { b.disabled = true; if (b.dataset.ok === "1") b.classList.add("right"); else if (b !== btn) b.classList.add("dim"); });
+  if (!ok) btn.classList.add("wrong");
+  let bonus = 0;
+  if (ok) { streak[turn]++; score[turn]++; if (streak[turn] % 3 === 0) { score[turn]++; bonus = 1; } beep(true); }
+  else { streak[turn] = 0; beep(false); }
+  setTimeout(() => showReveal(ok, bonus), 900);
+}
+
+function showReveal(ok, bonus){
+  const r = R[ri];
+  $("opts").style.display = "none";
+  $("reveal").classList.add("show");
+  $("verdict").className = "verdict " + (ok ? "good" : "bad");
+  $("verdict").textContent = ok ? (bonus ? "✓ Correct! 🔥 +1 streak bonus" : "✓ Correct! +1") : "✗ Not this time";
+  let ex = "", tab = "";
+  if (r.type === "name" || r.type === "mystery") {
+    ex = `It's <b>${r.g}</b>. ${RULE[r.g]} Boolean expression: <code>Q = ${EXPR[r.g]}</code>`;
+    tab = ttHTML(r.g);
+    if (r.type === "name") $("visual").innerHTML = gateSVG(r.g, null, false);
+  }
+  if (r.type === "predict") {
+    const i = rows(r.g).findIndex(x => x.join("") === r.v.join(""));
+    ex = `${RULE[r.g]} With ${r.g === "NOT" ? `A = ${r.v[0]}` : `A = ${r.v[0]}, B = ${r.v[1]}`}, <b>Q = ${r.ans}</b>. Find that row in the truth table:`;
+    tab = ttHTML(r.g, {hlRow:i});
+    $("visual").innerHTML = gateSVG(r.g, r.v, true);
+  }
+  if (r.type === "gap") {
+    ex = `${RULE[r.g]} So the missing output is <b>${r.ans}</b>.`;
+    tab = ttHTML(r.g, {hlRow:r.row}); $("visual").innerHTML = "";
+  }
+  if (r.type === "expr") {
+    ex = `Work through each row: put A and B into <code>${r.e.t}</code>. ${r.e.note}`;
+    tab = exprTable(r.e.f, ["A","B"]); $("visual").innerHTML = "";
+  }
+  if (r.type === "scenario") {
+    ex = `It's <b>${r.s.g}</b>. ${RULE[r.s.g]}`;
+    tab = ttHTML(r.s.g);
+    $("visual").innerHTML = gateSVG(r.s.g, null, false);
+  }
+  if (r.type === "circuit") {
+    const c = circuitSVG(r.c, r.v, true);
+    $("visual").innerHTML = c.svg;
+    const two = r.c.g1 !== "NOT";
+    ex = `Middle wire: ${r.c.g1} gives <b>${c.mid}</b>. Then ${r.c.g2} of ${c.mid} and ${two ? `C = ${r.v[2]}` : `B = ${r.v[1]}`} gives <b>Q = ${c.out}</b>. As an expression: <code>${r.c.expr}</code>`;
+    tab = `<div style="color:var(--muted);font-size:clamp(15px,1.3vw,22px);text-align:center">Today you'll build the <b style="color:var(--bulb)">whole truth table</b> for circuits like this.</div>`;
+  }
+  $("explain").innerHTML = ex;
+  $("rtable").innerHTML = tab;
+  $("next").textContent = ri === R.length - 1 ? "See the winner ▶" : "Next round ▶";
+  [0,1].forEach(t => { $("T"+t).querySelector(".sc").textContent = score[t]; $("T"+t).querySelector(".st").textContent = streak[t] >= 2 ? `🔥 ${streak[t]} in a row` : ""; });
+}
+
+function nextRound(){
+  if (ri >= R.length - 1) return endGame();
+  ri++; if (!solo) turn = 1 - turn; render();
+}
+function endGame(){
+  $("game").classList.remove("show"); $("end").classList.add("show");
+  if (solo) $("winner").textContent = `${names[0]}: ${score[0]} points!`;
+  else $("winner").textContent = score[0] === score[1] ? "It's a draw!" : `🏆 ${names[score[0] > score[1] ? 0 : 1]} win!`;
+  $("final").innerHTML = solo ? "" : `<span style="color:var(--red)">${score[0]}</span><span style="color:var(--muted)">–</span><span style="color:var(--blue)">${score[1]}</span>`;
+  $("endCircuit").innerHTML = circuitSVG(CIRCUITS[0], null, false).svg + `<div style="text-align:center;font-family:'JetBrains Mono',monospace;color:var(--bulb);font-size:clamp(16px,1.5vw,26px)">Q = (A AND B) OR C<br><span style="color:var(--muted)">3 inputs → how many rows?</span></div>`;
+  confetti();
+}
+function confetti(){
+  const cols = ["#ffd34d","#36e08a","#3b82f6","#e5484d","#b98cff"];
+  for (let i = 0; i < 90; i++) {
+    const c = document.createElement("div"); c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw"; c.style.background = pick(cols);
+    c.style.animationDuration = 2 + Math.random() * 2.5 + "s"; c.style.animationDelay = Math.random() * .8 + "s";
+    document.body.appendChild(c); setTimeout(() => c.remove(), 5500);
+  }
+}
+
+/* ---------- sound ---------- */
+let ac = null;
+function beep(good){
+  if (!sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = good ? [523, 784] : [220, 165];
+    notes.forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = good ? "triangle" : "sawtooth"; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, ac.currentTime + i * .12);
+      g.gain.exponentialRampToValueAtTime(.18, ac.currentTime + i * .12 + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + i * .12 + .2);
+      o.connect(g).connect(ac.destination); o.start(ac.currentTime + i * .12); o.stop(ac.currentTime + i * .12 + .22);
+    });
+  } catch (e) {}
+}
+
+/* ---------- wiring ---------- */
+$("gatesRow").innerHTML = GATES.map(iconSVG).join("");
+document.querySelectorAll(".chip").forEach(c => c.onclick = () => { document.querySelectorAll(".chip").forEach(x => x.classList.remove("sel")); c.classList.add("sel"); nRounds = +c.dataset.r; });
+$("go").onclick = () => {
+  names[0] = $("t1").value.trim() || "Team 1"; names[1] = $("t2").value.trim(); solo = !names[1];
+  score = [0,0]; streak = [0,0]; ri = 0; turn = 0; R = buildRounds(nRounds);
+  $("start").classList.remove("show"); $("game").classList.add("show"); render();
+};
+$("next").onclick = nextRound;
+$("skip").onclick = () => { if (!answered) { answered = true; } nextRound(); };
+$("snd").onclick = () => { sound = !sound; $("snd").textContent = sound ? "🔊 Sound: on" : "🔇 Sound: off"; };
+$("fs").onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+$("again").onclick = () => { $("end").classList.remove("show"); $("start").classList.add("show"); };
+</script>
+</body>
+</html>

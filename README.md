@@ -10,6 +10,7 @@ Every activity is a single HTML file that runs in any web browser. There's nothi
 |---|---|---|---|
 | Binary Numbers Starter | Flip the Bits | A1.2 | SMART Board |
 | Storing Numbers Interactive Lesson | Number Lab | A1.2 | Student laptops |
+| Logic Gates Recap Starter | Gate Crashers | A1.2 | SMART Board, two teams |
 | Variables and Data Types Recap Game | Variable Vault | B2.1 | Student laptops |
 | Python Sequence and Selection Starter | Bug Splat | B2.3 | SMART Board, two teams |
 | Linear Search Starter | Locker Search | B2.4 | SMART Board |
