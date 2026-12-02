@@ -2,7 +2,7 @@
 
 Free interactive starters, recap games, self-study lessons, exit tickets and code walkthroughs for IB Diploma and secondary Computer Science (Python).
 
-**▶ Use them here:** https://perpglo84.github.io/cs-teaching-resources/
+**▶ Use them here:** https://perpglo84.github.io/cs-classroom-resources/
 
 Every activity is a single HTML file that runs in any web browser. There's nothing to install and no logins, and they work on a SMART Board, a projector or student laptops.
 
