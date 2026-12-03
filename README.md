@@ -19,6 +19,7 @@ Every activity is a single HTML file that runs in any web browser. There's nothi
 | Bubble Sort Code Walkthrough | Line by line in Python | B2.4 | Projector or laptops |
 | Bubble Sort and Selection Sort Catch-Up Lesson | Watch, code, quiz | B2.4 | Student laptops |
 | Linked Lists Recap Starter | Singly and circular linked lists | B4.1 (HL) | Projector or laptops |
+| Python Turtle Christmas Cards | Code a Christmas Card | CAS Creative Coding | Student laptops |
 
 Topic codes follow the IB DP Computer Science guide (first assessment 2027).
 

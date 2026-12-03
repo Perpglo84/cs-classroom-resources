@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code a Christmas Card: Python Turtle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600;700&family=Mountains+of+Christmas:wght@700&family=Dancing+Script:wght@600&display=swap">
+<style>
+:root{
+  --bg:#fbf7f0; --card:#fff; --ink:#1f2a24; --muted:#5f6b63; --line:#e3dccf; --soft:#f3eee4;
+  --green:#14532d; --green2:#1f7a45; --green-soft:#e2f2e7; --red:#c0262d; --red-soft:#fbe3e3;
+  --gold:#d99a00; --gold-soft:#fdf1d2; --blue:#2457c5; --blue-soft:#e3ebfb;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:17px;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:5px}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+@media (max-width:950px){.app{grid-template-columns:1fr}.side{position:static!important;height:auto!important}}
+.side{background:var(--green);color:#e9f5ec;padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.side h1{font-family:"Mountains of Christmas",cursive;font-size:30px;line-height:1.05;margin:0 0 4px;color:#fff}
+.side .syl{font-size:13px;color:#a9d3b6;margin-bottom:16px}
+.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:3px}
+.steps button{width:100%;text-align:left;background:none;border:0;color:#cfe8d7;padding:8px 10px;border-radius:10px;font-size:15px;display:flex;gap:10px;align-items:center}
+.steps button:hover{background:#1c6b3b}
+.steps button.cur{background:#fff;color:var(--green);font-weight:700}
+.steps .n{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid #4f9a6a;display:grid;place-items:center;font-size:12px;font-weight:700}
+.steps button.cur .n{border-color:var(--green)}
+.steps button.done .n{background:var(--gold);border-color:var(--gold);color:#3a2a00}
+.pystatus{margin-top:18px;font-size:13px;border-top:1px solid #2f7a4b;padding-top:12px;color:#a9d3b6}
+.pystatus b{color:#fff}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-10px;color:#fff;opacity:.0;font-style:normal}
+
+main{padding:26px 32px 60px;max-width:1400px;width:100%;position:relative;z-index:1}
+@media (max-width:700px){main{padding:16px}}
+.page{display:none}.page.show{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--red)}
+h2{font-family:"Mountains of Christmas",cursive;font-size:44px;margin:0 0 12px;line-height:1.05;color:var(--green)}
+h3{font-size:19px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin-bottom:14px}
+.idea{display:flex;gap:14px;align-items:flex-start;background:var(--gold-soft);border:1px solid #f0d88f;border-radius:14px;padding:13px 17px;margin-bottom:14px}
+.idea .ico{font-size:32px;line-height:1}
+.lede{font-size:19px;max-width:900px}
+.btn{background:var(--card);border:2px solid var(--line);color:var(--ink);font-weight:700;font-size:15px;padding:8px 14px;border-radius:11px;white-space:nowrap}
+.btn:hover{border-color:#c9bfae}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:#a51f25}
+.btn.green{background:var(--green2);border-color:var(--green2);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{font-size:13.5px;padding:6px 10px}
+.navrow{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:start}
+@media (max-width:1150px){.twocol{grid-template-columns:1fr}}
+ol.how{margin:6px 0 0;padding-left:22px} ol.how li{margin-bottom:5px}
+
+/* static code with notes */
+.codebox{background:#16231c;color:#e8f1ec;border-radius:12px;padding:10px 0;font-family:"JetBrains Mono",monospace;font-size:14px;overflow:auto}
+.codebox .ln{display:flex;white-space:pre;padding:1px 12px 1px 0;border-left:4px solid transparent;cursor:default}
+.codebox .ln .no{width:34px;text-align:right;padding-right:10px;color:#6c8576;flex:0 0 auto;user-select:none}
+.codebox .ln.hl{background:#2a4234;border-left-color:var(--gold)}
+.k{color:#ff9fb6}.f{color:#7cc4ff}.num{color:#ffd28a}.c{color:#8fa79a;font-style:italic}.s{color:#a6e3a1}
+.notes{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:6px}
+.notes li{background:var(--soft);border-radius:10px;padding:7px 11px;font-size:15.5px;cursor:pointer;border:2px solid transparent}
+.notes li:hover,.notes li.on{border-color:var(--gold);background:var(--gold-soft)}
+.notes li b.lnum{font-family:"JetBrains Mono",monospace;color:var(--red);margin-right:6px}
+.hint{background:var(--gold-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:15.5px}
+details.more{background:var(--soft);border-radius:12px;padding:9px 13px;margin-top:10px}
+details.more summary{cursor:pointer;font-weight:700}
+
+/* lab */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.lab .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.lab .bar .sp{flex:1}
+.stage{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:1/1;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.trace{font-family:"JetBrains Mono",monospace;font-size:13.5px;color:var(--muted);min-height:1.6em;text-align:center;margin:6px 0}
+.trace b{color:var(--red)}
+.edwrap{display:flex;background:#16231c;border-radius:12px;overflow:hidden;margin-top:8px}
+.gutter{padding:12px 8px 12px 10px;text-align:right;color:#6c8576;font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.55;user-select:none;white-space:pre;overflow:hidden;min-width:38px}
+.editor{flex:1;min-height:300px;background:transparent;color:#e8f1ec;border:0;padding:12px 12px 12px 4px;font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.55;resize:vertical;tab-size:4;outline:none;white-space:pre;overflow:auto}
+.out{background:#0e1712;color:#d6e3db;font-family:"JetBrains Mono",monospace;font-size:13.5px;border-radius:10px;padding:8px 12px;min-height:40px;white-space:pre-wrap;margin-top:8px;max-height:200px;overflow:auto}
+.out .ok{color:#4ade80}.out .bad{color:#f87171}.out .info{color:#93c5fd}
+.speed{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted)}
+.target{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 10px;margin-top:10px}
+.target canvas{width:120px;height:120px;border-radius:8px;border:1px solid var(--line);background:#fff;flex:0 0 auto}
+.lockbox{border:2px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+
+/* quiz */
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16.5px;margin-bottom:8px}
+.opt:hover:not(:disabled){border-color:var(--green2)}
+.opt.right{border-color:#15803d;background:var(--green-soft)} .opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.why{border-radius:10px;padding:9px 13px;margin-top:4px;font-size:15.5px}
+.why.good{background:var(--green-soft)} .why.bad{background:var(--red-soft)}
+
+/* studio */
+.check{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.check li{display:flex;gap:10px;align-items:center;font-size:15.5px}
+.check .tk{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 auto}
+.check li.on .tk{background:var(--green2);border-color:var(--green2);color:#fff}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-weight:700;font-size:14.5px}
+.field input,.field textarea{font-family:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);font-weight:400}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gal button{background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:6px;font-weight:700;font-size:13.5px;display:flex;flex-direction:column;gap:4px;align-items:center}
+.gal button:hover{border-color:var(--gold)}
+.gal canvas{width:100%;aspect-ratio:1/1;border-radius:8px;background:#eee}
+.exports{display:flex;gap:8px;flex-wrap:wrap}
+
+/* print */
+#printArea{display:none}
+@media print{
+  body{background:#fff}
+  .app,.snow{display:none!important}
+  #printArea{display:block}
+  .fold{display:grid;grid-template-columns:1fr 1fr;width:100%;height:100vh}
+  .fold .back{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:12mm;font-family:"Atkinson Hyperlegible",sans-serif;color:#444;font-size:11pt;text-align:center;border-right:1px dashed #bbb}
+  .fold .front{display:flex;align-items:center;justify-content:center;padding:8mm}
+  .fold .front img{max-width:100%;max-height:100%}
+  .post{display:flex;flex-direction:column;align-items:center;gap:6mm;padding:8mm}
+  .post img{width:150mm;height:150mm;object-fit:contain}
+  .post .msg{font-family:"Dancing Script",cursive;font-size:24pt;text-align:center;line-height:1.3;white-space:pre-wrap;max-width:170mm}
+  .post .credit{font-family:sans-serif;font-size:9pt;color:#777}
+}
+</style>
+<style id="pageSize"></style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="app">
+<aside class="side">
+  <h1>Code a Christmas Card</h1>
+  <div class="syl">Python Turtle · CAS Creative Coding</div>
+  <ol class="steps" id="steps"></ol>
+  <div class="pystatus">Python: <b id="pyStatus">starting…</b><br><span id="pyNote">Runs in your browser. The first load takes about 10 seconds.</span></div>
+</aside>
+<main>
+
+<section class="page" id="pg0">
+  <div class="eyebrow">Start here</div>
+  <h2>Code your own Christmas card 🎄</h2>
+  <p class="lede">Learn to draw with Python's <b>turtle</b>, then design a Christmas card in code. When it's finished, you can <b>save it as a picture</b> to send to family and friends, or <b>print it</b> as a real folded card.</p>
+  <div class="card">
+    <h3>✨ Some cards made with code</h3>
+    <div class="gal" id="homeGal"></div>
+    <p style="margin:8px 0 0;color:var(--muted);font-size:14.5px">These are drawn live by Python in your browser, and they change every time because they use random numbers.</p>
+  </div>
+  <div class="twocol">
+    <div class="card">
+      <h3>🗺️ Your route</h3>
+      <ol class="how">
+        <li>Meet the turtle: move and turn</li>
+        <li>Colour, fill and circles: draw a bauble</li>
+        <li>Functions: draw a star anywhere</li>
+        <li>Loops and random: a starry night</li>
+        <li>The tree: a <code>while</code> loop</li>
+        <li>Quick quiz</li>
+        <li><b>Card studio:</b> design, save and print your card</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>💻 Browser or IDLE?</h3>
+      <p style="margin:0 0 8px">You can do everything on this page: type your code and press <b>▶ Run</b>.</p>
+      <p style="margin:0">Prefer IDLE, Thonny or VS Code? Press <b>📋 Copy</b>, paste it there and run it. Keep <code>turtle.done()</code> at the end so the window stays open. When your card is finished, <b>paste it back here</b> to save or print it.</p>
+    </div>
+  </div>
+  <div class="navrow"><span></span><button class="btn primary" data-go="1">Let's start ▶</button></div>
+</section>
+
+<section class="page" id="pg1"></section>
+<section class="page" id="pg2"></section>
+<section class="page" id="pg3"></section>
+<section class="page" id="pg4"></section>
+<section class="page" id="pg5"></section>
+
+<section class="page" id="pg6">
+  <div class="eyebrow">Step 6 · Check</div>
+  <h2>Quick quiz</h2>
+  <div class="card" id="quiz"></div>
+  <div class="navrow"><button class="btn" data-go="5">◀ Back</button><button class="btn primary" data-go="7">To the card studio ▶</button></div>
+</section>
+
+<section class="page" id="pg7">
+  <div class="eyebrow">Step 7 · Create</div>
+  <h2>Card studio 🎨</h2>
+  <div class="twocol">
+    <div>
+      <div class="card">
+        <h3>1 · Start from a template or remix an example</h3>
+        <div class="gal" id="studioGal"></div>
+        <button class="btn small" id="blankBtn" style="margin-top:8px">📄 Start from the blank template</button>
+      </div>
+      <div class="card">
+        <h3>2 · Show off your Python skills</h3>
+        <p style="margin:0 0 8px;font-size:15px;color:var(--muted)">These tick automatically as you code. Try to get all four!</p>
+        <ul class="check" id="checklist">
+          <li data-k="def"><span class="tk">✓</span>Write your own <b>function</b> with parameters (<code>def</code>)</li>
+          <li data-k="loop"><span class="tk">✓</span>Use a <b>loop</b> (<code>for</code> or <code>while</code>)</li>
+          <li data-k="rand"><span class="tk">✓</span>Use <b>random</b> (<code>randint</code> or <code>choice</code>)</li>
+          <li data-k="write"><span class="tk">✓</span>Add a <b>message</b> with <code>write()</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>3 · Save or print your card</h3>
+        <div class="field">Who is it for?<input id="cTo" placeholder="e.g. Grandma"></div>
+        <div class="field">Your message<textarea id="cMsg" rows="3" placeholder="e.g. Merry Christmas! Hope you have a wonderful holiday."></textarea></div>
+        <div class="field">From<input id="cFrom" placeholder="Your name"></div>
+        <div class="exports">
+          <button class="btn green" id="savePng">💾 Save as picture</button>
+          <button class="btn" id="printFold">🖨️ Print folded card</button>
+          <button class="btn" id="printPost">🖨️ Print postcard</button>
+        </div>
+        <p style="margin:10px 0 0;font-size:14px;color:var(--muted)"><b>Folded card:</b> prints on A4 landscape. Fold it in half and write your message inside by hand. <b>Postcard:</b> prints your picture with your message underneath. <b>Picture:</b> a PNG to email or share.</p>
+        <p id="exportMsg" style="margin:6px 0 0;font-size:14.5px;color:var(--red)"></p>
+      </div>
+    </div>
+    <div id="studioLab"></div>
+  </div>
+  <div class="navrow"><button class="btn" data-go="6">◀ Back</button><span></span></div>
+</section>
+
+</main>
+</div>
+<div id="printArea"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const SHIM = "\"\"\"A small stand-in for Python's turtle module that records drawing\ncommands so the web page can draw them on a canvas.\"\"\"\nimport math, sys\n\n_ops = []\n_turtles = []\n_default = None\n_screen = None\n_mode = 1.0\n_LIMIT = 250000\n\n__all__ = [\"Turtle\", \"Pen\", \"RawTurtle\", \"Screen\", \"done\", \"mainloop\", \"exitonclick\", \"bye\",\n           \"bgcolor\", \"title\", \"setup\", \"tracer\", \"update\", \"colormode\", \"delay\", \"screensize\",\n           \"forward\", \"fd\", \"back\", \"bk\", \"backward\", \"left\", \"lt\", \"right\", \"rt\", \"goto\", \"setpos\",\n           \"setposition\", \"setx\", \"sety\", \"setheading\", \"seth\", \"home\", \"position\", \"pos\", \"xcor\",\n           \"ycor\", \"heading\", \"penup\", \"pu\", \"up\", \"pendown\", \"pd\", \"down\", \"isdown\", \"pensize\",\n           \"width\", \"speed\", \"color\", \"pencolor\", \"fillcolor\", \"begin_fill\", \"end_fill\", \"filling\",\n           \"circle\", \"dot\", \"write\", \"hideturtle\", \"ht\", \"showturtle\", \"st\", \"shape\", \"shapesize\",\n           \"stamp\", \"clear\", \"reset\", \"distance\", \"towards\", \"isvisible\", \"Terminator\"]\n\n\nclass Terminator(Exception):\n    pass\n\n\ndef _reset():\n    global _ops, _turtles, _default, _screen, _mode\n    _ops = []\n    _turtles = []\n    _default = None\n    _screen = None\n    _mode = 1.0\n\n\ndef _line():\n    f = sys._getframe(2)\n    while f is not None:\n        if f.f_code.co_filename == \"<exec>\":\n            return f.f_lineno\n        f = f.f_back\n    return 0\n\n\ndef _emit(d):\n    if len(_ops) >= _LIMIT:\n        raise RuntimeError(\"Your drawing has over 250,000 steps. Is a loop running far too many times?\")\n    d[\"l\"] = _line()\n    _ops.append(d)\n\n\ndef _col(c):\n    if isinstance(c, (tuple, list)):\n        r, g, b = [float(v) for v in c[:3]]\n        if _mode == 255 or max(r, g, b) > 1:\n            r, g, b = int(r), int(g), int(b)\n        else:\n            r, g, b = int(r * 255), int(g * 255), int(b * 255)\n        return \"rgb(%d,%d,%d)\" % (r, g, b)\n    return str(c).replace(\" \", \"\").lower()\n\n\ndef _colargs(a):\n    if len(a) == 1:\n        return _col(a[0])\n    if len(a) == 3 and all(isinstance(v, (int, float)) for v in a):\n        return _col(a)\n    raise ValueError(\"I don't understand that colour: \" + repr(a))\n\n\ndef _r(v):\n    return round(v, 2)\n\n\nclass Turtle:\n    def __init__(self, shape=\"classic\", undobuffersize=1000, visible=True):\n        self._x = 0.0\n        self._y = 0.0\n        self._h = 0.0\n        self._down = True\n        self._pc = \"black\"\n        self._fc = \"black\"\n        self._w = 1\n        self._vis = visible\n        self._filling = False\n        self._path = []\n        self._lines = []\n        _turtles.append(self)\n\n    # --- movement ---\n    def _move(self, x, y):\n        if self._down:\n            d = {\"o\": \"ln\", \"a\": [_r(self._x), _r(self._y), _r(x), _r(y)], \"c\": self._pc, \"w\": self._w}\n            _emit(d)\n            if self._filling:\n                self._lines.append(d)\n        self._x, self._y = float(x), float(y)\n        if self._filling:\n            self._path.append([_r(self._x), _r(self._y)])\n        if not self._down:\n            _emit({\"o\": \"mv\", \"x\": _r(self._x), \"y\": _r(self._y)})\n\n    def forward(self, distance):\n        a = math.radians(self._h)\n        self._move(self._x + distance * math.cos(a), self._y + distance * math.sin(a))\n    fd = forward\n\n    def backward(self, distance):\n        self.forward(-distance)\n    back = bk = backward\n\n    def left(self, angle):\n        self._h = (self._h + angle) % 360\n    lt = left\n\n    def right(self, angle):\n        self._h = (self._h - angle) % 360\n    rt = right\n\n    def setheading(self, angle):\n        self._h = angle % 360\n    seth = setheading\n\n    def heading(self):\n        return self._h\n\n    def goto(self, x, y=None):\n        if y is None:\n            x, y = x\n        self._move(float(x), float(y))\n    setpos = setposition = goto\n\n    def setx(self, x):\n        self.goto(x, self._y)\n\n    def sety(self, y):\n        self.goto(self._x, y)\n\n    def home(self):\n        self.goto(0, 0)\n        self._h = 0.0\n\n    def position(self):\n        return (self._x, self._y)\n    pos = position\n\n    def xcor(self):\n        return self._x\n\n    def ycor(self):\n        return self._y\n\n    def distance(self, x, y=None):\n        if y is None:\n            x, y = x\n        return math.hypot(x - self._x, y - self._y)\n\n    def towards(self, x, y=None):\n        if y is None:\n            x, y = x\n        return math.degrees(math.atan2(y - self._y, x - self._x)) % 360\n\n    def circle(self, radius, extent=None, steps=None):\n        if extent is None:\n            extent = 360\n        frac = abs(extent) / 360\n        if steps is None:\n            steps = 1 + int(min(11 + abs(radius) / 6.0, 59.0) * frac)\n        w = 1.0 * extent / steps\n        w2 = 0.5 * w\n        l = 2.0 * radius * math.sin(math.radians(w2))\n        if radius < 0:\n            l, w, w2 = -l, -w, -w2\n        self.left(w2)\n        for _ in range(steps):\n            self.forward(l)\n            self.left(w)\n        self.left(-w2)\n\n    # --- pen ---\n    def penup(self):\n        self._down = False\n    pu = up = penup\n\n    def pendown(self):\n        self._down = True\n    pd = down = pendown\n\n    def isdown(self):\n        return self._down\n\n    def pensize(self, width=None):\n        if width is None:\n            return self._w\n        self._w = width\n    width = pensize\n\n    def speed(self, s=None):\n        return 0 if s is None else None\n\n    def color(self, *a):\n        if not a:\n            return (self._pc, self._fc)\n        if len(a) == 2:\n            self._pc, self._fc = _col(a[0]), _col(a[1])\n        else:\n            self._pc = self._fc = _colargs(a)\n\n    def pencolor(self, *a):\n        if not a:\n            return self._pc\n        self._pc = _colargs(a)\n\n    def fillcolor(self, *a):\n        if not a:\n            return self._fc\n        self._fc = _colargs(a)\n\n    def begin_fill(self):\n        self._filling = True\n        self._path = [[_r(self._x), _r(self._y)]]\n        self._lines = []\n\n    def end_fill(self):\n        if self._filling and len(self._path) > 2:\n            _emit({\"o\": \"fill\", \"p\": self._path, \"c\": self._fc})\n            for d in self._lines:\n                _emit(dict(d))\n        self._filling = False\n        self._path = []\n        self._lines = []\n\n    def filling(self):\n        return self._filling\n\n    def dot(self, size=None, *color):\n        if size is None:\n            size = max(self._w + 4, 2 * self._w)\n        c = _colargs(color) if color else self._pc\n        _emit({\"o\": \"dot\", \"x\": _r(self._x), \"y\": _r(self._y), \"s\": size, \"c\": c})\n\n    def write(self, arg, move=False, align=\"left\", font=(\"Arial\", 8, \"normal\")):\n        font = tuple(font) + (\"Arial\", 8, \"normal\")[len(font):]\n        _emit({\"o\": \"txt\", \"x\": _r(self._x), \"y\": _r(self._y), \"s\": str(arg), \"al\": align,\n               \"f\": [str(font[0]), font[1], str(font[2])], \"c\": self._pc})\n\n    # --- appearance (mostly ignored) ---\n    def hideturtle(self):\n        self._vis = False\n    ht = hideturtle\n\n    def showturtle(self):\n        self._vis = True\n    st = showturtle\n\n    def isvisible(self):\n        return self._vis\n\n    def shape(self, *a):\n        return \"classic\"\n\n    def shapesize(self, *a, **k):\n        pass\n    turtlesize = shapesize\n\n    def stamp(self):\n        return 0\n\n    def clear(self):\n        pass\n\n    def reset(self):\n        self.__init__()\n\n    def getscreen(self):\n        return Screen()\n\n    def hideturtle_all(self):\n        pass\n\n\nPen = RawTurtle = Turtle\n\n\nclass _Screen:\n    def bgcolor(self, *a):\n        if not a:\n            return None\n        _emit({\"o\": \"bg\", \"c\": _colargs(a)})\n\n    def colormode(self, m=None):\n        global _mode\n        if m is None:\n            return _mode\n        _mode = 255 if m == 255 else 1.0\n\n    def setup(self, *a, **k): pass\n    def title(self, *a): pass\n    def tracer(self, *a, **k): pass\n    def update(self): pass\n    def delay(self, *a): pass\n    def screensize(self, *a, **k): return (500, 500)\n    def window_width(self): return 500\n    def window_height(self): return 500\n    def exitonclick(self): pass\n    def mainloop(self): pass\n    def done(self): pass\n    def bye(self): pass\n    def listen(self, *a): pass\n    def onkey(self, *a): pass\n    def onkeypress(self, *a): pass\n    def onclick(self, *a, **k): pass\n    def ontimer(self, *a): pass\n    def bgpic(self, *a): pass\n    def register_shape(self, *a): pass\n    addshape = register_shape\n\n    def turtles(self):\n        return list(_turtles)\n\n\ndef Screen():\n    global _screen\n    if _screen is None:\n        _screen = _Screen()\n    return _screen\n\n\ndef _get_default():\n    global _default\n    if _default is None:\n        _default = Turtle()\n    return _default\n\n\ndef _make(name):\n    def f(*a, **k):\n        return getattr(_get_default(), name)(*a, **k)\n    f.__name__ = name\n    return f\n\n\nfor _n in [\"forward\", \"fd\", \"back\", \"bk\", \"backward\", \"left\", \"lt\", \"right\", \"rt\", \"goto\", \"setpos\",\n           \"setposition\", \"setx\", \"sety\", \"setheading\", \"seth\", \"home\", \"position\", \"pos\", \"xcor\",\n           \"ycor\", \"heading\", \"penup\", \"pu\", \"up\", \"pendown\", \"pd\", \"down\", \"isdown\", \"pensize\",\n           \"width\", \"speed\", \"color\", \"pencolor\", \"fillcolor\", \"begin_fill\", \"end_fill\", \"filling\",\n           \"circle\", \"dot\", \"write\", \"hideturtle\", \"ht\", \"showturtle\", \"st\", \"shape\", \"shapesize\",\n           \"stamp\", \"clear\", \"reset\", \"distance\", \"towards\", \"isvisible\"]:\n    globals()[_n] = _make(_n)\n\n\ndef _scr(name):\n    def f(*a, **k):\n        return getattr(Screen(), name)(*a, **k)\n    return f\n\n\nfor _n in [\"bgcolor\", \"title\", \"setup\", \"tracer\", \"update\", \"colormode\", \"delay\", \"screensize\",\n           \"exitonclick\", \"mainloop\", \"done\", \"bye\", \"listen\", \"onkey\", \"onclick\"]:\n    globals()[_n] = _scr(_n)\n\n\ndef _finish():\n    import json\n    for t in _turtles:\n        if t._vis:\n            _ops.append({\"o\": \"tt\", \"x\": _r(t._x), \"y\": _r(t._y), \"h\": _r(t._h), \"c\": t._pc, \"l\": 0})\n    return json.dumps(_ops, separators=(\",\", \":\"))\n";
+
+/* ================= Python engine ================= */
+const params = new URLSearchParams(location.search);
+const PYO = new URL(params.get("pyodide") || "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/", location.href).href;
+const RUN_PY = `
+async function runUser(py, code){
+  const out = [];
+  py.setStdout({batched: s => out.push(s)});
+  py.setStderr({batched: s => out.push(s)});
+  let err = null, ops = "[]";
+  try {
+    py.runPython("import turtle\\nturtle._reset()");
+    const g = py.globals.get("dict")();
+    await py.runPythonAsync(code, {globals: g});
+  } catch (x) { err = String(x.message || x); }
+  try { ops = py.runPython("import turtle\\nturtle._finish()"); } catch (x) {}
+  return {out: out.join("\\n"), err, ops};
+}`;
+let engine = null, engineReady = null, queue = Promise.resolve();
+function setStatus(s, note){ $("pyStatus").textContent = s; if (note !== undefined) $("pyNote").textContent = note; }
+function startEngine(){
+  if (engineReady) return engineReady;
+  setStatus("loading…");
+  engineReady = startWorker().catch(() => startMainThread()).then(e => { engine = e; setStatus("ready ✓", "Press ▶ Run to draw."); return e; })
+    .catch(e => { setStatus("not available", "Python couldn't load (are you offline?). Copy your code into IDLE instead."); throw e; });
+  return engineReady;
+}
+function startWorker(){
+  return new Promise((resolve, reject) => {
+    let w;
+    const src = `importScripts(${JSON.stringify(PYO)} + "pyodide.js");
+      ${RUN_PY}
+      let py; const ready = loadPyodide({indexURL:${JSON.stringify(PYO)}}).then(p => { py = p; py.FS.writeFile("/home/pyodide/turtle.py", ${JSON.stringify(SHIM)}); postMessage({ready:true}); }).catch(e => postMessage({loadError:String(e)}));
+      onmessage = async e => { await ready; postMessage(await runUser(py, e.data.code)); };`;
+    try { w = new Worker(URL.createObjectURL(new Blob([src], {type:"text/javascript"}))); } catch (e) { return reject(e); }
+    const t = setTimeout(() => { w.terminate(); reject("timeout"); }, 60000);
+    w.onerror = ev => { clearTimeout(t); w.terminate(); reject(ev.message || "worker error"); };
+    w.onmessage = e => {
+      if (e.data.loadError) { clearTimeout(t); w.terminate(); return reject(e.data.loadError); }
+      if (e.data.ready) { clearTimeout(t); resolve(makeWorkerEngine(w)); }
+    };
+  });
+}
+function makeWorkerEngine(w){
+  let worker = w;
+  return {
+    kind: "worker",
+    run(code){
+      return new Promise(res => {
+        const t = setTimeout(() => { worker.terminate(); engineReady = null; engine = null; setStatus("restarting…"); startEngine(); res({timeout:true}); }, 12000);
+        worker.onmessage = e => { clearTimeout(t); res(e.data); };
+        worker.postMessage({code});
+      });
+    }
+  };
+}
+function startMainThread(){
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script"); s.src = PYO + "pyodide.js";
+    s.onload = async () => {
+      try {
+        const py = await loadPyodide({indexURL: PYO});
+        py.FS.writeFile("/home/pyodide/turtle.py", SHIM);
+        const runUser = new Function("return (" + RUN_PY.trim().replace(/^async function runUser/, "async function") + ")")();
+        resolve({kind:"main", run: code => runUser(py, code)});
+      } catch (e) { reject(e); }
+    };
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+function runCode(code){
+  const p = queue.then(async () => { await startEngine(); return engine.run(code); });
+  queue = p.catch(() => {});
+  return p;
+}
+
+/* ================= renderer ================= */
+const W = 500;
+function bgOf(ops){ let c = "white"; for (const o of ops) if (o.o === "bg") c = o.c; return c; }
+function fontOf(f, scale){
+  const st = (f[2] || "").toLowerCase();
+  return `${st.includes("italic") ? "italic " : ""}${st.includes("bold") ? "bold " : ""}${Math.round(f[1] * 1.33 * scale)}px "${f[0]}", Arial, sans-serif`;
+}
+function drawOp(ctx, o, s){
+  const X = x => (x + W/2) * s, Y = y => (W/2 - y) * s;
+  if (o.o === "ln") {
+    ctx.strokeStyle = o.c; ctx.lineWidth = Math.max(1, o.w) * s; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(X(o.a[0]), Y(o.a[1])); ctx.lineTo(X(o.a[2]), Y(o.a[3])); ctx.stroke();
+  } else if (o.o === "fill") {
+    ctx.fillStyle = o.c; ctx.beginPath(); o.p.forEach((p,i) => i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1]))); ctx.closePath(); ctx.fill("nonzero");
+  } else if (o.o === "dot") {
+    ctx.fillStyle = o.c; ctx.beginPath(); ctx.arc(X(o.x), Y(o.y), Math.max(.5, o.s / 2) * s, 0, Math.PI * 2); ctx.fill();
+  } else if (o.o === "txt") {
+    ctx.fillStyle = o.c; ctx.font = fontOf(o.f, s); ctx.textAlign = {left:"left", center:"center", right:"right"}[o.al] || "left"; ctx.textBaseline = "bottom";
+    o.s.split("\n").reverse().forEach((line, i) => ctx.fillText(line, X(o.x) - s, Y(o.y) - i * o.f[1] * 1.6 * s));
+  }
+}
+function drawAll(canvas, ops, s){
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = bgOf(ops); ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (const o of ops) drawOp(ctx, o, s);
+}
+function drawCursor(ctx, o, s){
+  const X = (o.x + W/2) * s, Y = (W/2 - o.y) * s;
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(-o.h * Math.PI / 180);
+  ctx.fillStyle = o.c || "black"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5 * s;
+  ctx.beginPath(); ctx.moveTo(10 * s, 0); ctx.lineTo(-6 * s, 6 * s); ctx.lineTo(-3 * s, 0); ctx.lineTo(-6 * s, -6 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function drawGrid(ctx, s){
+  ctx.save(); ctx.strokeStyle = "rgba(60,90,200,.18)"; ctx.lineWidth = 1; ctx.fillStyle = "rgba(40,60,160,.7)"; ctx.font = `${11*s}px JetBrains Mono, monospace`;
+  for (let v = -250; v <= 250; v += 50) {
+    const X = (v + 250) * s, Y = (250 - v) * s;
+    ctx.beginPath(); ctx.moveTo(X, 0); ctx.lineTo(X, W * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, Y); ctx.lineTo(W * s, Y); ctx.stroke();
+    if (v % 100 === 0 && v !== 0) { ctx.fillText(v, X + 2*s, 250 * s - 3*s); ctx.fillText(v, 250 * s + 3*s, Y - 2*s); }
+  }
+  ctx.strokeStyle = "rgba(40,60,160,.55)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(250*s, 0); ctx.lineTo(250*s, W*s); ctx.moveTo(0, 250*s); ctx.lineTo(W*s, 250*s); ctx.stroke();
+  ctx.fillText("(0, 0)", 253*s, 263*s);
+  ctx.restore();
+}
+
+/* ================= highlight ================= */
+function hl(line){
+  let out = "", m;
+  const re = /(#.*$)|("[^"]*"|'[^']*')|\b(def|for|in|if|else|elif|return|while|import|from|and|or|not|True|False|None)\b|\b(range|print|randint|choice|len)\b|\b(\d+\.?\d*)\b|([^#"'\w]+|\w+)/g;
+  while ((m = re.exec(line))) {
+    if (m[1]) out += `<span class="c">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="s">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="k">${m[3]}</span>`;
+    else if (m[4]) out += `<span class="f">${m[4]}</span>`;
+    else if (m[5]) out += `<span class="num">${m[5]}</span>`;
+    else out += esc(m[0]);
+  }
+  return out || " ";
+}
+const codeBox = (code, id) => `<div class="codebox" ${id ? `id="${id}"` : ""}>${code.split("\n").map((l,i)=>`<div class="ln" data-l="${i+1}"><span class="no">${i+1}</span><span>${hl(l)}</span></div>`).join("")}</div>`;
+
+/* ================= lab (editor + canvas) ================= */
+function makeLab(el, opts){
+  const S = 2;
+  el.innerHTML = `
+    <div class="lab">
+      <div class="bar">
+        <button class="btn primary run">▶ Run</button>
+        <label class="speed">Speed <input type="range" class="spd" min="1" max="5" value="${opts.speed || 4}"></label>
+        <label class="speed"><input type="checkbox" class="grid"> Grid</label>
+        <span class="sp"></span>
+        <button class="btn small copy" title="Copy into IDLE or VS Code">📋 Copy</button>
+        ${opts.reset ? `<button class="btn small reset">↺ Reset</button>` : ""}
+      </div>
+      <div class="stage"><canvas class="cv" width="${W*S}" height="${W*S}"></canvas><canvas class="ov" width="${W*S}" height="${W*S}"></canvas></div>
+      <div class="trace">Press ▶ Run to draw</div>
+      <div class="edwrap"><div class="gutter">1</div><textarea class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code"></textarea></div>
+      <div class="out"><span class="info">Messages and errors appear here.</span></div>
+      ${opts.extra || ""}
+    </div>`;
+  const q = s => el.querySelector(s);
+  const ed = q(".editor"), gut = q(".gutter"), cv = q(".cv"), ov = q(".ov");
+  const api = {ops: [], runs: 0, onRun: null, onChange: null};
+  let anim = null;
+  ed.value = opts.code || "";
+  const syncGutter = () => { const n = ed.value.split("\n").length; gut.textContent = Array.from({length:n}, (_,i)=>i+1).join("\n"); gut.scrollTop = ed.scrollTop; };
+  ed.addEventListener("input", () => { syncGutter(); api.onChange && api.onChange(ed.value); });
+  ed.addEventListener("scroll", () => gut.scrollTop = ed.scrollTop);
+  ed.addEventListener("keydown", e => {
+    const s = ed.selectionStart, en = ed.selectionEnd, v = ed.value;
+    if (e.key === "Tab") {
+      e.preventDefault();
+      if (e.shiftKey) { const ls = v.lastIndexOf("\n", s - 1) + 1; if (v.slice(ls, ls + 4) === "    ") { ed.value = v.slice(0, ls) + v.slice(ls + 4); ed.selectionStart = ed.selectionEnd = Math.max(ls, s - 4); } }
+      else ed.setRangeText("    ", s, en, "end");
+      syncGutter();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const ls = v.lastIndexOf("\n", s - 1) + 1, line = v.slice(ls, s);
+      let ind = line.match(/^ */)[0]; if (/:\s*(#.*)?$/.test(line)) ind += "    ";
+      ed.setRangeText("\n" + ind, s, en, "end"); syncGutter(); api.onChange && api.onChange(ed.value);
+    } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); }
+  });
+  syncGutter();
+  const clearCanvas = () => { const c = cv.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, cv.width, cv.height); };
+  clearCanvas();
+  function overlay(cursor){
+    const c = ov.getContext("2d"); c.clearRect(0, 0, ov.width, ov.height);
+    if (q(".grid").checked) drawGrid(c, S);
+    if (cursor) cursor.forEach(t => drawCursor(c, t, S));
+  }
+  q(".grid").onchange = () => overlay(api.cursors);
+  const lines = () => ed.value.split("\n");
+  function animate(ops){
+    cancelAnimationFrame(anim);
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = bgOf(ops); ctx.fillRect(0, 0, cv.width, cv.height);
+    const draw = ops.filter(o => o.o !== "tt" && o.o !== "bg");
+    const cursors = ops.filter(o => o.o === "tt");
+    api.cursors = cursors;
+    const per = [1, 3, 12, 60, 1e9][q(".spd").value - 1];
+    let i = 0, pos = {x:0, y:0};
+    const L = lines();
+    const step = () => {
+      const end = Math.min(draw.length, i + per);
+      for (; i < end; i++) {
+        const o = draw[i]; drawOp(ctx, o, S);
+        if (o.o === "ln") pos = {x:o.a[2], y:o.a[3]}; else if (o.o === "mv" || o.o === "dot" || o.o === "txt") pos = {x:o.x, y:o.y};
+      }
+      const last = draw[i - 1];
+      if (i < draw.length) {
+        if (last && last.l) q(".trace").innerHTML = `<b>Line ${last.l}:</b> ${esc((L[last.l - 1] || "").trim())}  ·  x = ${Math.round(pos.x)}, y = ${Math.round(pos.y)}`;
+        overlay(cursors.length ? [{...cursors[0], x:pos.x, y:pos.y}] : null);
+        anim = requestAnimationFrame(step);
+      } else {
+        q(".trace").textContent = `Finished: ${draw.length} drawing steps`;
+        overlay(cursors);
+      }
+    };
+    step();
+  }
+  async function run(){
+    const code = ed.value;
+    const out = q(".out"), btn = q(".run");
+    btn.disabled = true;
+    out.innerHTML = `<span class="info">${engine ? "Running…" : "Loading Python in your browser (about 10 seconds the first time)…"}</span>`;
+    try {
+      const r = await runCode(code);
+      api.runs++;
+      if (r.timeout) {
+        out.innerHTML = `<span class="bad">✗ Your code ran for too long and was stopped. Is there a loop that never ends (e.g. a while loop whose condition never becomes False)?</span>`;
+      } else {
+        const ops = JSON.parse(r.ops || "[]");
+        api.ops = ops;
+        animate(ops);
+        let h = r.out ? esc(r.out) + "\n" : "";
+        if (r.err) h += friendlyError(r.err);
+        else h += `<span class="ok">✓ Ran with no errors.</span>`;
+        out.innerHTML = h;
+      }
+      api.onRun && api.onRun(api);
+    } catch (e) {
+      out.innerHTML = `<span class="bad">Python couldn't load here (you might be offline, or the network may block it).</span>\n<span class="info">Press 📋 Copy and run your code in IDLE or VS Code instead.</span>`;
+    }
+    btn.disabled = false;
+  }
+  q(".run").onclick = run;
+  q(".copy").onclick = async () => { try { await navigator.clipboard.writeText(ed.value); } catch { ed.select(); document.execCommand("copy"); } q(".copy").textContent = "✓ Copied"; setTimeout(() => q(".copy").textContent = "📋 Copy", 1500); };
+  if (opts.reset) q(".reset").onclick = () => { if (confirm("Reset to the starter code? Your changes will be lost.")) { api.set(opts.code); } };
+  api.set = (code, andRun) => { ed.value = code; syncGutter(); api.onChange && api.onChange(code); if (andRun) run(); };
+  api.get = () => ed.value;
+  api.run = run;
+  return api;
+}
+function friendlyError(err){
+  const lines = err.trim().split("\n");
+  const last = lines[lines.length - 1];
+  const m = [...err.matchAll(/File "<exec>", line (\d+)/g)].pop();
+  let h = `<span class="bad">✗ ${esc(last)}${m ? `  (line ${m[1]})` : ""}</span>`;
+  const tip = t => h += `\n<span class="info">💡 ${t}</span>`;
+  if (/IndentationError|expected an indented block|unindent/.test(err)) tip("Check your indentation: code inside a loop, if or function needs 4 more spaces than the line above.");
+  else if (/NameError/.test(err)) { const n = (last.match(/'(\w+)'/) || [])[1]; tip(`Python doesn't know "${n}". Check the spelling and capital letters, and that you've imported or defined it before using it${n === "randint" || n === "choice" ? " (e.g. from random import randint, choice)" : ""}.`); }
+  else if (/SyntaxError/.test(err)) tip("Look for a missing colon : at the end of def/for/while/if lines, a missing bracket, or a missing quote mark.");
+  else if (/TypeError/.test(err) && /argument/.test(err)) tip("A function was called with the wrong number of values. Count the parameters in your def line and the values in your call.");
+  else if (/ValueError/.test(err) && /randrange|randint/.test(err)) tip("In randint(a, b), a must be smaller than or equal to b.");
+  return h;
+}
+const mini = (canvas, ops) => { canvas.width = canvas.height = 400; drawAll(canvas, ops, 400 / W); };
+
+/* ================= content ================= */
+const EX = {};
+EX.square = `import turtle
+
+t = turtle.Turtle()
+t.color("red")
+t.pensize(5)
+
+for i in range(4):
+    t.forward(150)
+    t.left(90)
+
+turtle.done()`;
+EX.triStart = `import turtle
+
+t = turtle.Turtle()
+# TODO 1: make the pen green and 5 thick
+
+
+# TODO 2: a loop that draws a triangle with sides of 200
+#         (how many sides? how far does it turn each time?)
+
+
+turtle.done()`;
+EX.triSol = `import turtle
+
+t = turtle.Turtle()
+t.color("green")
+t.pensize(5)
+
+for i in range(3):
+    t.forward(200)
+    t.left(120)
+
+turtle.done()`;
+EX.bauble = `import turtle
+
+t = turtle.Turtle()
+turtle.Screen().bgcolor("lightblue")
+
+# the bauble
+t.penup()
+t.goto(0, -60)
+t.pendown()
+t.color("darkred", "red")
+t.begin_fill()
+t.circle(60)
+t.end_fill()
+
+# the gold cap on top
+t.penup()
+t.goto(-15, 60)
+t.pendown()
+t.color("gold")
+t.begin_fill()
+for i in range(2):
+    t.forward(30)
+    t.left(90)
+    t.forward(20)
+    t.left(90)
+t.end_fill()
+
+turtle.done()`;
+EX.snowStart = `import turtle
+
+t = turtle.Turtle()
+turtle.Screen().bgcolor("steelblue")
+t.color("white")
+
+# TODO 1: bottom snowball - radius 80, start at (0, -200)
+
+
+# TODO 2: middle snowball - radius 55, start at (0, -40)
+
+
+# TODO 3: head - radius 35, start at (0, 70)
+
+
+turtle.done()`;
+EX.snowSol = `import turtle
+
+t = turtle.Turtle()
+turtle.Screen().bgcolor("steelblue")
+t.color("white")
+
+# bottom snowball
+t.penup()
+t.goto(0, -200)
+t.pendown()
+t.begin_fill()
+t.circle(80)
+t.end_fill()
+
+# middle snowball
+t.penup()
+t.goto(0, -40)
+t.pendown()
+t.begin_fill()
+t.circle(55)
+t.end_fill()
+
+# head
+t.penup()
+t.goto(0, 70)
+t.pendown()
+t.begin_fill()
+t.circle(35)
+t.end_fill()
+
+# eyes and a carrot nose
+t.penup()
+t.goto(-12, 112)
+t.dot(8, "black")
+t.goto(12, 112)
+t.dot(8, "black")
+t.goto(0, 100)
+t.dot(10, "orange")
+
+turtle.done()`;
+EX.star = `import turtle
+
+t = turtle.Turtle()
+t.speed(0)
+turtle.Screen().bgcolor("midnightblue")
+
+def draw_star(t, colour, x, y, size):
+    t.penup()
+    t.goto(x, y)
+    t.pendown()
+    t.color(colour)
+    t.begin_fill()
+    for i in range(5):
+        t.forward(size)
+        t.right(144)
+    t.end_fill()
+
+draw_star(t, "gold", -150, 100, 100)
+draw_star(t, "white", 50, 50, 60)
+draw_star(t, "pink", -50, -120, 80)
+
+turtle.done()`;
+EX.baubleFnStart = `import turtle
+
+t = turtle.Turtle()
+t.speed(0)
+turtle.Screen().bgcolor("darkgreen")
+
+def draw_bauble(t, colour, x, y, size):
+    # TODO 1: move (without drawing) to (x, y - size)
+    #         so the circle's centre ends up at (x, y)
+
+    # TODO 2: set the colour, then draw a FILLED circle of radius size
+    pass
+
+# TODO 3: call your function three times to draw three baubles in a row
+
+
+turtle.done()`;
+EX.baubleFnSol = `import turtle
+
+t = turtle.Turtle()
+t.speed(0)
+turtle.Screen().bgcolor("darkgreen")
+
+def draw_bauble(t, colour, x, y, size):
+    t.penup()
+    t.goto(x, y - size)
+    t.pendown()
+    t.color(colour)
+    t.begin_fill()
+    t.circle(size)
+    t.end_fill()
+
+draw_bauble(t, "red", -150, 0, 50)
+draw_bauble(t, "gold", 0, 0, 60)
+draw_bauble(t, "deepskyblue", 150, 0, 50)
+
+turtle.done()`;
+EX.night = `import turtle
+from random import randint
+
+t = turtle.Turtle()
+t.speed(0)
+t.hideturtle()
+turtle.Screen().bgcolor("black")
+t.penup()
+
+for i in range(80):
+    x = randint(-250, 250)
+    y = randint(-250, 250)
+    size = randint(2, 8)
+    t.goto(x, y)
+    t.dot(size, "white")
+
+turtle.done()`;
+EX.skyStart = `import turtle
+from random import randint, choice
+
+t = turtle.Turtle()
+t.speed(0)
+t.hideturtle()
+turtle.Screen().bgcolor("midnightblue")
+
+def draw_star(t, colour, x, y, size):
+    t.penup()
+    t.goto(x, y)
+    t.pendown()
+    t.color(colour)
+    t.begin_fill()
+    for i in range(5):
+        t.forward(size)
+        t.right(144)
+    t.end_fill()
+
+colours = ["gold", "white", "pink", "lightblue"]
+
+# TODO: a loop that draws 25 stars. For each star choose:
+#   a random x between -240 and 220
+#   a random y between -220 and 240
+#   a random size between 10 and 40
+#   a random colour:  choice(colours)
+
+
+turtle.done()`;
+EX.skySol = `import turtle
+from random import randint, choice
+
+t = turtle.Turtle()
+t.speed(0)
+t.hideturtle()
+turtle.Screen().bgcolor("midnightblue")
+
+def draw_star(t, colour, x, y, size):
+    t.penup()
+    t.goto(x, y)
+    t.pendown()
+    t.color(colour)
+    t.begin_fill()
+    for i in range(5):
+        t.forward(size)
+        t.right(144)
+    t.end_fill()
+
+colours = ["gold", "white", "pink", "lightblue"]
+
+for i in range(25):
+    x = randint(-240, 220)
+    y = randint(-220, 240)
+    size = randint(10, 40)
+    draw_star(t, choice(colours), x, y, size)
+
+turtle.done()`;
+EX.tree = `import turtle
+
+t = turtle.Turtle()
+t.speed(0)
+t.hideturtle()
+turtle.Screen().bgcolor("lightblue")
+
+def draw_rectangle(t, colour, x, y, width, height):
+    t.penup()
+    t.goto(x, y)
+    t.pendown()
+    t.color(colour)
+    t.setheading(0)
+    t.begin_fill()
+    for i in range(2):
+        t.forward(width)
+        t.left(90)
+        t.forward(height)
+        t.left(90)
+    t.end_fill()
+
+# the trunk
+draw_rectangle(t, "saddlebrown", -20, -200, 40, 50)
+
+# each layer is narrower and higher than the last
+width = 300
+y = -150
+while width > 20:
+    draw_rectangle(t, "forestgreen", -width / 2, y, width, 30)
+    width = width - 40
+    y = y + 30
+
+turtle.done()`;
+EX.decStart = EX.tree.replace(`import turtle
+`, `import turtle
+from random import randint, choice
+`).replace(`# each layer is narrower and higher than the last
+width = 300
+y = -150
+while width > 20:
+    draw_rectangle(t, "forestgreen", -width / 2, y, width, 30)
+    width = width - 40
+    y = y + 30`, `colours = ["red", "gold", "white", "hotpink", "orange"]
+
+# each layer is narrower and higher than the last
+width = 300
+y = -150
+while width > 20:
+    draw_rectangle(t, "forestgreen", -width / 2, y, width, 30)
+    # TODO 1: draw a bauble on this layer:
+    #   go to a random x between -width // 2 + 10 and width // 2 - 10,
+    #   at height y + 15, then t.dot(16, choice(colours))
+
+    width = width - 40
+    y = y + 30
+
+# TODO 2: a gold dot (size 30) on top of the tree at (0, 75)
+
+`);
+EX.decSol = `import turtle
+from random import randint, choice
+
+t = turtle.Turtle()
+t.speed(0)
+t.hideturtle()
+turtle.Screen().bgcolor("lightblue")
+
+def draw_rectangle(t, colour, x, y, width, height):
+    t.penup()
+    t.goto(x, y)
+    t.pendown()
+    t.color(colour)
+    t.setheading(0)
+    t.begin_fill()
+    for i in range(2):
+        t.forward(width)
+        t.left(90)
+        t.forward(height)
+        t.left(90)
+    t.end_fill()
+
+colours = ["red", "gold", "white", "hotpink", "orange"]
+
+# the trunk
+draw_rectangle(t, "saddlebrown", -20, -200, 40, 50)
+
+# each layer is narrower and higher than the last
+width = 300
+y = -150
+while width > 20:
+    draw_rectangle(t, "forestgreen", -width / 2, y, width, 30)
+    t.penup()
+    t.goto(randint(-width // 2 + 10, width // 2 - 10), y + 15)
+    t.dot(16, choice(colours))
+    width = width - 40
+    y = y + 30
+
+# a gold star-dot on top
+t.penup()
+t.goto(0, 75)
+t.dot(30, "gold")
+
+turtle.done()`;
+
+const CARDS = {
+"Starry tree": `import turtle
+from random import randint, choice
+
+t = turtle.Turtle()
+t.speed(0)
+t.hideturtle()
+turtle.Screen().bgcolor("midnightblue")
+
+def draw_star(t, colour, x, y, size):
+    t.penup()
+    t.goto(x, y)
+    t.pendown()
+    t.color(colour)
+    t.setheading(0)
+    t.begin_fill()
+    for i in range(5):
+        t.forward(size)
+        t.right(144)
+    t.end_fill()
+
+def draw_triangle(t, colour, x, y, width):
+    t.penup()
+    t.goto(x - width / 2, y)
+    t.pendown()
+    t.color(colour)
+    t.setheading(0)
+    t.begin_fill()
+    for i in range(3):
+        t.forward(width)
+        t.left(120)
+    t.end_fill()
+
+# a sky full of stars
+for i in range(40):
+    draw_star(t, "white", randint(-240, 240), randint(-100, 240), randint(4, 12))
+
+# snowy ground
+t.penup()
+t.goto(0, -930)
+t.color("white")
+t.begin_fill()
+t.circle(400)
+t.end_fill()
+
+# the tree: a trunk and three layers
+t.penup()
+t.goto(-15, -150)
+t.color("saddlebrown")
+t.begin_fill()
+for i in range(2):
+    t.forward(30)
+    t.left(90)
+    t.forward(40)
+    t.left(90)
+t.end_fill()
+draw_triangle(t, "forestgreen", 0, -120, 220)
+draw_triangle(t, "forestgreen", 0, -40, 180)
+draw_triangle(t, "forestgreen", 0, 40, 140)
+
+# baubles
+for i in range(14):
+    t.penup()
+    t.goto(randint(-60, 60), randint(-100, 90))
+    t.dot(randint(10, 16), choice(["red", "gold", "deepskyblue", "hotpink"]))
+
+# a star on top
+draw_star(t, "gold", -20, 175, 40)
+
+# the message
+t.penup()
+t.goto(0, -235)
+t.color("darkred")
+t.write("Merry Christmas!", align="center", font=("Georgia", 28, "bold"))
+
+turtle.done()`,
+"Snowman": `import turtle
+from random import randint
+
+t = turtle.Turtle()
+t.speed(0)
+t.hideturtle()
+turtle.Screen().bgcolor("steelblue")
+
+def draw_circle(t, colour, x, y, radius):
+    t.penup()
+    t.goto(x, y - radius)
+    t.pendown()
+    t.color(colour)
+    t.begin_fill()
+    t.circle(radius)
+    t.end_fill()
+
+def draw_rect(t, colour, x, y, width, height):
+    t.penup()
+    t.goto(x, y)
+    t.pendown()
+    t.color(colour)
+    t.setheading(0)
+    t.begin_fill()
+    for i in range(2):
+        t.forward(width)
+        t.left(90)
+        t.forward(height)
+        t.left(90)
+    t.end_fill()
+
+# falling snow
+for i in range(70):
+    draw_circle(t, "white", randint(-250, 250), randint(-200, 250), randint(2, 5))
+
+# a snowy hill
+draw_circle(t, "white", 0, -650, 450)
+
+# the snowman
+draw_circle(t, "white", 0, -140, 80)
+draw_circle(t, "white", 0, -20, 58)
+draw_circle(t, "white", 0, 75, 40)
+
+# scarf and hat
+draw_rect(t, "red", -42, 30, 84, 14)
+draw_rect(t, "red", 12, -10, 16, 40)
+draw_rect(t, "black", -48, 108, 96, 8)
+draw_rect(t, "black", -30, 116, 60, 50)
+
+# face and buttons
+t.penup()
+for x in [-14, 14]:
+    t.goto(x, 88)
+    t.dot(9, "black")
+t.goto(0, 74)
+t.dot(12, "orange")
+for y in [10, -20, -50]:
+    t.goto(0, y)
+    t.dot(12, "black")
+
+# the message
+t.goto(0, -240)
+t.color("darkred")
+t.write("Let it snow!", align="center", font=("Georgia", 28, "bold"))
+
+turtle.done()`,
+"Baubles": `import turtle
+from random import choice
+
+t = turtle.Turtle()
+t.speed(0)
+t.hideturtle()
+turtle.Screen().bgcolor("darkgreen")
+colours = ["red", "gold", "white", "orange", "hotpink"]
+
+def draw_bauble(t, colour, x, y, size):
+    # the string
+    t.penup()
+    t.goto(x, y + size)
+    t.pendown()
+    t.color("gold")
+    t.pensize(2)
+    t.goto(x, y + size + 25)
+    # the ball
+    t.penup()
+    t.goto(x, y - size)
+    t.pendown()
+    t.color(colour)
+    t.begin_fill()
+    t.circle(size)
+    t.end_fill()
+    # a little shine
+    t.penup()
+    t.goto(x - size / 3, y + size / 3)
+    t.dot(size / 3, "white")
+
+# 3 rows of 5 baubles
+for row in range(3):
+    for col in range(5):
+        x = -200 + col * 100
+        y = 150 - row * 120
+        draw_bauble(t, choice(colours), x, y, 30)
+
+t.penup()
+t.goto(0, -215)
+t.color("gold")
+t.write("Season's Greetings", align="center", font=("Georgia", 30, "bold"))
+
+turtle.done()`
+};
+const BLANK = `import turtle
+from random import randint, choice
+
+t = turtle.Turtle()
+t.speed(0)
+t.hideturtle()
+turtle.Screen().bgcolor("midnightblue")
+
+# ---- 1. your functions (def ...) ----
+
+
+# ---- 2. draw your picture ----
+
+
+# ---- 3. your message ----
+t.penup()
+t.goto(0, -230)
+t.color("white")
+t.write("Merry Christmas!", align="center", font=("Georgia", 28, "bold"))
+
+turtle.done()`;
+
+const MISSIONS = [
+{
+  n:1, tag:"Step 1 · Meet the turtle", title:"Move and turn", ico:"🐢",
+  idea:`The <b>turtle</b> is a little robot holding a pen. It starts in the <b>centre</b> of the screen at (0, 0), <b>facing right</b>. Move it with <code>forward()</code> and turn it with <code>left()</code> or <code>right()</code> (in degrees), and it draws a line wherever it goes. Tick <b>Grid</b> to see the coordinates: x and y go from −250 to 250.`,
+  example:EX.square,
+  notes:[[1,"<code>import turtle</code> loads Python's turtle drawing library."],[3,"Creates a turtle called <code>t</code>. It starts at (0, 0), facing right, with its pen down."],[4,"Sets the pen colour. Lots of colour names work: <code>\"gold\"</code>, <code>\"forestgreen\"</code>, <code>\"hotpink\"</code>…"],[5,"Makes the line 5 pixels thick."],[7,"Repeat the indented lines 4 times, once for each side of the square."],[8,"Move forward 150 steps, drawing a line."],[9,"Turn left (anticlockwise) 90°."],[11,"Keeps the window open in IDLE. Always put it at the end."]],
+  task:{
+    title:"Draw a green triangle",
+    steps:["Make the pen <b>green</b> and <b>5</b> thick.","Use a <code>for</code> loop to draw a triangle with sides of <b>200</b>.","How many times does the loop repeat? How far does the turtle turn each time? <i>Hint: the turns must add up to 360°.</i>"],
+    start:EX.triStart, sol:EX.triSol,
+    hints:["A triangle has 3 sides, so use <code>range(3)</code>.","The turtle turns all the way round (360°) in 3 turns, so each turn is 360 ÷ 3 = <b>120</b>°.","Inside the loop: <code>t.forward(200)</code> then <code>t.left(120)</code>."],
+    stretch:"Draw a <b>hexagon</b> (6 sides) and an <b>octagon</b> (8 sides). Can you see the pattern? Each turn = 360 ÷ number of sides."
+  }
+},
+{
+  n:2, tag:"Step 2 · Colour, fill and circles", title:"Draw a bauble", ico:"🔴",
+  idea:`<code>penup()</code> lifts the pen so you can move <b>without drawing</b>, and <code>goto(x, y)</code> jumps straight to a point. Anything you draw between <code>begin_fill()</code> and <code>end_fill()</code> gets <b>filled in</b>. <code>circle(r)</code> draws a circle whose centre is <b>r steps above</b> the turtle (when it's facing right).`,
+  example:EX.bauble,
+  notes:[[4,"<code>Screen()</code> is the window. <code>bgcolor()</code> sets the background colour."],[7,"Lift the pen so the move doesn't draw a line."],[8,"Jump to (0, −60). The circle's centre will be 60 above this, at (0, 0)."],[9,"Put the pen down again, ready to draw."],[10,"Two colours: the first is the <b>pen</b> (outline), the second is the <b>fill</b>."],[11,"Start remembering the shape so it can be filled."],[12,"A circle with a radius of 60."],[13,"Fill in everything drawn since <code>begin_fill()</code>."],[19,"<code>color(\"gold\")</code> with one colour sets the pen and the fill."],[21,"A rectangle: forward, turn, forward, turn… twice."]],
+  task:{
+    title:"Build a snowman",
+    steps:["Draw three <b>white, filled</b> circles stacked on top of each other.","Bottom: radius <b>80</b>, starting at (0, −200). Middle: radius <b>55</b>, starting at (0, −40). Head: radius <b>35</b>, starting at (0, 70).","For each one: <code>penup()</code>, <code>goto()</code>, <code>pendown()</code>, <code>begin_fill()</code>, <code>circle()</code>, <code>end_fill()</code>."],
+    start:EX.snowStart, sol:EX.snowSol,
+    hints:["Each snowball needs the same 6 lines; only the numbers change.","Bottom snowball: <code>t.penup()</code>, <code>t.goto(0, -200)</code>, <code>t.pendown()</code>, <code>t.begin_fill()</code>, <code>t.circle(80)</code>, <code>t.end_fill()</code>","Copy those 6 lines twice more and change the numbers for the middle and the head."],
+    stretch:"Give your snowman <b>eyes</b> and a <b>carrot nose</b>. <code>t.dot(size, colour)</code> draws a filled circle exactly where the turtle is, with no fill commands needed."
+  }
+},
+{
+  n:3, tag:"Step 3 · Functions", title:"A star anywhere", ico:"⭐",
+  idea:`Copying the same lines again and again gets messy. A <b>function</b> wraps them up with a name, so you can draw a star with <b>one line</b>. <b>Parameters</b> are the values you can change each time: the colour, the position and the size.`,
+  example:EX.star,
+  notes:[[4,"<code>speed(0)</code> is the fastest setting (in IDLE)."],[7,"<code>def</code> creates a function called <code>draw_star</code> with 5 <b>parameters</b>."],[8,"Everything indented below is the function's code, using the parameter values."],[13,"A 5-pointed star: repeat 5 times…"],[14,"…draw one edge…"],[15,"…and turn 144°. 5 × 144 = 720, two full turns, which makes the points."],[18,"<b>Calling</b> the function: a gold star at (−150, 100) with edges of 100."],[19,"Same function, different <b>arguments</b>: a different star."]],
+  task:{
+    title:"Write a draw_bauble function",
+    steps:["Complete <code>draw_bauble(t, colour, x, y, size)</code> so it draws a <b>filled circle</b> of radius <code>size</code> with its centre at (x, y).","To centre the circle, start at <code>(x, y - size)</code>.","Call it <b>three times</b> to draw three baubles in a row, each a different colour."],
+    start:EX.baubleFnStart, sol:EX.baubleFnSol,
+    hints:["Replace <code>pass</code> with your code. Every line inside the function must be indented 4 spaces.","Inside: <code>t.penup()</code>, <code>t.goto(x, y - size)</code>, <code>t.pendown()</code>, <code>t.color(colour)</code>, <code>t.begin_fill()</code>, <code>t.circle(size)</code>, <code>t.end_fill()</code>","Calls go at the bottom, not indented: <code>draw_bauble(t, \"red\", -150, 0, 50)</code>"],
+    stretch:"Add a gold <b>cap</b> or a <b>string</b> to the top of each bauble inside your function, so every bauble gets one automatically."
+  }
+},
+{
+  n:4, tag:"Step 4 · Loops and random", title:"A starry night", ico:"🌌",
+  idea:`A <code>for</code> loop repeats code, so 80 stars take the same number of lines as 1. <code>randint(a, b)</code> picks a random whole number from a to b (both included), so <b>every run is different</b>. <code>choice(list)</code> picks a random item from a list.`,
+  example:EX.night,
+  notes:[[2,"Bring in <code>randint</code> from Python's <code>random</code> library."],[6,"Hide the turtle arrow so only the drawing shows."],[8,"Lift the pen once: we only want dots, no lines."],[10,"Repeat 80 times, one star each time."],[11,"A random x position anywhere across the screen…"],[12,"…and a random y position."],[13,"A random size, so some stars are bigger than others."],[14,"Jump to that spot…"],[15,"…and draw a white dot of that size."]],
+  task:{
+    title:"Fill the sky with stars",
+    steps:["Your <code>draw_star</code> function from Step 3 is already there.","Write a loop that draws <b>25</b> stars.","Each star gets a random x (−240 to 220), a random y (−220 to 240), a random size (10 to 40) and a random colour using <code>choice(colours)</code>."],
+    start:EX.skyStart, sol:EX.skySol,
+    hints:["Start with <code>for i in range(25):</code> and indent everything inside it.","Inside the loop: <code>x = randint(-240, 220)</code>, then the same for y and size.","Last line in the loop: <code>draw_star(t, choice(colours), x, y, size)</code>"],
+    stretch:"Add a <b>moon</b> (a big pale dot) and some <b>snow</b> on the ground: a loop of small white dots with low y values."
+  }
+},
+{
+  n:5, tag:"Step 5 · The tree", title:"A while loop tree", ico:"🎄",
+  idea:`A <code>while</code> loop keeps repeating <b>as long as a condition is True</b>. Here each pass draws one layer of the tree, then makes the next layer <b>narrower</b> and <b>higher</b>. When the width gets too small, the condition becomes False and the loop stops.`,
+  example:EX.tree,
+  notes:[[7,"A function with 6 parameters that draws a filled rectangle from its bottom-left corner (x, y)."],[13,"<code>setheading(0)</code> points the turtle right, so every rectangle starts straight."],[22,"The trunk: 40 wide and 50 tall, centred because it starts at x = −20."],[25,"The first (bottom) layer is 300 wide…"],[26,"…and starts at y = −150, right on top of the trunk."],[27,"Keep going while the layer is wider than 20."],[28,"Starting at <code>-width / 2</code> centres each layer."],[29,"The next layer is 40 narrower…"],[30,"…and 30 higher. Then the loop checks the condition again."]],
+  task:{
+    title:"Decorate the tree",
+    steps:["Inside the <code>while</code> loop, after each layer is drawn, add a <b>bauble</b> on that layer.","Go to a random x between <code>-width // 2 + 10</code> and <code>width // 2 - 10</code>, at height <code>y + 15</code>, and draw <code>t.dot(16, choice(colours))</code>.","After the loop, add a gold dot of size 30 at (0, 75) for the star on top."],
+    start:EX.decStart, sol:EX.decSol,
+    hints:["Remember <code>t.penup()</code> first, or you'll draw lines across your tree.","<code>t.goto(randint(-width // 2 + 10, width // 2 - 10), y + 15)</code> then <code>t.dot(16, choice(colours))</code>","The star goes after the loop (not indented): <code>t.goto(0, 75)</code> then <code>t.dot(30, \"gold\")</code>"],
+    stretch:"Use a <code>for</code> loop inside the <code>while</code> loop to put <b>three</b> baubles on every layer. Or copy in your <code>draw_star</code> function for a real star on top."
+  }
+}
+];
+
+const QUIZ = [
+  {q:"Where does the turtle start, and which way is it facing?", o:["At (0, 0), facing right","At the top-left corner, facing down","At (0, 0), facing up","At (250, 250), facing left"], a:0, w:"It starts in the centre at (0, 0), facing right (east)."},
+  {q:"To draw a hexagon (6 sides), how far should the turtle turn after each side?", o:["90°","60°","120°","45°"], a:1, w:"The turns add up to 360°, so 360 ÷ 6 = 60°."},
+  {q:"What do <code>begin_fill()</code> and <code>end_fill()</code> do?", o:["Clear the screen","Fill in the shape drawn between them","Change the background colour","Make the pen thicker"], a:1, w:"Everything drawn between them is filled with the fill colour."},
+  {q:"Why use <code>t.penup()</code> before <code>t.goto(x, y)</code>?", o:["To make the turtle move faster","To move without drawing a line","To hide the turtle","To change direction"], a:1, w:"With the pen up, the turtle moves without drawing."},
+  {q:"Which values can <code>randint(1, 6)</code> give?", o:["1, 2, 3, 4, 5 or 6","1 to 5 only","0 to 6","Any decimal between 1 and 6"], a:0, w:"<code>randint(a, b)</code> includes both ends, just like a dice."},
+  {q:"In <code>def draw_star(t, colour, x, y, size):</code>, what are <code>colour</code>, <code>x</code>, <code>y</code> and <code>size</code>?", o:["Loops","Parameters: values you pass in each time you call it","Colours","Turtle commands"], a:1, w:"They're parameters, so one function can draw stars of any colour, position and size."}
+];
+
+/* ================= build mission pages ================= */
+const labs = {};
+function buildMission(M){
+  const pg = $("pg" + M.n), T = M.task;
+  pg.innerHTML = `
+    <div class="eyebrow">${M.tag}</div>
+    <h2>${M.ico} ${M.title}</h2>
+    <div class="twocol">
+      <div>
+        <div class="idea"><span class="ico">💡</span><div>${M.idea}</div></div>
+        <div class="card">
+          <h3>📖 Worked example</h3>
+          ${codeBox(M.example, "ex" + M.n)}
+          <ul class="notes">${M.notes.map(([l, t]) => `<li data-l="${l}"><b class="lnum">Line ${l}</b>${t}</li>`).join("")}</ul>
+          <button class="btn green" style="margin-top:10px" id="tryEx${M.n}">▶ Run this example</button>
+        </div>
+        <div class="card">
+          <h3>✏️ Your turn: ${T.title}</h3>
+          <ol class="how">${T.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+          <button class="btn primary" style="margin-top:10px" id="startTask${M.n}">Load the starter code</button>
+          <p style="margin:12px 0 6px"><b>Stuck?</b> Each hint gives a bit more away.</p>
+          <button class="btn small" id="hintBtn${M.n}">💡 Hint 1 of 3</button>
+          <div id="hints${M.n}"></div>
+          <details class="more"><summary>🚀 Stretch challenge</summary><p style="margin:8px 0 0">${T.stretch}</p></details>
+        </div>
+      </div>
+      <div id="lab${M.n}"></div>
+    </div>
+    <div class="navrow"><button class="btn" data-go="${M.n - 1}">◀ Back</button><button class="btn primary" data-go="${M.n + 1}">Next ▶</button></div>`;
+  const extra = `
+    <div class="target"><canvas id="tgt${M.n}"></canvas><div><b>🎯 Aim for something like this</b><br><span style="font-size:14px;color:var(--muted)">Your version can look different. Make it your own!</span></div></div>
+    <div class="lockbox"><b>🔒 Model answer</b> <span style="font-size:14px;color:var(--muted)" id="lockWhy${M.n}">unlocks after you've pressed Run on your own code.</span>
+      <button class="btn small" id="solBtn${M.n}" style="margin-left:6px" disabled>Show</button><div id="sol${M.n}"></div></div>`;
+  const lab = makeLab($("lab" + M.n), {code: M.example, extra, reset:false});
+  labs[M.n] = lab;
+  let onTask = false;
+  const ex = $("ex" + M.n);
+  pg.querySelectorAll(".notes li").forEach(li => li.onclick = () => {
+    pg.querySelectorAll(".notes li").forEach(x => x.classList.remove("on")); li.classList.add("on");
+    ex.querySelectorAll(".ln").forEach(r => r.classList.toggle("hl", r.dataset.l === li.dataset.l));
+  });
+  $("tryEx" + M.n).onclick = () => {
+    if (onTask && lab.get() !== T.start && !confirm("This will replace your code in the editor with the example. Carry on?")) return;
+    onTask = false; lab.set(M.example, true);
+  };
+  $("startTask" + M.n).onclick = () => {
+    if (onTask && lab.get() !== T.start && !confirm("Start again from the starter code? Your changes will be lost.")) return;
+    onTask = true; lab.set(T.start); $("lab" + M.n).scrollIntoView({behavior:"smooth", block:"start"});
+  };
+  let h = 0;
+  $("hintBtn" + M.n).onclick = () => {
+    if (h >= 3) return;
+    $("hints" + M.n).insertAdjacentHTML("beforeend", `<div class="hint"><b>Hint ${h + 1}:</b> ${T.hints[h]}</div>`);
+    h++; $("hintBtn" + M.n).textContent = h < 3 ? `💡 Hint ${h + 1} of 3` : "No more hints"; $("hintBtn" + M.n).disabled = h >= 3;
+  };
+  lab.onRun = () => { if (onTask) { $("solBtn" + M.n).disabled = false; $("lockWhy" + M.n).textContent = "compare it with yours."; } };
+  $("solBtn" + M.n).onclick = () => { $("sol" + M.n).innerHTML = codeBox(T.sol) + `<button class="btn small" style="margin-top:6px" id="runSol${M.n}">▶ Run the model answer</button>`; $("solBtn" + M.n).hidden = true;
+    $("runSol" + M.n).onclick = () => { if (confirm("Load the model answer into the editor? (Copy your own code first if you want to keep it.)")) lab.set(T.sol, true); }; };
+  M.renderTarget = async () => {
+    if (M.targetDone) return; M.targetDone = true;
+    try { const r = await runCode(T.sol); mini($("tgt" + M.n), JSON.parse(r.ops)); } catch (e) { M.targetDone = false; }
+  };
+}
+MISSIONS.forEach(buildMission);
+
+/* quiz */
+let qAns = {};
+function renderQuiz(){
+  $("quiz").innerHTML = QUIZ.map((Q, i) => `<div style="margin-bottom:16px" id="q${i}"><p style="margin:0 0 8px;font-weight:700">${i + 1}. ${Q.q}</p>${Q.o.map((o, j) => `<button class="opt" data-i="${i}" data-j="${j}">${o}</button>`).join("")}<div class="whybox"></div></div>`).join("") + `<p id="qScore" style="font-weight:700;font-size:18px"></p>`;
+  $("quiz").querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, j = +b.dataset.j, Q = QUIZ[i]; if (qAns[i] !== undefined) return;
+    qAns[i] = j === Q.a;
+    const box = $("q" + i);
+    box.querySelectorAll(".opt").forEach((x, k) => { x.disabled = true; if (k === Q.a) x.classList.add("right"); else if (k === j) x.classList.add("wrong"); });
+    box.querySelector(".whybox").innerHTML = `<div class="why ${qAns[i] ? "good" : "bad"}">${qAns[i] ? "✓ Correct! " : "✗ Not quite. "}${Q.w}</div>`;
+    const n = Object.keys(qAns).length, s = Object.values(qAns).filter(Boolean).length;
+    $("qScore").textContent = n === QUIZ.length ? `You scored ${s} / ${QUIZ.length}. ${s === QUIZ.length ? "🎉 Perfect!" : "Nice work!"} Now go and make your card.` : "";
+  });
+}
+renderQuiz();
+
+/* studio */
+const studio = makeLab($("studioLab"), {code: BLANK, speed: 5});
+function updateChecklist(code){
+  const c = code.replace(/#.*$/gm, "");
+  const has = {def:/\bdef\s+\w+\s*\(\s*\w+/.test(c), loop:/\b(for|while)\b/.test(c), rand:/\b(randint|choice)\s*\(/.test(c), write:/\.?write\s*\(/.test(c)};
+  document.querySelectorAll("#checklist li").forEach(li => li.classList.toggle("on", has[li.dataset.k]));
+}
+studio.onChange = updateChecklist; updateChecklist(BLANK);
+function buildGallery(el, onPick){
+  el.innerHTML = Object.keys(CARDS).map(k => `<button data-k="${k}"><canvas></canvas>${k}</button>`).join("");
+  el.querySelectorAll("button").forEach(b => b.onclick = () => onPick(b.dataset.k));
+  return [...el.querySelectorAll("canvas")];
+}
+const homeC = buildGallery($("homeGal"), k => { go(7); loadCard(k); });
+const studioC = buildGallery($("studioGal"), k => loadCard(k));
+function loadCard(k){
+  const cur = studio.get();
+  if (cur !== BLANK && !Object.values(CARDS).includes(cur) && !confirm(`Load the "${k}" example? It will replace your code. (Press 📋 Copy first if you want to keep yours.)`)) return;
+  studio.set(CARDS[k], true);
+}
+$("blankBtn").onclick = () => { if (studio.get() === BLANK || confirm("Start from the blank template? Your code will be replaced.")) studio.set(BLANK, true); };
+async function renderGalleries(){
+  for (const [i, k] of Object.keys(CARDS).entries()) {
+    try { const r = await runCode(CARDS[k]); const ops = JSON.parse(r.ops); mini(homeC[i], ops); mini(studioC[i], ops); } catch (e) { return; }
+  }
+}
+
+/* exports */
+function cardImage(){
+  if (!studio.ops.length) { $("exportMsg").textContent = "Press ▶ Run first so there's a card to save!"; return null; }
+  $("exportMsg").textContent = "";
+  const c = document.createElement("canvas"); c.width = c.height = 1500; drawAll(c, studio.ops, 3);
+  return c.toDataURL("image/png");
+}
+$("savePng").onclick = () => {
+  const url = cardImage(); if (!url) return;
+  const a = document.createElement("a"); a.href = url;
+  a.download = `christmas-card${$("cTo").value.trim() ? "-for-" + $("cTo").value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") : ""}.png`;
+  document.body.appendChild(a); a.click(); a.remove();
+};
+function printWith(html, size){
+  $("pageSize").textContent = `@page{size:${size};margin:0}`;
+  $("printArea").innerHTML = html;
+  const imgs = [...$("printArea").querySelectorAll("img")];
+  Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => i.onload = r))).then(() => setTimeout(() => window.print(), 100));
+}
+$("printFold").onclick = () => {
+  const url = cardImage(); if (!url) return;
+  const from = esc($("cFrom").value.trim());
+  printWith(`<div class="fold"><div class="back">🎄<br>Designed and coded in Python${from ? " by " + from : ""}<br><span style="font-size:9pt;color:#999">CAS Creative Coding</span></div><div class="front"><img src="${url}" alt="Card front"></div></div>`, "A4 landscape");
+};
+$("printPost").onclick = () => {
+  const url = cardImage(); if (!url) return;
+  const to = esc($("cTo").value.trim()), msg = esc($("cMsg").value.trim()), from = esc($("cFrom").value.trim());
+  printWith(`<div class="post"><img src="${url}" alt="Card picture"><div class="msg">${to ? "Dear " + to + ",\n" : ""}${msg || "Merry Christmas!"}${from ? "\n\nLove from " + from : ""}</div><div class="credit">Designed and coded in Python 🐍</div></div>`, "A4 portrait");
+};
+
+/* ================= navigation ================= */
+const NAMES = ["Start here","Move and turn","Draw a bauble","Functions: stars","Loops and random","The tree","Quick quiz","Card studio"];
+const seen = new Set([0]); let cur = 0;
+function go(i){
+  cur = i; seen.add(i);
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("show"));
+  $("pg" + i).classList.add("show");
+  $("steps").innerHTML = NAMES.map((n, k) => `<li><button class="${k === cur ? "cur" : ""} ${seen.has(k) && k !== cur ? "done" : ""}" data-go="${k}"><span class="n">${k + 1}</span>${n}</button></li>`).join("");
+  const M = MISSIONS.find(m => m.n === i); if (M) M.renderTarget();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(+g.dataset.go); });
+
+/* gentle snow */
+(() => { const s = $("snow"); for (let i = 0; i < 26; i++) { const f = document.createElement("i"); f.textContent = "❄"; f.style.left = Math.random() * 100 + "vw"; f.style.fontSize = 8 + Math.random() * 12 + "px"; f.style.color = "#cfe3f5"; f.animate([{transform:"translateY(-10px)", opacity:0}, {opacity:.8, offset:.1}, {transform:`translateY(105vh) translateX(${Math.random() * 60 - 30}px)`, opacity:.6}], {duration:9000 + Math.random() * 9000, delay:Math.random() * 9000, iterations:Infinity}); s.appendChild(f); } })();
+
+go(0);
+startEngine().then(renderGalleries).catch(() => {});
+</script>
+</body>
+</html>
