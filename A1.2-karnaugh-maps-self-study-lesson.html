@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karnaugh Maps: Self-Study Lesson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#f5f3ee; --card:#fff; --ink:#1c2430; --muted:#5d6876; --line:#dcd8cf; --soft:#efece5;
+  --accent:#2457c5; --accent-soft:#e3ebfb; --good:#15803d; --good-soft:#dcf3e3; --bad:#b91c1c; --bad-soft:#fde2e2;
+  --gold:#b7791f; --gold-soft:#fdf1d8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:17px;line-height:1.5}
+button,select,input,textarea{font-family:inherit}
+button{cursor:pointer}
+code,.mono{font-family:"JetBrains Mono",monospace}
+code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:5px}
+.app{display:grid;grid-template-columns:255px minmax(0,1fr);min-height:100vh}
+@media (max-width:950px){.app{grid-template-columns:1fr}.side{position:static!important;height:auto!important}}
+.side{background:#1c2430;color:#e8ecf1;padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.side h1{font-size:21px;margin:0 0 4px;line-height:1.2}
+.side .syl{font-size:13px;color:#9fb0c3;margin-bottom:16px}
+.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:3px}
+.steps button{width:100%;text-align:left;background:none;border:0;color:#c6d0dc;padding:8px 10px;border-radius:10px;font-size:15px;display:flex;gap:10px;align-items:center}
+.steps button:hover{background:#2a3545}
+.steps button.cur{background:#e8ecf1;color:#1c2430;font-weight:700}
+.steps .n{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid #4b5b70;display:grid;place-items:center;font-size:12px;font-weight:700}
+.steps button.cur .n{border-color:#1c2430}
+.steps button.done .n{background:#22c55e;border-color:#22c55e;color:#0b2a16}
+.side .tip{margin-top:18px;font-size:13px;color:#9fb0c3;border-top:1px solid #34404f;padding-top:12px}
+main{padding:26px 32px 60px;max-width:1260px;width:100%}
+@media (max-width:700px){main{padding:16px}}
+.page{display:none}.page.show{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent)}
+h2{font-size:32px;margin:2px 0 12px;line-height:1.15}
+h3{font-size:19px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media (max-width:1000px){.grid2{grid-template-columns:1fr}}
+.lede{font-size:19px;max-width:920px;color:#2c3644}
+.idea{display:flex;gap:14px;align-items:flex-start;background:var(--gold-soft);border:1px solid #f0dcaa;border-radius:14px;padding:13px 17px;margin-bottom:14px}
+.idea .ico{font-size:30px;line-height:1}
+.idea b{color:#8a5a12}
+.key{background:var(--accent-soft);border-radius:12px;padding:11px 15px;margin-top:10px}
+.key b{color:#173c8c}
+ol.how,ul.how{margin:6px 0 0;padding-left:22px} .how li{margin-bottom:5px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--muted);margin-left:6px;vertical-align:2px}
+.btn{background:var(--card);border:2px solid var(--line);color:var(--ink);font-weight:700;font-size:15.5px;padding:8px 15px;border-radius:11px;white-space:nowrap}
+.btn:hover{border-color:#b9b3a6}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#1c47a6}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{font-size:14px;padding:6px 11px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.navrow{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.fb{margin-top:10px;border-radius:12px;padding:10px 14px;font-size:16px;display:none}
+.fb.show{display:block}
+.fb.good{background:var(--good-soft)} .fb.bad{background:var(--bad-soft)} .fb.info{background:var(--accent-soft)}
+.pipeline{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:700;font-size:18px;margin:6px 0}
+.pipeline span{background:var(--accent-soft);color:#173c8c;padding:8px 14px;border-radius:12px}
+.pipeline i{font-style:normal;color:var(--muted)}
+
+/* truth tables */
+table.tt{border-collapse:separate;border-spacing:0;font-family:"JetBrains Mono",monospace;font-size:15.5px;margin:4px 0}
+table.tt th,table.tt td{padding:5px 10px;text-align:center;border-bottom:1px solid var(--line)}
+table.tt th{font-family:"Atkinson Hyperlegible",sans-serif;font-size:13.5px;color:var(--muted);vertical-align:bottom;max-width:130px;line-height:1.25}
+table.tt th.out,table.tt td.out{background:#fbf7e9}
+table.tt tr.hl td{background:var(--accent-soft)!important}
+table.tt td.in{color:var(--muted)}
+table.tt td.tap{cursor:pointer;min-width:42px}
+table.tt td.tap span{display:inline-block;min-width:30px;padding:2px 0;border-radius:7px;border:2px dashed #c9c2b2;background:#fff;font-weight:700}
+table.tt td.tap span.v{border-style:solid;border-color:#9aa6b8}
+table.tt td.ok span{border-color:var(--good)!important;background:var(--good-soft)}
+table.tt td.no span{border-color:var(--bad)!important;background:var(--bad-soft)}
+.ttwrap{overflow-x:auto}
+
+/* k-map */
+.kwrap{display:inline-block}
+table.km{border-collapse:separate;border-spacing:6px;font-family:"JetBrains Mono",monospace}
+table.km th{font-size:15px;color:var(--muted);font-weight:700;padding:0 4px}
+table.km th.corner{font-size:13px;white-space:nowrap}
+table.km td{width:66px;height:62px;border-radius:12px;border:3px solid #c9c2b2;background:#fff;text-align:center;font-size:24px;font-weight:700;cursor:pointer;position:relative;user-select:none;transition:background .12s}
+table.km td.blank{color:#c9c2b2}
+table.km td.one{color:var(--ink)} table.km td.zero{color:#9aa1ab}
+table.km td.sel{background:#fff4c2;border-color:var(--gold);box-shadow:0 0 0 3px #f7dd7a}
+table.km td.hl{background:var(--accent-soft);border-color:var(--accent)}
+table.km td.ok{border-color:var(--good);background:var(--good-soft)} table.km td.no{border-color:var(--bad);background:var(--bad-soft)}
+table.km td.ro{cursor:default}
+table.km td .gbars{position:absolute;left:4px;right:4px;bottom:3px;display:flex;gap:2px;height:7px}
+table.km td .gbars i{flex:1;border-radius:3px}
+.groups{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.group{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:10px;padding:6px 10px;font-size:15.5px}
+.group .sw{width:18px;height:18px;border-radius:5px;flex:0 0 auto}
+.group .x{margin-left:auto;background:none;border:0;font-size:18px;color:var(--muted)}
+.expr{font-family:"JetBrains Mono",monospace;font-size:17px;font-weight:700;background:#1c2430;color:#a6e3a1;border-radius:10px;padding:9px 13px;margin-top:8px;min-height:42px}
+
+/* MC */
+.q{margin-bottom:16px}
+.q > p{margin:0 0 8px;font-weight:700}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:9px 13px;font-size:16px;margin-bottom:7px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--good);background:var(--good-soft)} .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.why{border-radius:10px;padding:9px 13px;font-size:15.5px}
+.why.good{background:var(--good-soft)} .why.bad{background:var(--bad-soft)}
+
+/* gray */
+.graybox{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-family:"JetBrains Mono",monospace;font-size:20px;font-weight:700}
+.graybox span{background:var(--soft);padding:6px 12px;border-radius:10px}
+.graybox b{color:var(--bad);font-size:14px;font-family:"Atkinson Hyperlegible",sans-serif}
+
+/* steps inside worked example */
+.wstep{border-left:5px solid var(--accent);padding-left:14px;margin-bottom:18px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.score-big{font-size:52px;font-weight:700;line-height:1}
+table.res{width:100%;border-collapse:collapse;margin-top:12px}
+table.res td,table.res th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+table.res th{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.namefield{border:2px solid var(--line);border-radius:10px;padding:8px 12px;font-size:17px;width:min(360px,100%)}
+@media print{
+  .side,.navrow,.noprint{display:none!important}
+  .app{display:block} main{padding:0}
+  .page{display:none!important} #pg9{display:block!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <h1>Karnaugh Maps</h1>
+  <div class="syl">IB DP Computer Science · A1.2 Simplifying output expressions</div>
+  <ol class="steps" id="steps"></ol>
+  <div class="tip">Work through the steps in order. Everything checks itself, so you don't need the textbook. Allow about <b>55 minutes</b>. Anything you don't finish is homework.<br><br>Your answers are only kept while this page is open.</div>
+</aside>
+<main>
+
+<!-- 0 -->
+<section class="page" id="pg0">
+  <div class="eyebrow">Start here</div>
+  <h2>Simplifying expressions with Karnaugh maps</h2>
+  <p class="lede">Your teacher is away today, so this page will teach you how to use Karnaugh maps (K-maps) step by step. Every activity checks your answer and explains anything you get wrong. At the end, save your results as a PDF and upload it to Toddle.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>What is a K-map?</h3>
+      <ul class="how">
+        <li>A <b>visual tool</b> for simplifying Boolean expressions</li>
+        <li>It arranges the outputs of a <b>truth table in a grid</b>, so patterns are easy to spot</li>
+        <li>It reduces the number of logic operations a circuit needs</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Why use one?</h3>
+      <ul class="how">
+        <li>Turns complex Boolean expressions into <b>simpler, more efficient</b> ones</li>
+        <li>Helps you see patterns, groups and redundancies</li>
+        <li><b>Fewer gates</b> means a cheaper, faster circuit</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <h3>The method you'll learn</h3>
+    <div class="pipeline"><span>Truth table</span><i>→</i><span>K-map</span><i>→</i><span>Group the 1s</span><i>→</i><span>Simplified expression</span></div>
+  </div>
+  <div class="card">
+    <h3>🗺️ Your route</h3>
+    <ol class="how">
+      <li>2-input K-maps <span class="badge">6 min</span></li>
+      <li>Gray code: why 00, 01, 11, 10? <span class="badge">3 min</span></li>
+      <li>Reading and plotting a 3-input K-map <span class="badge">6 min</span></li>
+      <li>Grouping the 1s: the rules <span class="badge">8 min</span></li>
+      <li>Worked example, step by step <span class="badge">8 min</span></li>
+      <li>Review questions 1–6 <span class="badge">18 min</span></li>
+      <li>Quick quiz <span class="badge">4 min</span></li>
+      <li>Save your results <span class="badge">2 min</span></li>
+    </ol>
+  </div>
+  <div class="navrow"><span></span><button class="btn primary" data-go="1">Start ▶</button></div>
+</section>
+
+<!-- 1 -->
+<section class="page" id="pg1">
+  <div class="eyebrow">Step 1</div>
+  <h2>2-input K-maps</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Step by step</h3>
+      <ol class="how">
+        <li>Build the <b>truth table</b> for every combination of A and B.</li>
+        <li>Draw a <b>2 × 2 grid</b>: rows are A (0, 1), columns are B (0, 1).</li>
+        <li>Copy each <b>output</b> from the truth table into its cell. Each cell is one row of the truth table.</li>
+        <li><b>Group the 1s</b> in groups of 1, 2 or 4, rectangles only.</li>
+        <li>Write the expression: <b>keep</b> the variables that stay the same in a group, and <b>drop</b> the ones that change.</li>
+      </ol>
+      <div class="key"><b>Try it:</b> tap a row of the truth table, or a cell of the map, to see how they match up.</div>
+    </div>
+    <div class="card">
+      <h3>Worked example: XOR</h3>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start" id="xorDemo"></div>
+      <ul class="how" style="margin-top:10px">
+        <li>The two 1s are <b>diagonal</b>, not side by side, and diagonal groups aren't allowed.</li>
+        <li>So each 1 is a group on its own:<br>top right: A = 0, B = 1 → <code>NOT A AND B</code><br>bottom left: A = 1, B = 0 → <code>A AND NOT B</code></li>
+      </ul>
+      <div class="expr">Q = (NOT A AND B) OR (A AND NOT B)</div>
+      <p style="margin:6px 0 0;font-size:15px;color:var(--muted)">This can't be simplified any further.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>✋ Your turn: plot an OR gate</h3>
+    <p style="margin:0 0 8px">Tap each cell of the K-map to set it to 0 or 1 so it matches the truth table. Then press Check.</p>
+    <div style="display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start" id="orTask"></div>
+  </div>
+  <div class="card">
+    <h3>✋ Now group it</h3>
+    <p style="margin:0 0 8px">Tap the 1s you want to group, then press <b>Make group</b>. Make your groups as <b>big</b> and as <b>few</b> as possible. Groups can overlap. The expression builds itself as you go.</p>
+    <div id="orGroup"></div>
+  </div>
+  <div class="navrow"><button class="btn" data-go="0">◀ Back</button><button class="btn primary" data-go="2">Next ▶</button></div>
+</section>
+
+<!-- 2 -->
+<section class="page" id="pg2">
+  <div class="eyebrow">Step 2</div>
+  <h2>Gray code: why 00, 01, 11, 10?</h2>
+  <div class="idea"><span class="ico">🔢</span><div>With 3 inputs, the columns are <b>BC</b>. They are <b>not</b> labelled 00, 01, 10, 11 in normal counting order. They use <b>Gray code: 00, 01, 11, 10</b>, where only <b>one bit changes</b> between neighbouring columns, including from the last column back round to the first. That's what makes neighbouring cells groupable.</div></div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Compare</h3>
+      <p style="margin:0 0 6px"><b>Normal order:</b></p>
+      <div class="graybox"><span>00</span><b>1 bit</b><span>01</span><b style="font-size:16px">2 bits ✗</b><span>10</span><b>1 bit</b><span>11</span></div>
+      <p style="margin:14px 0 6px"><b>Gray code:</b></p>
+      <div class="graybox"><span>00</span><b>1 bit</b><span>01</span><b>1 bit</b><span>11</span><b>1 bit</b><span>10</span></div>
+      <p style="margin:10px 0 0;font-size:15.5px">And 10 → 00 (wrapping round) also changes 1 bit, which is why groups can <b>wrap</b> from the left edge to the right edge.</p>
+    </div>
+    <div class="card" id="grayQs"></div>
+  </div>
+  <div class="navrow"><button class="btn" data-go="1">◀ Back</button><button class="btn primary" data-go="3">Next ▶</button></div>
+</section>
+
+<!-- 3 -->
+<section class="page" id="pg3">
+  <div class="eyebrow">Step 3</div>
+  <h2>Reading and plotting a 3-input K-map</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Step by step</h3>
+      <ol class="how">
+        <li>Build the truth table for A, B and C (<b>8 rows</b>).</li>
+        <li>Draw a <b>2 × 4 grid</b>: rows are A, columns are BC.</li>
+        <li>Label the columns in <b>Gray code</b>: 00, 01, 11, 10.</li>
+        <li>Copy each output into its cell.</li>
+      </ol>
+      <div class="key"><b>Follow one row across:</b> truth table row A = 0, B = 0, C = 1 gives F = 1. Find row <b>A = 0</b>, then column <b>BC = 01</b>, and write 1 in that cell.</div>
+    </div>
+    <div class="card">
+      <h3>🔍 Explore</h3>
+      <p style="margin:0 0 8px;font-size:15.5px">Tap any row or cell to see where it goes. Watch the last two rows: <b>BC = 11 comes before 10</b> in the map.</p>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start" id="explore3"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>✋ Your turn: plot this truth table</h3>
+    <p style="margin:0 0 8px">Tap each K-map cell to match the truth table. Careful with the Gray code columns!</p>
+    <div style="display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start" id="plot3"></div>
+  </div>
+  <div class="navrow"><button class="btn" data-go="2">◀ Back</button><button class="btn primary" data-go="4">Next ▶</button></div>
+</section>
+
+<!-- 4 -->
+<section class="page" id="pg4">
+  <div class="eyebrow">Step 4</div>
+  <h2>Grouping the 1s: the rules</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>The rules</h3>
+      <ul class="how">
+        <li>Only group <b>1s</b></li>
+        <li>Group sizes: <b>1, 2, 4 or 8</b></li>
+        <li><b>Rectangles only</b>: no diagonals or L-shapes</li>
+        <li>Groups can <b>wrap</b> from the left edge to the right edge</li>
+        <li>Groups can <b>overlap</b></li>
+        <li><b>Every 1</b> must be in at least one group</li>
+        <li>Make groups as <b>big</b> and as <b>few</b> as possible</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Turning a group into a term</h3>
+      <p style="margin:0">Look at the cells in the group. <b>Keep</b> each variable that stays the same, and <b>drop</b> any variable that changes.</p>
+      <ul class="how">
+        <li>A stays 0 → <code>NOT A</code>; A stays 1 → <code>A</code></li>
+        <li>Join the kept variables with <code>AND</code></li>
+        <li>Join the groups with <code>OR</code></li>
+      </ul>
+      <div class="key">Bigger group → more variables dropped → <b>simpler</b> term. A group of 4 in a 3-input map leaves just <b>one</b> variable.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="qhead"><h3 style="margin:0">✋ Practice 1: the example from the slides</h3><span class="badge">target: 2 groups</span></div>
+    <p style="margin:6px 0 8px;font-size:15.5px">Hint: there's a group of 4 hiding in here.</p>
+    <div id="gp1"></div>
+  </div>
+  <div class="card">
+    <div class="qhead"><h3 style="margin:0">✋ Practice 2: wrap around!</h3><span class="badge">target: 1 group</span></div>
+    <p style="margin:6px 0 8px;font-size:15.5px">The left and right edges are neighbours. Can you group all four 1s together?</p>
+    <div id="gp2"></div>
+  </div>
+  <div class="card">
+    <div class="qhead"><h3 style="margin:0">✋ Practice 3</h3><span class="badge">target: 2 groups</span></div>
+    <div id="gp3"></div>
+  </div>
+  <div class="navrow"><button class="btn" data-go="3">◀ Back</button><button class="btn primary" data-go="5">Next ▶</button></div>
+</section>
+
+<!-- 5 -->
+<section class="page" id="pg5">
+  <div class="eyebrow">Step 5</div>
+  <h2>Worked example (3 inputs)</h2>
+  <div class="card"><div class="expr" style="margin:0">Q = (NOT A AND C) OR (A AND NOT B)</div></div>
+  <div class="card">
+    <div class="wstep"><h3>Step 1: complete the truth table</h3>
+      <p style="margin:0 0 8px;font-size:15.5px">Work left to right, one column at a time. Tap each empty cell to set it to 0 or 1. <b>Tip:</b> work out <code>NOT A</code> and <code>NOT B</code> first, then use them.</p>
+      <div id="we1"></div></div>
+    <div class="wstep"><h3>Step 2: plot Q on the K-map</h3>
+      <p style="margin:0 0 8px;font-size:15.5px">Copy the Q column into the map. Check: four 1s in the truth table means four 1s in the map.</p>
+      <div id="we2"></div></div>
+    <div class="wstep"><h3>Step 3: group the 1s and simplify</h3>
+      <div id="we3"></div>
+      <div class="fb" id="we3note"></div></div>
+  </div>
+  <div class="navrow"><button class="btn" data-go="4">◀ Back</button><button class="btn primary" data-go="6">Review questions ▶</button></div>
+</section>
+
+<!-- 6 -->
+<section class="page" id="pg6">
+  <div class="eyebrow">Step 6 · Independent</div>
+  <h2>Review questions</h2>
+  <div class="idea"><span class="ico">📝</span><div>For <b>every</b> question: <b>1.</b> Truth table → <b>2.</b> K-map (A down the side, BC across in Gray code) → <b>3.</b> Loop the 1s: big and few → <b>4.</b> Keep what stays the same. Each activity checks itself. Use <b>Show answer</b> only if you're really stuck.</div></div>
+  <div class="card" id="rq1"></div>
+  <div class="card" id="rq2"></div>
+  <div class="card" id="rq3"></div>
+  <div class="card" id="rq4"></div>
+  <div class="card" id="rq5"></div>
+  <div class="card" id="rq6"></div>
+  <div class="navrow"><button class="btn" data-go="5">◀ Back</button><button class="btn primary" data-go="7">Quiz ▶</button></div>
+</section>
+
+<!-- 7 -->
+<section class="page" id="pg7">
+  <div class="eyebrow">Step 7</div>
+  <h2>Quick quiz</h2>
+  <div class="card" id="quiz"></div>
+  <div class="navrow"><button class="btn" data-go="6">◀ Back</button><button class="btn primary" data-go="8">Next ▶</button></div>
+</section>
+
+<!-- 8 bridge -->
+<section class="page" id="pg8">
+  <div class="eyebrow">Step 8</div>
+  <h2>Before you finish</h2>
+  <div class="card">
+    <h3>🧠 Check you can…</h3>
+    <ul class="how">
+      <li>build a truth table from a Boolean expression</li>
+      <li>draw a 2-input and a 3-input K-map, with BC in Gray code</li>
+      <li>group the 1s using the rules (1, 2, 4 or 8; rectangles; wrap; overlap; big and few)</li>
+      <li>turn each group into a term by keeping what stays the same</li>
+    </ul>
+    <p style="margin:10px 0 0">If any of these feel shaky, go back and redo that step. It's quick!</p>
+  </div>
+  <div class="navrow"><button class="btn" data-go="7">◀ Back</button><button class="btn primary" data-go="9">See my results ▶</button></div>
+</section>
+
+<!-- 9 results -->
+<section class="page" id="pg9">
+  <div class="eyebrow">Results</div>
+  <h2>Your results</h2>
+  <div class="card">
+    <label class="noprint">Your name: <input class="namefield" id="name" placeholder="Type your name"></label>
+    <div id="printName" style="font-size:20px;font-weight:700"></div>
+    <div id="results"></div>
+  </div>
+  <div class="card noprint">
+    <h3>📤 Send this to your teacher</h3>
+    <p style="margin:0 0 10px">Type your name, press <b>Save as PDF</b>, choose <b>Save as PDF</b> in the print window, then upload it to today's Toddle task.</p>
+    <button class="btn primary" onclick="window.print()">🖨️ Save as PDF</button>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const SCORE = {};
+const setScore = (k, label, s, m) => { SCORE[k] = {label, s, m}; };
+const GCOLS = ["#2457c5","#c2410c","#15803d","#7c3aed","#b7791f","#db2777"];
+
+/* ============ logic helpers ============ */
+// cell index = minterm number. 2 vars: A B ; 3 vars: A B C
+const VARS = n => n === 2 ? ["A","B"] : ["A","B","C"];
+const bits = (m, n) => Array.from({length:n}, (_, i) => (m >> (n - 1 - i)) & 1);
+const rowsOf = n => Array.from({length:1 << n}, (_, m) => bits(m, n));
+// layout: list of [row][col] minterms
+const LAYOUT = n => n === 2 ? [[0,1],[2,3]] : [[0,1,3,2],[4,5,7,6]];
+const COLS = n => n === 2 ? ["0","1"] : ["00","01","11","10"];
+function termOf(group, n){ // group: array of minterms; returns {lits:[[var,val]], text}
+  const vs = VARS(n), lits = [];
+  for (let i = 0; i < n; i++) {
+    const vals = new Set(group.map(m => bits(m, n)[i]));
+    if (vals.size === 1) lits.push([vs[i], [...vals][0]]);
+  }
+  const text = lits.length ? lits.map(([v, b]) => b ? v : "NOT " + v).join(" AND ") : "1";
+  return {lits, text};
+}
+function isCube(group, n){ // valid rectangle (incl. wrap) <=> subcube
+  const size = group.length;
+  if (![1,2,4,8].includes(size) || new Set(group).size !== size) return false;
+  const {lits} = termOf(group, n);
+  if ((1 << (n - lits.length)) !== size) return false;
+  return true; // all members share lits and count matches -> exactly the subcube
+}
+function exprOf(groups, n){
+  if (!groups.length) return "";
+  const ts = groups.map(g => termOf(g, n).text);
+  if (ts.includes("1")) return "1";
+  return ts.map(t => groups.length > 1 && t.includes(" AND ") ? `(${t})` : t).join(" OR ");
+}
+function allCubes(ones, n){ // all implicants
+  const out = [], N = 1 << n;
+  const pat = (p) => { // p array of 0/1/2(dash)
+    const ms = []; for (let m = 0; m < N; m++) { const b = bits(m, n); if (b.every((x, i) => p[i] === 2 || p[i] === x)) ms.push(m); } return ms;
+  };
+  const rec = (i, p) => { if (i === n) { const g = pat(p); if (g.every(m => ones.has(m))) out.push(g); return; } for (const v of [0,1,2]) rec(i + 1, [...p, v]); };
+  rec(0, []);
+  return out;
+}
+function optimum(ones, n){
+  if (!ones.size) return {count:0, primes:[]};
+  const cubes = allCubes(ones, n);
+  const primes = cubes.filter(c => !cubes.some(d => d.length > c.length && c.every(m => d.includes(m))));
+  let best = null;
+  const P = primes.length;
+  for (let mask = 1; mask < (1 << P); mask++) {
+    const pick = primes.filter((_, i) => mask >> i & 1);
+    const cov = new Set(pick.flat());
+    if ([...ones].every(m => cov.has(m))) {
+      const lits = pick.reduce((s, g) => s + termOf(g, n).lits.length, 0);
+      if (!best || pick.length < best.count || (pick.length === best.count && lits < best.lits)) best = {count:pick.length, lits, pick};
+    }
+  }
+  return {...best, primes};
+}
+
+/* ============ truth table widget ============ */
+// cols: [{h:"NOT A", f:(r)=>0/1, input?:bool, out?:bool}]
+function truthTable(el, n, cols, key, label, opts = {}){
+  const R = rowsOf(n), vs = VARS(n);
+  const state = R.map(() => cols.map(() => null));
+  const link = opts.link || null;
+  el.innerHTML = `<div class="ttwrap"><table class="tt"><tr>${vs.map(v => `<th>${v}</th>`).join("")}${cols.map(c => `<th class="${c.out ? "out" : ""}">${c.h}</th>`).join("")}</tr>
+    ${R.map((r, i) => `<tr data-r="${i}">${r.map(x => `<td class="in">${x}</td>`).join("")}${cols.map((c, j) => c.given ? `<td class="${c.out ? "out" : ""}">${c.f(r)}</td>` : `<td class="tap ${c.out ? "out" : ""}" data-i="${i}" data-j="${j}"><span>&nbsp;</span></td>`).join("")}</tr>`).join("")}
+  </table></div>${opts.noCheck ? "" : `<div class="row"><button class="btn primary small chk">Check</button><button class="btn small show">Show answer</button></div><div class="fb"></div>`}`;
+  el.querySelectorAll("td.tap").forEach(td => td.onclick = e => {
+    e.stopPropagation();
+    const i = +td.dataset.i, j = +td.dataset.j;
+    state[i][j] = state[i][j] === null ? 0 : state[i][j] === 0 ? 1 : null;
+    td.classList.remove("ok", "no");
+    const sp = td.querySelector("span"); sp.innerHTML = state[i][j] === null ? "&nbsp;" : state[i][j]; sp.classList.toggle("v", state[i][j] !== null);
+  });
+  if (link) el.querySelectorAll("tr[data-r]").forEach(tr => tr.onclick = () => link.show(+tr.dataset.r));
+  const api = {
+    highlight(m){ el.querySelectorAll("tr[data-r]").forEach(tr => tr.classList.toggle("hl", +tr.dataset.r === m)); },
+    complete: false, onComplete: null
+  };
+  if (opts.noCheck) return api;
+  const fb = el.querySelector(".fb");
+  el.querySelector(".chk").onclick = () => {
+    let s = 0, tot = 0, blank = 0;
+    el.querySelectorAll("td.tap").forEach(td => {
+      const i = +td.dataset.i, j = +td.dataset.j, want = cols[j].f(R[i]); tot++;
+      if (state[i][j] === null) { blank++; td.classList.remove("ok","no"); return; }
+      const ok = state[i][j] === want; td.classList.toggle("ok", ok); td.classList.toggle("no", !ok); if (ok) s++;
+    });
+    if (!SCORE[key] || !SCORE[key].revealed) setScore(key, label, s, tot);
+    fb.className = "fb show " + (s === tot ? "good" : blank ? "info" : "bad");
+    fb.innerHTML = s === tot ? `✓ All correct! ${opts.done || ""}` : blank ? `${s} correct so far. Fill in all ${tot} cells, then check again.` : `${s} / ${tot} correct. Fix the red cells. ${opts.tip || "Remember: AND is 1 only if both are 1; OR is 1 if either is 1; NOT flips 0 and 1."}`;
+    if (s === tot) { api.complete = true; api.onComplete && api.onComplete(); }
+  };
+  el.querySelector(".show").onclick = () => {
+    el.querySelectorAll("td.tap").forEach(td => { const i = +td.dataset.i, j = +td.dataset.j; state[i][j] = cols[j].f(R[i]); const sp = td.querySelector("span"); sp.textContent = state[i][j]; sp.classList.add("v"); td.classList.remove("no"); td.classList.add("ok"); });
+    if (!SCORE[key]) setScore(key, label, 0, el.querySelectorAll("td.tap").length);
+    SCORE[key].revealed = true;
+    fb.className = "fb show info"; fb.innerHTML = "Answer shown. Read down each column and make sure you can see why each value is 0 or 1. " + (opts.done || "");
+    api.complete = true; api.onComplete && api.onComplete();
+  };
+  return api;
+}
+
+/* ============ K-map widget ============ */
+// mode: "plot" (user enters values; answer=fn) | "view" | "group" (values given, make groups)
+function kmap(el, n, f, mode, key, label, opts = {}){
+  const L = LAYOUT(n), C = COLS(n), ones = new Set(rowsOf(n).map((r, m) => f(r) ? m : -1).filter(m => m >= 0));
+  const vals = {}; rowsOf(n).forEach((r, m) => vals[m] = mode === "plot" ? null : f(r));
+  let sel = new Set(), groups = [];
+  const corner = n === 2 ? "A\\B" : "A\\BC";
+  el.innerHTML = `<div class="kwrap"><table class="km"><tr><th class="corner">${corner}</th>${C.map(c => `<th>${c}</th>`).join("")}</tr>
+    ${L.map((row, a) => `<tr><th>${a}</th>${row.map(m => `<td data-m="${m}" class="${mode === "view" ? "ro" : ""}"></td>`).join("")}</tr>`).join("")}</table></div>
+    ${mode === "plot" ? `<div class="row"><button class="btn primary small chk">Check</button><button class="btn small show">Show answer</button></div><div class="fb"></div>` : ""}
+    ${mode === "group" ? `<div class="row"><button class="btn primary small mk">➕ Make group</button><button class="btn small clr">↺ Clear groups</button><button class="btn small chk">Check my groups</button><button class="btn small show">Show answer</button></div>
+      <div class="groups"></div><div class="expr">${opts.lhs || "F"} = <span class="ex"></span></div><div class="fb"></div>` : ""}`;
+  const cells = [...el.querySelectorAll("td[data-m]")];
+  const api = {show: null, link: null, onComplete: null};
+  function render(){
+    cells.forEach(td => {
+      const m = +td.dataset.m, v = vals[m];
+      td.textContent = v === null ? "·" : v;
+      td.classList.toggle("blank", v === null); td.classList.toggle("one", v === 1); td.classList.toggle("zero", v === 0);
+      td.classList.toggle("sel", sel.has(m));
+      if (mode === "group") {
+        const gs = groups.map((g, i) => g.includes(m) ? i : -1).filter(i => i >= 0);
+        td.style.background = gs.length && !sel.has(m) ? GCOLS[gs[0] % GCOLS.length] + "22" : "";
+        td.style.borderColor = gs.length && !sel.has(m) ? GCOLS[gs[0] % GCOLS.length] : "";
+        td.insertAdjacentHTML("beforeend", gs.length ? `<span class="gbars">${gs.map(i => `<i style="background:${GCOLS[i % GCOLS.length]}"></i>`).join("")}</span>` : "");
+      }
+    });
+    if (mode === "group") {
+      el.querySelector(".groups").innerHTML = groups.map((g, i) => `<div class="group"><span class="sw" style="background:${GCOLS[i % GCOLS.length]}"></span><span>Group ${i + 1} (${g.length} cell${g.length > 1 ? "s" : ""}) → <b class="mono">${esc(termOf(g, n).text)}</b></span><button class="x" data-i="${i}" title="Remove">✕</button></div>`).join("");
+      el.querySelectorAll(".group .x").forEach(b => b.onclick = () => { groups.splice(+b.dataset.i, 1); render(); });
+      el.querySelector(".ex").textContent = exprOf(groups, n) || "…";
+    }
+  }
+  cells.forEach(td => td.onclick = () => {
+    const m = +td.dataset.m;
+    if (mode === "view") { api.link && api.link.highlight(m); highlight(m); return; }
+    if (mode === "plot") { vals[m] = vals[m] === null ? 0 : vals[m] === 0 ? 1 : null; td.classList.remove("ok", "no"); render(); return; }
+    if (mode === "group") { if (sel.has(m)) sel.delete(m); else sel.add(m); render(); }
+  });
+  function highlight(m){ cells.forEach(td => td.classList.toggle("hl", +td.dataset.m === m)); }
+  api.show = m => { highlight(m); api.link && api.link.highlight(m); };
+  const fb = el.querySelector(".fb");
+  if (mode === "plot") {
+    el.querySelector(".chk").onclick = () => {
+      let s = 0, blank = 0;
+      cells.forEach(td => { const m = +td.dataset.m, want = ones.has(m) ? 1 : 0; if (vals[m] === null) { blank++; return; } const ok = vals[m] === want; td.classList.toggle("ok", ok); td.classList.toggle("no", !ok); if (ok) s++; });
+      const tot = cells.length;
+      if (!SCORE[key] || !SCORE[key].revealed) setScore(key, label, s, tot);
+      fb.className = "fb show " + (s === tot ? "good" : blank ? "info" : "bad");
+      fb.innerHTML = s === tot ? `✓ Perfect! ${opts.done || ""}` : blank ? `${s} correct so far. Fill in every cell, then check again.` : `${s} / ${tot} correct. ${n === 3 ? "Remember the columns go <b>00, 01, 11, 10</b>: the last two are swapped compared with normal counting." : "Rows are A, columns are B."}`;
+      if (s === tot) api.onComplete && api.onComplete();
+    };
+    el.querySelector(".show").onclick = () => { cells.forEach(td => { const m = +td.dataset.m; vals[m] = ones.has(m) ? 1 : 0; td.classList.add("ok"); td.classList.remove("no"); }); render(); if (!SCORE[key]) setScore(key, label, 0, cells.length); SCORE[key].revealed = true; fb.className = "fb show info"; fb.textContent = "Answer shown. Find each 1 in the truth table and check where it lands."; api.onComplete && api.onComplete(); };
+  }
+  if (mode === "group") {
+    const best = optimum(ones, n);
+    el.querySelector(".mk").onclick = () => {
+      const g = [...sel].sort((a, b) => a - b);
+      fb.className = "fb show bad";
+      if (!g.length) { fb.textContent = "Tap some 1s first, then press Make group."; return; }
+      if (g.some(m => !ones.has(m))) { fb.innerHTML = "You can only group <b>1s</b>. Deselect any 0s."; return; }
+      if (![1,2,4,8].includes(g.length)) { fb.innerHTML = `A group must have <b>1, 2, 4 or 8</b> cells. You've selected ${g.length}.`; return; }
+      if (!isCube(g, n)) { fb.innerHTML = "That's not a valid group. It must be a <b>rectangle</b> (no diagonals or L-shapes). Remember the left and right edges count as neighbours."; return; }
+      groups.push(g); sel = new Set(); fb.className = "fb"; render();
+    };
+    el.querySelector(".clr").onclick = () => { groups = []; sel = new Set(); fb.className = "fb"; render(); };
+    el.querySelector(".chk").onclick = () => {
+      const cov = new Set(groups.flat());
+      const missing = [...ones].filter(m => !cov.has(m));
+      let ok = false, msg;
+      if (!groups.length) msg = "Make some groups first.";
+      else if (missing.length) msg = `Every 1 must be in a group. <b>${missing.length}</b> of your 1s ${missing.length > 1 ? "aren't" : "isn't"} in a group yet.`;
+      else if (groups.some(g => !best.primes.some(p => p.length > g.length && g.every(m => p.includes(m))) ? false : true)) msg = "All the 1s are covered, but at least one group could be <b>bigger</b>. Big groups give simpler terms. Try a group of 2 → 4, or 1 → 2.";
+      else if (groups.length > best.count) msg = `All the 1s are covered, but you can do it with <b>fewer</b> groups (${best.count}). Is one of your groups covered by the others? Overlapping is allowed.`;
+      else { ok = true; msg = `✓ Simplest possible! <b>${opts.lhs || "F"} = ${esc(exprOf(groups, n))}</b>${opts.done ? "<br>" + opts.done : ""}`; }
+      fb.className = "fb show " + (ok ? "good" : "bad"); fb.innerHTML = msg;
+      if (!SCORE[key] || !SCORE[key].revealed) setScore(key, label, ok ? 1 : 0, 1);
+      if (ok) api.onComplete && api.onComplete();
+    };
+    el.querySelector(".show").onclick = () => {
+      groups = best.pick.map(g => g.slice()); sel = new Set(); render();
+      if (!SCORE[key]) setScore(key, label, 0, 1); SCORE[key].revealed = true;
+      fb.className = "fb show info"; fb.innerHTML = `Answer shown: <b>${opts.lhs || "F"} = ${esc(exprOf(groups, n))}</b>. Look at each group and check which variable changes (dropped) and which stay the same (kept).${opts.done ? "<br>" + opts.done : ""}`;
+      api.onComplete && api.onComplete();
+    };
+  }
+  render();
+  return api;
+}
+
+/* ============ MC ============ */
+function mcBlock(el, qs, key, label){
+  const ans = {};
+  el.innerHTML = qs.map((Q, i) => `<div class="q" id="${key}${i}"><p>${Q.n ? Q.n + ". " : ""}${Q.q}</p>${Q.o.map((o, j) => `<button class="opt" data-i="${i}" data-j="${j}">${o}</button>`).join("")}<div class="whybox"></div></div>`).join("");
+  el.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, j = +b.dataset.j, Q = qs[i];
+    if (ans[i] !== undefined) return;
+    ans[i] = j === Q.a;
+    const box = $(key + i);
+    box.querySelectorAll(".opt").forEach((x, k) => { x.disabled = true; if (k === Q.a) x.classList.add("right"); else if (k === j) x.classList.add("wrong"); });
+    box.querySelector(".whybox").innerHTML = `<div class="why ${ans[i] ? "good" : "bad"}">${ans[i] ? "✓ Correct! " : "✗ Not quite. "}${Q.w}</div>`;
+    setScore(key, label, Object.values(ans).filter(Boolean).length, qs.length);
+  });
+}
+
+/* ============ navigation ============ */
+const NAMES = ["Start here","2-input K-maps","Gray code","3-input K-maps","Grouping rules","Worked example","Review questions","Quick quiz","Before you finish","Results"];
+const seen = new Set([0]); let cur = 0;
+function go(i){
+  cur = i; seen.add(i);
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("show"));
+  $("pg" + i).classList.add("show");
+  $("steps").innerHTML = NAMES.map((n, k) => `<li><button class="${k === cur ? "cur" : ""} ${seen.has(k) && k < cur ? "done" : ""}" data-go="${k}"><span class="n">${k + 1}</span>${n}</button></li>`).join("");
+  if (i === 9) renderResults();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(+g.dataset.go); });
+
+/* ============ page content ============ */
+const AND = (a, b) => a & b, OR = (a, b) => a | b, NOT = a => 1 - a;
+function linked(el, n, f, outName){
+  el.innerHTML = `<div class="t"></div><div class="k"></div>`;
+  const k = kmap(el.querySelector(".k"), n, f, "view");
+  const t = truthTable(el.querySelector(".t"), n, [{h:outName, f, given:true, out:true}], null, null, {noCheck:true, link:k});
+  k.link = t;
+  return k;
+}
+// Step 1
+linked($("xorDemo"), 2, r => r[0] ^ r[1], "Q");
+(function(){
+  const el = $("orTask"); el.innerHTML = `<div class="t"></div><div class="k"></div>`;
+  truthTable(el.querySelector(".t"), 2, [{h:"Q = A OR B", f:r => OR(r[0], r[1]), given:true, out:true}], null, null, {noCheck:true});
+  kmap(el.querySelector(".k"), 2, r => OR(r[0], r[1]), "plot", "s1plot", "Plot an OR gate (2-input)");
+})();
+kmap($("orGroup"), 2, r => OR(r[0], r[1]), "group", "s1group", "Group an OR gate", {lhs:"Q", done:"An OR gate simplifies to itself. Two groups of 2: the A = 1 row gives <b>A</b>, and the B = 1 column gives <b>B</b>."});
+
+// Step 2
+mcBlock($("grayQs"), [
+  {n:1, q:"Which is the correct column order for BC?", o:["00, 01, 10, 11","00, 01, 11, 10","00, 10, 01, 11","11, 10, 01, 00"], a:1, w:"Gray code: 00, 01, 11, 10. Only one bit changes each time."},
+  {n:2, q:"How many bits change between BC = 11 and BC = 10?", o:["0","1","2"], a:1, w:"Only C changes, so they're neighbours and can be grouped."},
+  {n:3, q:"Why can a group wrap from the left edge (00) to the right edge (10)?", o:["Because they are both even numbers","Because only one bit changes between 10 and 00, so they're neighbours","Because the map is circular in shape","Wrapping is never allowed"], a:1, w:"10 → 00 changes just B, so these cells are logically next to each other."}
+], "gray", "Gray code questions");
+
+// Step 3
+linked($("explore3"), 3, r => [0,1,1,1,0,0,1,1][r[0]*4 + r[1]*2 + r[2]], "F");
+(function(){
+  const F = [1,0,1,1,0,0,1,0]; const f = r => F[r[0]*4 + r[1]*2 + r[2]];
+  const el = $("plot3"); el.innerHTML = `<div class="t"></div><div class="k"></div>`;
+  truthTable(el.querySelector(".t"), 3, [{h:"F", f, given:true, out:true}], null, null, {noCheck:true});
+  kmap(el.querySelector(".k"), 3, f, "plot", "s3plot", "Plot a 3-input K-map", {done:"You followed the Gray code columns correctly."});
+})();
+
+// Step 4
+const gfn = arr => r => arr[r[0]*4 + r[1]*2 + r[2]];
+kmap($("gp1"), 3, gfn([0,1,1,1,0,0,1,1]), "group", "gp1", "Grouping practice 1", {done:"Group of 4: only B stays 1 → <b>B</b>. Group of 2: A = 0, C = 1 → <b>NOT A AND C</b>. This matches the slides: F = B OR (NOT A AND C)."});
+kmap($("gp2"), 3, gfn([1,0,1,0,1,0,1,0]), "group", "gp2", "Grouping practice 2 (wrap)", {done:"All four 1s are in columns 00 and 10, which wrap round. A changes and B changes; only C stays 0 → <b>NOT C</b>."});
+kmap($("gp3"), 3, gfn([0,1,0,0,1,1,1,1]), "group", "gp3", "Grouping practice 3", {done:"The whole A = 1 row is a group of 4 → <b>A</b>. The 1 at A = 0, BC = 01 pairs with the cell below it → <b>NOT B AND C</b>."});
+
+// Step 5: worked example Q = (NOT A AND C) OR (A AND NOT B)
+(function(){
+  const cols = [
+    {h:"NOT A", f:r => NOT(r[0])}, {h:"NOT B", f:r => NOT(r[1])},
+    {h:"NOT A AND C", f:r => AND(NOT(r[0]), r[2])}, {h:"A AND NOT B", f:r => AND(r[0], NOT(r[1]))},
+    {h:"Q", f:r => OR(AND(NOT(r[0]), r[2]), AND(r[0], NOT(r[1]))), out:true}
+  ];
+  truthTable($("we1"), 3, cols, "we1", "Worked example: truth table", {done:"Q has four 1s."});
+  const qf = cols[4].f;
+  const k2 = kmap($("we2"), 3, qf, "plot", "we2", "Worked example: plot the K-map", {done:"Four 1s in the table, four 1s in the map."});
+  kmap($("we3"), 3, qf, "group", "we3", "Worked example: group and simplify", {lhs:"Q", done:"Group 1: A = 0 and C = 1 stay the same; B changes → NOT A AND C. Group 2: A = 1 and B = 0 stay the same; C changes → A AND NOT B. It was <b>already in its simplest form</b>!"});
+})();
+
+// Step 6: review questions
+function rqHead(el, n, title, expr, extra = ""){
+  el.innerHTML = `<div class="qhead"><h3 style="margin:0">Question ${n}: ${title}</h3></div><div class="expr" style="margin:8px 0 10px">${expr}</div>${extra}<div class="body"></div>`;
+  return el.querySelector(".body");
+}
+truthTable(rqHead($("rq1"), 1, "complete the truth table", "Z = (NOT A AND B) OR (A AND B)"), 2, [
+  {h:"NOT A", f:r => NOT(r[0])}, {h:"P = NOT A AND B", f:r => AND(NOT(r[0]), r[1])}, {h:"Q = A AND B", f:r => AND(r[0], r[1])}, {h:"Z = P OR Q", f:r => OR(AND(NOT(r[0]), r[1]), AND(r[0], r[1])), out:true}
+], "rq1", "Q1 truth table", {done:"Notice: Z is 1 whenever B is 1. Question 2 shows this on the K-map."});
+kmap(rqHead($("rq2"), 2, "simplify Z with a K-map", "Z = (NOT A AND B) OR (A AND B)", `<p style="margin:0 0 8px;font-size:15.5px">The K-map is filled in from your Question 1 table. Group the 1s.</p>`), 2, r => r[1], "group", "rq2", "Q2 simplify with a K-map", {lhs:"Z", done:"One group of 2 (the B = 1 column): B is 1 in both cells, so keep B; A changes, so drop A. <b>Z = B</b>. When B = 1, the output is always 1, whatever A is."});
+const q3f = r => OR(OR(AND(AND(NOT(r[0]), r[1]), r[2]), AND(AND(r[0], r[1]), r[2])), AND(AND(NOT(r[0]), r[1]), NOT(r[2])));
+truthTable(rqHead($("rq3"), 3, "complete the truth table", "F = (NOT A AND B AND C) OR (A AND B AND C) OR (NOT A AND B AND NOT C)"), 3, [
+  {h:"P = NOT A", f:r => NOT(r[0])}, {h:"Q = NOT C", f:r => NOT(r[2])},
+  {h:"R = P AND B AND C", f:r => AND(AND(NOT(r[0]), r[1]), r[2])}, {h:"S = A AND B AND C", f:r => AND(AND(r[0], r[1]), r[2])}, {h:"T = P AND B AND Q", f:r => AND(AND(NOT(r[0]), r[1]), NOT(r[2]))},
+  {h:"F = R OR S OR T", f:q3f, out:true}
+], "rq3", "Q3 truth table", {done:"F has three 1s: rows 010, 011 and 111."});
+(function(){
+  const body = rqHead($("rq4"), 4, "simplify F from question 3", "F = (NOT A AND B AND C) OR (A AND B AND C) OR (NOT A AND B AND NOT C)");
+  body.innerHTML = `<p style="margin:0 0 6px;font-size:15.5px"><b>a)</b> Plot F from your Question 3 table.</p><div class="p"></div><p style="margin:14px 0 6px;font-size:15.5px"><b>b)</b> Group the 1s. Groups can overlap!</p><div class="g"></div>
+    <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">⭐ Extension: simplify further with algebra</summary><p style="margin:6px 0 0">Both terms contain B, so take it out: <code>F = B AND (NOT A OR C)</code>. That's like factorising in maths: ab + bc = b(a + c).</p></details>`;
+  kmap(body.querySelector(".p"), 3, q3f, "plot", "rq4a", "Q4 plot the K-map");
+  kmap(body.querySelector(".g"), 3, q3f, "group", "rq4b", "Q4 group and simplify", {done:"Group 1: A = 0, B = 1 → NOT A AND B. Group 2: B = 1, C = 1 → B AND C. The two groups overlap, which is allowed."});
+})();
+const q5f = r => OR(OR(AND(AND(NOT(r[0]), NOT(r[1])), r[2]), AND(AND(NOT(r[0]), r[1]), r[2])), AND(AND(r[0], NOT(r[1])), r[2]));
+truthTable(rqHead($("rq5"), 5, "complete the truth table", "F = (NOT A AND NOT B AND C) OR (NOT A AND B AND C) OR (A AND NOT B AND C)"), 3, [
+  {h:"P = NOT A", f:r => NOT(r[0])}, {h:"Q = NOT B", f:r => NOT(r[1])},
+  {h:"R = P AND Q AND C", f:r => AND(AND(NOT(r[0]), NOT(r[1])), r[2])}, {h:"S = P AND B AND C", f:r => AND(AND(NOT(r[0]), r[1]), r[2])}, {h:"T = A AND Q AND C", f:r => AND(AND(r[0], NOT(r[1])), r[2])},
+  {h:"F = R OR S OR T", f:q5f, out:true}
+], "rq5", "Q5 truth table", {done:"F has three 1s: rows 001, 011 and 101."});
+(function(){
+  const body = rqHead($("rq6"), 6, "simplify F from question 5", "F = (NOT A AND NOT B AND C) OR (NOT A AND B AND C) OR (A AND NOT B AND C)");
+  body.innerHTML = `<p style="margin:0 0 6px;font-size:15.5px"><b>a)</b> Plot F from your Question 5 table.</p><div class="p"></div><p style="margin:14px 0 6px;font-size:15.5px"><b>b)</b> Group the 1s.</p><div class="g"></div>
+    <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">⭐ Extension: simplify further with algebra</summary><p style="margin:6px 0 0">Every 1 is in a column where C = 1, so both terms contain C. Take it out: <code>F = C AND (NOT A OR NOT B)</code>.</p></details>`;
+  kmap(body.querySelector(".p"), 3, q5f, "plot", "rq6a", "Q6 plot the K-map");
+  kmap(body.querySelector(".g"), 3, q5f, "group", "rq6b", "Q6 group and simplify", {done:"Group 1: A = 0, C = 1 → NOT A AND C. Group 2: B = 0, C = 1 → NOT B AND C. Every 1 is in a column where C = 1."});
+})();
+
+// Step 7 quiz
+mcBlock($("quiz"), [
+  {n:1, q:"Which group size is <b>not</b> allowed?", o:["2","3","4","8"], a:1, w:"Groups must be 1, 2, 4 or 8 cells (powers of 2)."},
+  {n:2, q:"A group covers cells where A = 0 in both, B = 1 in both, and C changes. What's the term?", o:["NOT A AND B","A AND B AND C","NOT A AND B AND C","B AND C"], a:0, w:"Keep what stays the same (A = 0 → NOT A, B = 1 → B); drop C because it changes."},
+  {n:3, q:"Why should groups be as big as possible?", o:["It looks neater","Bigger groups drop more variables, giving a simpler expression and fewer gates","The examiner prefers it","Big groups include the 0s too"], a:1, w:"Each doubling of a group drops one more variable."},
+  {n:4, q:"In a 3-input K-map, a group of 4 leaves how many variables in its term?", o:["0","1","2","3"], a:1, w:"4 = 2², so 2 variables are dropped and 1 is kept."},
+  {n:5, q:"Two 1s are diagonal to each other in a 2-input K-map (like XOR). What do you do?", o:["Group them together","Make each one a group of 1","Ignore them","Add a 0 to make a square"], a:1, w:"Diagonals aren't allowed, so each 1 is its own group. XOR can't be simplified."},
+  {n:6, q:"Which of these is a benefit of simplifying a Boolean expression?", o:["The circuit needs more gates","The circuit is cheaper and faster with fewer gates","It changes what the circuit outputs","It adds more inputs"], a:1, w:"Same output, fewer gates: a cheaper, faster circuit."}
+], "quiz", "Quick quiz");
+
+/* ============ results ============ */
+const ORDER = [["s1plot","Plot an OR gate (2-input)"],["s1group","Group an OR gate"],["gray","Gray code questions"],["s3plot","Plot a 3-input K-map"],["gp1","Grouping practice 1"],["gp2","Grouping practice 2 (wrap)"],["gp3","Grouping practice 3"],["we1","Worked example: truth table"],["we2","Worked example: plot the K-map"],["we3","Worked example: group and simplify"],["rq1","Q1 truth table"],["rq2","Q2 simplify with a K-map"],["rq3","Q3 truth table"],["rq4a","Q4 plot the K-map"],["rq4b","Q4 group and simplify"],["rq5","Q5 truth table"],["rq6a","Q6 plot the K-map"],["rq6b","Q6 group and simplify"],["quiz","Quick quiz"]];
+function renderResults(){
+  let tot = 0, max = 0, done = 0, shown = 0;
+  const rows = ORDER.map(([k, l]) => {
+    const r = SCORE[k];
+    if (!r) return `<tr><td>${l}</td><td style="color:var(--muted)">not attempted</td><td></td></tr>`;
+    tot += r.s; max += r.m; done++; if (r.revealed) shown++;
+    const p = r.m ? r.s / r.m : 0;
+    return `<tr><td>${l}</td><td style="font-weight:700;color:${p >= .75 ? "var(--good)" : p >= .5 ? "var(--gold)" : "var(--bad)"}">${r.m === 1 ? (r.s ? "✓ simplest" : "✗") : r.s + " / " + r.m}</td><td style="color:var(--muted);font-size:14px">${r.revealed ? "answer shown" : ""}</td></tr>`;
+  }).join("");
+  const pct = max ? Math.round(tot / max * 100) : 0;
+  $("results").innerHTML = `<div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:8px"><div class="score-big" style="color:${pct >= 75 ? "var(--good)" : pct >= 50 ? "var(--gold)" : "var(--bad)"}">${pct}%</div>
+    <div style="font-size:18px">${done} of ${ORDER.length} activities attempted · answers shown for ${shown}<br><span style="color:var(--muted);font-size:15px">${new Date().toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"})} · Karnaugh maps</span></div></div>
+    <table class="res"><tr><th>Activity</th><th>Score</th><th></th></tr>${rows}</table>
+    ${done < ORDER.length ? `<p class="noprint" style="color:var(--muted)">Activities marked "not attempted" are homework. Finish them, then save again.</p>` : ""}`;
+}
+$("name").oninput = () => $("printName").textContent = $("name").value;
+go(0);
+</script>
+</body>
+</html>
