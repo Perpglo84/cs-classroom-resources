@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animate a Christmas Scene: p5.js</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap">
+<style>
+:root{
+  --bg:#fbf7f0; --card:#fff; --ink:#1f2a24; --muted:#5f6b63; --line:#e3dccf; --soft:#f3eee4;
+  --green:#14532d; --green2:#1f7a45; --green-soft:#e2f2e7; --red:#c0262d; --red-soft:#fbe3e3;
+  --gold:#d99a00; --gold-soft:#fdf1d2; --blue:#2457c5; --blue-soft:#e3ebfb;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:17px;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:5px}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+@media (max-width:950px){.app{grid-template-columns:1fr}.side{position:static!important;height:auto!important}}
+.side{background:#14243f;color:#e6edf8;padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.side h1{font-family:"Mountains of Christmas",cursive;font-size:30px;line-height:1.05;margin:0 0 4px;color:#fff}
+.side .syl{font-size:13px;color:#a7b8d6;margin-bottom:16px}
+.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:3px}
+.steps button{width:100%;text-align:left;background:none;border:0;color:#cbd7ea;padding:8px 10px;border-radius:10px;font-size:15px;display:flex;gap:10px;align-items:center}
+.steps button:hover{background:#21365c}
+.steps button.cur{background:#fff;color:#14243f;font-weight:700}
+.steps .n{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid #4c6694;display:grid;place-items:center;font-size:12px;font-weight:700}
+.steps button.cur .n{border-color:#14243f}
+.steps button.done .n{background:var(--gold);border-color:var(--gold);color:#3a2a00}
+.side .tip{margin-top:18px;font-size:13px;color:#a7b8d6;border-top:1px solid #2a4170;padding-top:12px}
+main{padding:26px 32px 60px;max-width:1400px;width:100%}
+@media (max-width:700px){main{padding:16px}}
+.page{display:none}.page.show{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--red)}
+h2{font-family:"Mountains of Christmas",cursive;font-size:44px;margin:0 0 12px;line-height:1.05;color:#14243f}
+h3{font-size:19px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin-bottom:14px}
+.idea{display:flex;gap:14px;align-items:flex-start;background:var(--gold-soft);border:1px solid #f0d88f;border-radius:14px;padding:13px 17px;margin-bottom:14px}
+.idea .ico{font-size:32px;line-height:1}
+.lede{font-size:19px;max-width:900px}
+.btn{background:var(--card);border:2px solid var(--line);color:var(--ink);font-weight:700;font-size:15px;padding:8px 14px;border-radius:11px;white-space:nowrap}
+.btn:hover{border-color:#c9bfae}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:#a51f25}
+.btn.green{background:var(--green2);border-color:var(--green2);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{font-size:13.5px;padding:6px 10px}
+.navrow{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:start}
+@media (max-width:1150px){.twocol{grid-template-columns:1fr}}
+ol.how,ul.how{margin:6px 0 0;padding-left:22px} .how li{margin-bottom:5px}
+.codebox{background:#14223a;color:#e6edf8;border-radius:12px;padding:10px 0;font-family:"JetBrains Mono",monospace;font-size:14px;overflow:auto}
+.codebox .ln{display:flex;white-space:pre;padding:1px 12px 1px 0;border-left:4px solid transparent}
+.codebox .ln .no{width:34px;text-align:right;padding-right:10px;color:#6b80a3;flex:0 0 auto;user-select:none}
+.codebox .ln.hl{background:#24395e;border-left-color:var(--gold)}
+.k{color:#ff9fb6}.f{color:#7cc4ff}.num{color:#ffd28a}.c{color:#8fa0bd;font-style:italic}.s{color:#a6e3a1}
+.notes{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:6px}
+.notes li{background:var(--soft);border-radius:10px;padding:7px 11px;font-size:15.5px;cursor:pointer;border:2px solid transparent}
+.notes li:hover,.notes li.on{border-color:var(--gold);background:var(--gold-soft)}
+.notes li b.lnum{font-family:"JetBrains Mono",monospace;color:var(--red);margin-right:6px}
+.hint{background:var(--gold-soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:15.5px}
+details.more{background:var(--soft);border-radius:12px;padding:9px 13px;margin-top:10px}
+details.more summary{cursor:pointer;font-weight:700}
+.lab{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.lab .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.lab .bar .sp{flex:1}
+.stage{width:100%;max-width:560px;margin:0 auto;aspect-ratio:5/4;border-radius:12px;overflow:hidden;background:#0d1626;border:1px solid var(--line)}
+.stage iframe{width:100%;height:100%;border:0;display:block}
+.edwrap{display:flex;background:#14223a;border-radius:12px;overflow:hidden;margin-top:10px}
+.gutter{padding:12px 8px 12px 10px;text-align:right;color:#6b80a3;font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.55;user-select:none;white-space:pre;overflow:hidden;min-width:38px}
+.editor{flex:1;min-height:320px;background:transparent;color:#e6edf8;border:0;padding:12px 12px 12px 4px;font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.55;resize:vertical;tab-size:2;outline:none;white-space:pre;overflow:auto}
+.out{background:#0b1422;color:#d6e0ef;font-family:"JetBrains Mono",monospace;font-size:13.5px;border-radius:10px;padding:8px 12px;min-height:40px;white-space:pre-wrap;margin-top:8px;max-height:180px;overflow:auto}
+.out .ok{color:#4ade80}.out .bad{color:#f87171}.out .info{color:#93c5fd}.out .warn{color:#fcd34d}
+.target{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 10px;margin-top:10px}
+.target .tbox{width:170px;aspect-ratio:5/4;border-radius:8px;overflow:hidden;background:#0d1626;flex:0 0 auto}
+.target iframe{width:100%;height:100%;border:0}
+.lockbox{border:2px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16.5px;margin-bottom:8px}
+.opt:hover:not(:disabled){border-color:var(--green2)}
+.opt.right{border-color:#15803d;background:var(--green-soft)} .opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.why{border-radius:10px;padding:9px 13px;margin-top:4px;font-size:15.5px}
+.why.good{background:var(--green-soft)} .why.bad{background:var(--red-soft)}
+.check{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.check li{display:flex;gap:10px;align-items:center;font-size:15.5px}
+.check .tk{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 auto;color:transparent}
+.check li.on .tk{background:var(--green2);border-color:var(--green2);color:#fff}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gal button{background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:8px;font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:2px;align-items:center}
+.gal button:hover{border-color:var(--gold)}
+.gal .em{font-size:30px}
+.exports{display:flex;gap:8px;flex-wrap:wrap}
+.coords{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <h1>Animate a Christmas Scene</h1>
+  <div class="syl">p5.js · CAS Creative Coding</div>
+  <ol class="steps" id="steps"></ol>
+  <div class="tip">Each mission: read the example, press <b>▶ Run</b>, then try the task. Your code runs instantly in this page.<br><br>Want to keep working at home? Press <b>📋 Copy</b> and paste your code into <b>editor.p5js.org</b>.</div>
+</aside>
+<main>
+
+<section class="page" id="pg0">
+  <div class="eyebrow">Start here</div>
+  <h2>Make it snow! ❄️</h2>
+  <p class="lede">Last time you drew a card with Python. Today you'll make a scene that <b>moves</b>: falling snow, a flying sleigh, twinkling lights. At the end you can <b>save it as an animated GIF</b> to send to friends and family.</p>
+  <div class="twocol">
+    <div class="card">
+      <h3>🆕 Meet p5.js</h3>
+      <p style="margin:0 0 8px">p5.js is used by artists and designers to make interactive art in the browser. It uses <b>JavaScript</b>, a new language, but you already know the big ideas: <b>variables, loops, functions and random</b>.</p>
+      <div class="codebox" id="pyjs"></div>
+      <p style="margin:8px 0 0;font-size:15px;color:var(--muted)">Spot the differences: <code>{ }</code> curly brackets instead of a colon and indentation, <code>;</code> at the end of lines, and <code>let</code> to make a new variable.</p>
+    </div>
+    <div class="card">
+      <h3>🗺️ Your route</h3>
+      <ol class="how">
+        <li>Shapes and colours: a night scene</li>
+        <li>Make it move: a flying sleigh</li>
+        <li>Functions: a forest of trees</li>
+        <li>Loops and random: falling snow</li>
+        <li>Blinking lights and the mouse</li>
+        <li>Quick quiz</li>
+        <li><b>Scene studio:</b> build your scene and save it as a GIF</li>
+      </ol>
+    </div>
+  </div>
+  <div class="navrow"><span></span><button class="btn primary" data-go="1">Let's go ▶</button></div>
+</section>
+
+<section class="page" id="pg1"></section>
+<section class="page" id="pg2"></section>
+<section class="page" id="pg3"></section>
+<section class="page" id="pg4"></section>
+<section class="page" id="pg5"></section>
+
+<section class="page" id="pg6">
+  <div class="eyebrow">Step 6 · Check</div>
+  <h2>Quick quiz</h2>
+  <div class="card" id="quiz"></div>
+  <div class="navrow"><button class="btn" data-go="5">◀ Back</button><button class="btn primary" data-go="7">To the scene studio ▶</button></div>
+</section>
+
+<section class="page" id="pg7">
+  <div class="eyebrow">Step 7 · Create</div>
+  <h2>Scene studio 🎬</h2>
+  <div class="twocol">
+    <div>
+      <div class="card">
+        <h3>1 · Start from a template or remix an example</h3>
+        <div class="gal" id="gal"></div>
+        <button class="btn small" id="blankBtn" style="margin-top:8px">📄 Start from the blank template</button>
+      </div>
+      <div class="card">
+        <h3>2 · Show off your skills</h3>
+        <p style="margin:0 0 8px;font-size:15px;color:var(--muted)">These tick automatically as you code. Can you get all five?</p>
+        <ul class="check" id="checklist">
+          <li data-k="move"><span class="tk">✓</span>Something <b>moves</b> or changes (a variable changes in <code>draw()</code>)</li>
+          <li data-k="fn"><span class="tk">✓</span>Your own <b>function</b> with parameters</li>
+          <li data-k="loop"><span class="tk">✓</span>A <b>loop</b> (<code>for</code>)</li>
+          <li data-k="rand"><span class="tk">✓</span>Uses <b>random</b></li>
+          <li data-k="mouse"><span class="tk">✓</span>Reacts to the <b>mouse</b> (<code>mouseX</code> or <code>mousePressed</code>)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>3 · Save your scene</h3>
+        <div class="exports">
+          <button class="btn green" id="saveGif">🎞️ Save as animated GIF</button>
+          <button class="btn" id="savePng">🖼️ Save a picture</button>
+        </div>
+        <p style="margin:10px 0 0;font-size:14.5px;color:var(--muted)">Press <b>▶ Run</b> first. The GIF records <b>3 seconds</b> of your animation, then downloads. It takes a few seconds to make, so wait for the message. Send it to someone with a Christmas message!</p>
+        <p id="exportMsg" style="margin:6px 0 0;font-size:14.5px;color:var(--red)"></p>
+      </div>
+    </div>
+    <div id="studioLab"></div>
+  </div>
+  <div class="navrow"><button class="btn" data-go="6">◀ Back</button><span></span></div>
+</section>
+
+</main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const P5 = new URL(new URLSearchParams(location.search).get("p5") || "https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js", location.href).href;
+
+/* ---------- highlight ---------- */
+function hl(line){
+  let out = "", m;
+  const re = /(\/\/.*$|#.*$)|("[^"]*"|'[^']*')|\b(function|let|const|for|of|if|else|return|def|in|while|import|true|false|new)\b|\b(createCanvas|background|fill|noStroke|stroke|ellipse|rect|triangle|random|width|height|frameCount|mouseX|mouseY|push|print|range|textSize|text|textAlign|sin|circle|line|strokeWeight|noFill|dist|t\.forward|t\.left)\b|\b(\d+\.?\d*)\b|([^\/#"'\w]+|\w+|\/)/g;
+  while ((m = re.exec(line))) {
+    if (m[1]) out += `<span class="c">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="s">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="k">${m[3]}</span>`;
+    else if (m[4]) out += `<span class="f">${m[4]}</span>`;
+    else if (m[5]) out += `<span class="num">${m[5]}</span>`;
+    else out += esc(m[0]);
+  }
+  return out || " ";
+}
+const codeBox = (code, id) => `<div class="codebox" ${id ? `id="${id}"` : ""}>${code.split("\n").map((l,i)=>`<div class="ln" data-l="${i+1}"><span class="no">${i+1}</span><span>${hl(l)}</span></div>`).join("")}</div>`;
+
+/* ---------- sketch runner (sandboxed iframe) ---------- */
+let runId = 0;
+function srcdoc(code, id, small){
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#0d1626;overflow:hidden;display:flex;align-items:center;justify-content:center}canvas{max-width:100%;max-height:100%;width:auto!important;height:auto!important;display:block}</style>
+<script src="${P5}"><\/script>
+<script>
+const __id=${id};const __send=(t,m)=>parent.postMessage({p5lab:__id,t,m},"*");const __seen=new Set();
+window.onerror=(msg,src,line)=>{const k=msg+line;if(!__seen.has(k)){__seen.add(k);__send("err",{msg:String(msg),line});}};
+console.log=(...a)=>__send("log",a.map(String).join(" "));console.warn=(...a)=>{const s=a.map(String).join(" ");if(!__seen.has(s)){__seen.add(s);__send("warn",s);}};
+window.addEventListener("message",async e=>{const d=e.data||{};if(d.cmd==="png"){saveCanvas(d.name,"png");}if(d.cmd==="gif"){__send("gif","start");try{await saveGif(d.name,d.secs);__send("gif","done");}catch(err){__send("gif","fail:"+err);}}});
+${small ? "p5.disableFriendlyErrors=true;" : ""}
+<\/script>
+<script>
+${code}
+<\/script>
+<script>setTimeout(()=>{if(typeof setup!=="function"&&typeof draw!=="function")__send("warn","I can't find a setup() or draw() function.");else __send("ok","");},400);<\/script>
+</head><body></body></html>`;
+}
+const listeners = {};
+window.addEventListener("message", e => { const d = e.data || {}; if (d.p5lab && listeners[d.p5lab]) listeners[d.p5lab](d); });
+function runIn(frame, code, onMsg, small){
+  const id = ++runId;
+  Object.keys(listeners).forEach(k => { if (listeners[k].frame === frame) delete listeners[k]; });
+  const fn = d => onMsg && onMsg(d); fn.frame = frame; listeners[id] = fn;
+  const doc = srcdoc(code, id, small);
+  frame.srcdoc = doc;
+  return {id, offset: doc.slice(0, doc.indexOf("<script>\n" + code) + 9).split("\n").length - 1};
+}
+function friendly(msg, line, lines){
+  let h = `<span class="bad">✗ ${esc(msg.replace(/^Uncaught\s*/,""))}${line ? `  (line ${line})` : ""}</span>`;
+  const tip = t => h += `\n<span class="info">💡 ${t}</span>`;
+  if (/Unexpected end of input|missing \) |Unexpected token '?\}'?/.test(msg)) tip("Check your brackets: every ( needs a ) and every { needs a }.");
+  else if (/is not defined/.test(msg)) { const n = (msg.match(/(\w+) is not defined/) || [])[1]; tip(`JavaScript doesn't know "${n}". Check the spelling and capitals${n && /^[a-z]/.test(n) ? " (p5 uses camelCase, e.g. createCanvas, noStroke, frameCount)" : ""}, and create variables with let before using them.`); }
+  else if (/Unexpected identifier|Unexpected token/.test(msg)) tip("Look for a missing comma between values, a missing bracket, or a missing quote mark.");
+  else if (/Cannot read prop/.test(msg)) tip("You're using something that doesn't exist yet. Check variable names and array positions.");
+  return h;
+}
+
+function makeLab(el, opts){
+  el.innerHTML = `<div class="lab">
+      <div class="bar">
+        <button class="btn primary run">▶ Run</button>
+        <button class="btn small stop">⏹ Stop</button>
+        <span class="sp"></span>
+        <button class="btn small copy" title="Copy into editor.p5js.org">📋 Copy</button>
+      </div>
+      <div class="stage"><iframe sandbox="allow-scripts allow-downloads" title="Your animation"></iframe></div>
+      <div class="edwrap"><div class="gutter">1</div><textarea class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="JavaScript code"></textarea></div>
+      <div class="out"><span class="info">Press ▶ Run to see your animation. Messages and errors appear here.</span></div>
+      ${opts.extra || ""}
+    </div>`;
+  const q = s => el.querySelector(s);
+  const ed = q(".editor"), gut = q(".gutter"), frame = q("iframe"), out = q(".out");
+  const api = {runs:0, onRun:null, onChange:null, onMsg:null};
+  ed.value = opts.code || "";
+  const sync = () => { gut.textContent = Array.from({length: ed.value.split("\n").length}, (_, i) => i + 1).join("\n"); gut.scrollTop = ed.scrollTop; };
+  ed.addEventListener("input", () => { sync(); api.onChange && api.onChange(ed.value); });
+  ed.addEventListener("scroll", () => gut.scrollTop = ed.scrollTop);
+  ed.addEventListener("keydown", e => {
+    const s = ed.selectionStart, en = ed.selectionEnd, v = ed.value;
+    if (e.key === "Tab") { e.preventDefault(); ed.setRangeText("  ", s, en, "end"); sync(); }
+    else if (e.key === "Enter" && !(e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      const ls = v.lastIndexOf("\n", s - 1) + 1, line = v.slice(ls, s);
+      let ind = line.match(/^ */)[0]; if (/\{\s*(\/\/.*)?$/.test(line)) ind += "  ";
+      ed.setRangeText("\n" + ind, s, en, "end"); sync(); api.onChange && api.onChange(ed.value);
+    } else if (e.key === "}" ) {
+      const ls = v.lastIndexOf("\n", s - 1) + 1, before = v.slice(ls, s);
+      if (/^ +$/.test(before) && before.length >= 2) { e.preventDefault(); ed.setRangeText(before.slice(2) + "}", ls, en, "end"); sync(); }
+    } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); }
+  });
+  sync();
+  function run(){
+    out.innerHTML = `<span class="info">Running…</span>`;
+    let msgs = [], hadErr = false;
+    const L = ed.value.split("\n");
+    let offset = 0;
+    offset = runIn(frame, ed.value, d => {
+      if (d.t === "err") { hadErr = true; const line = d.m.line ? d.m.line - offset : 0; msgs.push(friendly(d.m.msg, line > 0 && line <= L.length ? line : 0, L)); }
+      else if (d.t === "warn" && hadErr && /can't find a setup/.test(d.m)) {}
+      else if (d.t === "warn") msgs.push(`<span class="warn">${esc(d.m).replace(/🌸 p5.js says:\s*/, "🌸 p5.js says: ").slice(0, 400)}</span>`);
+      else if (d.t === "log") msgs.push(esc(d.m));
+      else if (d.t === "ok" && !hadErr) msgs.unshift(`<span class="ok">✓ Running!</span>`);
+      api.onMsg && api.onMsg(d);
+      out.innerHTML = msgs.slice(0, 6).join("\n") || `<span class="info">Running…</span>`;
+    }).offset;
+    api.runs++; api.onRun && api.onRun(api);
+  }
+  q(".run").onclick = run;
+  q(".stop").onclick = () => { frame.srcdoc = "<body style='margin:0;background:#0d1626'></body>"; out.innerHTML = `<span class="info">Stopped. Press ▶ Run to start again.</span>`; };
+  q(".copy").onclick = async () => { try { await navigator.clipboard.writeText(ed.value); } catch { ed.select(); document.execCommand("copy"); } q(".copy").textContent = "✓ Copied"; setTimeout(() => q(".copy").textContent = "📋 Copy", 1500); };
+  api.set = (code, andRun) => { ed.value = code; sync(); api.onChange && api.onChange(code); if (andRun) run(); };
+  api.get = () => ed.value; api.run = run; api.frame = frame;
+  return api;
+}
+
+/* ---------- content ---------- */
+$("pyjs").innerHTML = codeBox(`# Python (last week)
+for i in range(5):
+    t.forward(100)
+
+// JavaScript (today)
+for (let i = 0; i < 5; i++) {
+  ellipse(i * 100, 200, 50);
+}`);
+
+const EX = {};
+EX.m1 = `function setup() {
+  createCanvas(500, 400);
+}
+
+function draw() {
+  background(20, 30, 70);        // night sky (red, green, blue)
+
+  noStroke();                    // no outlines
+  fill(255, 255, 200);
+  ellipse(400, 80, 70, 70);      // the moon
+
+  fill(240);
+  rect(0, 320, 500, 80);         // snowy ground
+
+  fill(30, 120, 60);
+  triangle(150, 120, 80, 320, 220, 320);   // a tree
+}`;
+EX.m1start = EX.m1.replace(`  triangle(150, 120, 80, 320, 220, 320);   // a tree
+}`, `  triangle(150, 120, 80, 320, 220, 320);   // a tree
+
+  // TODO 1: three white snowballs stacked up at x = 330
+  //   bottom: ellipse(330, 290, 100, 100)
+  //   middle: centre y 215, size 75
+  //   head:   centre y 160, size 50
+
+  // TODO 2: an orange triangle nose, and two small black eyes
+
+}`);
+EX.m1sol = EX.m1.replace(`  triangle(150, 120, 80, 320, 220, 320);   // a tree
+}`, `  triangle(150, 120, 80, 320, 220, 320);   // a tree
+
+  // the snowman
+  fill(255);
+  ellipse(330, 290, 100, 100);   // bottom
+  ellipse(330, 215, 75, 75);     // middle
+  ellipse(330, 160, 50, 50);     // head
+
+  fill(255, 140, 0);
+  triangle(330, 160, 330, 168, 355, 164);   // carrot nose
+  fill(0);
+  ellipse(322, 152, 6, 6);       // eyes
+  ellipse(338, 152, 6, 6);
+}`);
+EX.m2 = `let x = 0;                       // where the sleigh is
+
+function setup() {
+  createCanvas(500, 400);
+}
+
+function draw() {
+  background(20, 30, 70);
+
+  noStroke();
+  fill(200, 30, 40);
+  rect(x, 100, 80, 30, 8);       // the sleigh (8 = rounded corners)
+
+  x = x + 3;                     // move right a little every frame
+
+  if (x > width) {               // gone off the right edge?
+    x = -80;                     // start again from the left
+  }
+}`;
+EX.m2start = `let moonY = 400;                 // the moon starts below the ground
+
+function setup() {
+  createCanvas(500, 400);
+}
+
+function draw() {
+  background(20, 30, 70);
+  noStroke();
+
+  fill(255, 255, 200);
+  ellipse(400, moonY, 70, 70);   // the moon
+
+  // TODO: make the moon rise.
+  //   If moonY is bigger than 80, take 1 away from it.
+  //   (So it rises, then stops at the top.)
+
+
+  fill(240);
+  rect(0, 320, 500, 80);         // snowy ground (drawn last so the moon rises from behind it)
+}`;
+EX.m2sol = EX.m2start.replace(`  // TODO: make the moon rise.
+  //   If moonY is bigger than 80, take 1 away from it.
+  //   (So it rises, then stops at the top.)
+
+`, `  // make the moon rise, then stop
+  if (moonY > 80) {
+    moonY = moonY - 1;
+  }
+`);
+EX.m3 = `function setup() {
+  createCanvas(500, 400);
+}
+
+function draw() {
+  background(20, 30, 70);
+  noStroke();
+  fill(240);
+  rect(0, 320, 500, 80);
+
+  drawTree(100, 320, 1);
+  drawTree(250, 320, 1.4);
+  drawTree(400, 320, 0.8);
+}
+
+function drawTree(x, y, size) {
+  fill(100, 60, 30);
+  rect(x - 10 * size, y - 30 * size, 20 * size, 30 * size);   // trunk
+  fill(30, 120, 60);
+  triangle(x, y - 150 * size, x - 60 * size, y - 30 * size, x + 60 * size, y - 30 * size);
+  triangle(x, y - 190 * size, x - 45 * size, y - 90 * size, x + 45 * size, y - 90 * size);
+}`;
+EX.m3start = EX.m3.replace(`  drawTree(400, 320, 0.8);
+}`, `  drawTree(400, 320, 0.8);
+
+  // TODO 3: call drawPresent three times, e.g. drawPresent(150, 300, 40, "red")
+
+}`) + `
+
+function drawPresent(x, y, w, colour) {
+  // TODO 1: a box: fill(colour) then a square rect at (x, y) with width and height w
+
+  // TODO 2: a gold ribbon: one thin rect going down the middle, one going across
+
+}`;
+EX.m3sol = EX.m3.replace(`  drawTree(400, 320, 0.8);
+}`, `  drawTree(400, 320, 0.8);
+
+  drawPresent(150, 300, 40, "red");
+  drawPresent(300, 290, 50, "royalblue");
+  drawPresent(440, 305, 35, "purple");
+}`) + `
+
+function drawPresent(x, y, w, colour) {
+  fill(colour);
+  rect(x, y, w, w);                        // the box
+  fill(255, 200, 0);
+  rect(x + w / 2 - 4, y, 8, w);            // ribbon down
+  rect(x, y + w / 2 - 4, w, 8);            // ribbon across
+}`;
+EX.m4 = `let snow = [];                   // an empty list (array)
+
+function setup() {
+  createCanvas(500, 400);
+  for (let i = 0; i < 150; i++) {
+    snow.push({ x: random(width), y: random(height), size: random(2, 6) });
+  }
+}
+
+function draw() {
+  background(20, 30, 70);
+  noStroke();
+  fill(255);
+
+  for (let flake of snow) {
+    ellipse(flake.x, flake.y, flake.size);
+    flake.y = flake.y + flake.size * 0.5;   // bigger flakes fall faster
+    if (flake.y > height) {                 // fallen off the bottom?
+      flake.y = 0;                          // back to the top
+      flake.x = random(width);
+    }
+  }
+}`;
+EX.m4start = `let stars = [];
+
+function setup() {
+  createCanvas(500, 400);
+  // TODO 1: a loop that adds 60 stars to the array.
+  //   Each star: { x: random(width), y: random(0, 250) }
+
+}
+
+function draw() {
+  background(20, 30, 70);
+  noStroke();
+
+  // TODO 2: loop through the stars. For each one:
+  //   fill(random(120, 255))   <- a random brightness makes it twinkle
+  //   ellipse(star.x, star.y, 3)
+
+}`;
+EX.m4sol = `let stars = [];
+
+function setup() {
+  createCanvas(500, 400);
+  for (let i = 0; i < 60; i++) {
+    stars.push({ x: random(width), y: random(0, 250) });
+  }
+}
+
+function draw() {
+  background(20, 30, 70);
+  noStroke();
+
+  for (let star of stars) {
+    fill(random(120, 255));      // random brightness = twinkle!
+    ellipse(star.x, star.y, 3);
+  }
+}`;
+EX.m5 = `function setup() {
+  createCanvas(500, 400);
+}
+
+function draw() {
+  background(20, 30, 70);
+  noStroke();
+  fill(30, 120, 60);
+  triangle(250, 60, 130, 330, 370, 330);   // the tree
+
+  // the lights swap colour every half a second
+  if (frameCount % 30 < 15) {
+    fill(255, 220, 0);
+  } else {
+    fill(255, 60, 60);
+  }
+  ellipse(250, 140, 16);
+  ellipse(220, 200, 16);
+  ellipse(285, 245, 16);
+  ellipse(190, 290, 16);
+  ellipse(310, 295, 16);
+
+  // a star that follows your mouse
+  fill(255, 255, 150);
+  ellipse(mouseX, mouseY, 30);
+}`;
+EX.m5start = `let presents = [];
+
+function setup() {
+  createCanvas(500, 400);
+}
+
+function draw() {
+  background(20, 30, 70);
+  noStroke();
+  fill(240);
+  rect(0, 330, 500, 70);         // the ground
+
+  // TODO 2: loop through the presents. For each present p:
+  //   fill(220, 40, 60) and draw rect(p.x - 15, p.y - 15, 30, 30)
+  //   if p.y is less than 315, add 4 to p.y (so it falls, then lands)
+
+}
+
+function mousePressed() {
+  // TODO 1: add a present where the mouse is:
+  //   presents.push({ x: mouseX, y: mouseY });
+
+}`;
+EX.m5sol = `let presents = [];
+
+function setup() {
+  createCanvas(500, 400);
+}
+
+function draw() {
+  background(20, 30, 70);
+  noStroke();
+  fill(240);
+  rect(0, 330, 500, 70);         // the ground
+
+  for (let p of presents) {
+    fill(220, 40, 60);
+    rect(p.x - 15, p.y - 15, 30, 30);
+    if (p.y < 315) {
+      p.y = p.y + 4;             // fall until it lands
+    }
+  }
+}
+
+function mousePressed() {
+  presents.push({ x: mouseX, y: mouseY });   // runs once per click
+}`;
+
+const MISSIONS = [
+{ n:1, tag:"Step 1 · Shapes and colours", title:"A night scene", ico:"🌙",
+  idea:`Every p5 sketch has two parts. <code>setup()</code> runs <b>once</b> at the start, and <code>draw()</code> runs <b>again and again</b>, about 60 times a second. Unlike the turtle, (0, 0) is the <b>top-left</b> corner, and <b>y gets bigger as you go down</b>.`,
+  example:EX.m1,
+  notes:[[2,"Make a canvas 500 wide and 400 tall."],[6,"Paint the whole background. Three numbers = red, green, blue (each 0 to 255)."],[8,"Shapes have no outline from now on."],[9,"Set the fill colour for the next shapes."],[10,"<code>ellipse(x, y, width, height)</code> is centred on (x, y): the moon at the top right."],[12,"One number = a shade of grey (0 = black, 255 = white)."],[13,"<code>rect(x, y, width, height)</code> starts from the top-left corner."],[16,"<code>triangle(x1, y1, x2, y2, x3, y3)</code>: three corner points."]],
+  task:{ title:"Add a snowman", steps:["Draw three <b>white</b> ellipses stacked on the ground at x = 330.","Bottom: centre (330, 290), size 100. Middle: centre y 215, size 75. Head: centre y 160, size 50.","Add an orange triangle nose and two small black eyes."],
+    start:EX.m1start, sol:EX.m1sol,
+    hints:["<code>fill(255);</code> makes everything after it white.","<code>ellipse(330, 290, 100, 100);</code> then the same for the middle and head with the new numbers.","Nose: <code>fill(255, 140, 0); triangle(330, 160, 330, 168, 355, 164);</code> Eyes: <code>fill(0); ellipse(322, 152, 6, 6);</code>"],
+    stretch:"Add a hat (two black rects) and some buttons. Change the sky colour to make it dusk." } },
+{ n:2, tag:"Step 2 · Make it move", title:"A flying sleigh", ico:"🛷",
+  idea:`To animate something, store its position in a <b>variable</b>. Draw it at that position, then <b>change the variable a little</b>. Because <code>draw()</code> repeats 60 times a second, it looks like it's moving. <code>background()</code> at the start of <code>draw()</code> wipes the last frame.`,
+  example:EX.m2,
+  notes:[[1,"<code>let</code> makes a variable. It's outside the functions so it remembers its value between frames."],[8,"Wipe the last frame. Try deleting this line to see what happens!"],[12,"Draw the sleigh at x, wherever that is right now."],[14,"Move it 3 pixels right. Bigger number = faster."],[16,"<code>width</code> is the canvas width (500). Has it gone off the edge?"],[17,"Jump back to just off the left edge, so it loops forever."]],
+  task:{ title:"Make the moon rise", steps:["The moon starts at <code>moonY = 400</code>, hidden behind the ground.","Use an <code>if</code>: while <code>moonY</code> is bigger than 80, take 1 away from it.","It should rise slowly, then stop near the top."],
+    start:EX.m2start, sol:EX.m2sol,
+    hints:["Going <b>up</b> the screen means y gets <b>smaller</b>.","<code>if (moonY > 80) { ... }</code>","Inside the if: <code>moonY = moonY - 1;</code>"],
+    stretch:"Add the sleigh from the example as well, so it flies across in front of the rising moon." } },
+{ n:3, tag:"Step 3 · Functions", title:"A forest of trees", ico:"🌲",
+  idea:`A <b>function</b> wraps up drawing code so you can reuse it. Its <b>parameters</b> let each call be different: here the position and the size. You did this with <code>draw_star</code> in Python. In JavaScript it starts with <code>function</code>.`,
+  example:EX.m3,
+  notes:[[11,"Call the function: a tree at x = 100, standing on the ground (y = 320), normal size."],[12,"Same function, different arguments: a bigger tree in the middle."],[16,"<code>function</code> + name + parameters in brackets. The code inside goes in <code>{ }</code>."],[18,"Everything is multiplied by size, so the whole tree scales up or down."],[20,"Two triangles stacked up make the tree shape."]],
+  task:{ title:"Write a drawPresent function", steps:["Complete <code>drawPresent(x, y, w, colour)</code> to draw a square box with a gold ribbon.","The box: <code>fill(colour)</code> then <code>rect(x, y, w, w)</code>.","The ribbon: a thin gold rect down the middle and one across. Then call it 3 times under the trees."],
+    start:EX.m3start, sol:EX.m3sol,
+    hints:["You can pass a colour name as text: <code>fill(colour)</code> works with <code>\"red\"</code> or <code>\"royalblue\"</code>.","Ribbon down: <code>rect(x + w / 2 - 4, y, 8, w);</code> Ribbon across: <code>rect(x, y + w / 2 - 4, w, 8);</code>","Calls go inside <code>draw()</code>: <code>drawPresent(150, 300, 40, \"red\");</code>"],
+    stretch:"Add a star on top of each tree inside <code>drawTree</code>, so every tree gets one automatically." } },
+{ n:4, tag:"Step 4 · Loops and random", title:"Let it snow", ico:"❄️",
+  idea:`An <b>array</b> is a list of things, here 150 snowflakes. A <code>for</code> loop creates them with <code>random()</code> positions in <code>setup()</code>. Then another loop moves every flake each frame in <code>draw()</code>. <code>random(2, 6)</code> gives a random <b>decimal</b> between 2 and 6.`,
+  example:EX.m4,
+  notes:[[1,"<code>[]</code> is an empty array, ready to fill."],[5,"Repeat 150 times: i goes 0, 1, 2 … 149."],[6,"<code>push</code> adds a snowflake. Each one is an object with x, y and size values."],[15,"<code>for (let flake of snow)</code> goes through every flake in turn."],[17,"Move it down. Bigger flakes fall faster, which looks 3D!"],[18,"Fallen off the bottom (<code>height</code> = 400)?"],[19,"Put it back at the top in a new random place, so the snow never runs out."]],
+  task:{ title:"Twinkling stars", steps:["In <code>setup()</code>, use a loop to add <b>60 stars</b> to the array, each at a random x and a random y between 0 and 250.","In <code>draw()</code>, loop through the stars and draw each one with a <b>random brightness</b>: <code>fill(random(120, 255))</code>.","Because draw() runs 60 times a second, the random brightness makes them twinkle."],
+    start:EX.m4start, sol:EX.m4sol,
+    hints:["Copy the loop shape from the example: <code>for (let i = 0; i < 60; i++) { ... }</code>","Inside it: <code>stars.push({ x: random(width), y: random(0, 250) });</code>","In draw(): <code>for (let star of stars) { fill(random(120, 255)); ellipse(star.x, star.y, 3); }</code>"],
+    stretch:"Make the snow drift sideways: add <code>flake.x = flake.x + sin(frameCount * 0.03 + flake.y * 0.05) * 0.5;</code> inside the snow loop." } },
+{ n:5, tag:"Step 5 · Lights and the mouse", title:"Blink and click", ico:"💡",
+  idea:`<code>frameCount</code> counts the frames since the start (60 per second). <code>frameCount % 30 < 15</code> is true for half of every 30 frames, which makes perfect blinking. <code>mouseX</code> and <code>mouseY</code> are always where the mouse is, and a function called <code>mousePressed()</code> runs <b>once every time you click</b>.`,
+  example:EX.m5,
+  notes:[[10,"% gives the remainder. frameCount % 30 counts 0 to 29 over and over."],[11,"First half (0 to 14): yellow lights…"],[13,"…second half (15 to 29): red lights. That's a blink every half second."],[15,"Five lights on the tree, all using the colour chosen above."],[23,"An ellipse at the mouse position: move your mouse over the canvas!"]],
+  task:{ title:"Click to drop presents", steps:["In <code>mousePressed()</code>, add a present at the mouse position to the <code>presents</code> array.","In <code>draw()</code>, loop through the presents and draw each one as a red square.","Make each present fall until it lands on the ground (y = 315)."],
+    start:EX.m5start, sol:EX.m5sol,
+    hints:["<code>mousePressed</code> runs once per click: <code>presents.push({ x: mouseX, y: mouseY });</code>","Loop: <code>for (let p of presents) { ... }</code> with <code>fill(220, 40, 60); rect(p.x - 15, p.y - 15, 30, 30);</code>","Falling: <code>if (p.y < 315) { p.y = p.y + 4; }</code>"],
+    stretch:"Give each present a random colour: add <code>c: color(random(255), random(255), random(255))</code> when you push it, then use <code>fill(p.c)</code>." } }
+];
+
+const QUIZ = [
+  {q:"How often does <code>draw()</code> run?", o:["Once, at the start","About 60 times a second","Only when you click","Once per line of code"], a:1, w:"setup() runs once; draw() repeats about 60 times a second. That's what makes animation work."},
+  {q:"Where is (0, 0) on a p5 canvas?", o:["The centre","The top-left corner","The bottom-left corner","The top-right corner"], a:1, w:"Top-left, and y gets bigger going down (different from the turtle!)."},
+  {q:"To move something <b>up</b> the screen, its y value should…", o:["get bigger","get smaller","stay the same","be negative"], a:1, w:"y increases downwards, so going up means y gets smaller."},
+  {q:"Why is <code>background()</code> called at the start of <code>draw()</code>?", o:["To change the colour each frame","To wipe the last frame, so moving things don't leave a trail","It makes the canvas","It's not needed"], a:1, w:"Without it, every frame is drawn on top of the last one, leaving trails."},
+  {q:"What does <code>random(2, 6)</code> give?", o:["2 or 6","A whole number from 2 to 6","A random decimal between 2 and 6","Always 4"], a:2, w:"p5's random() gives decimals, e.g. 3.71. Python's randint gave whole numbers."},
+  {q:"When does <code>mousePressed()</code> run?", o:["60 times a second","Once every time you click","Only at the start","When the mouse moves"], a:1, w:"It's an event: it runs once per click. Perfect for dropping presents or snowballs."}
+];
+
+const SCENES = {
+"Snowy village": {em:"🏘️", code:`let snow = [];
+let stars = [];
+
+function setup() {
+  createCanvas(500, 400);
+  for (let i = 0; i < 120; i++) {
+    snow.push({ x: random(width), y: random(height), size: random(2, 5) });
+  }
+  for (let i = 0; i < 50; i++) {
+    stars.push({ x: random(width), y: random(0, 200) });
+  }
+}
+
+function draw() {
+  background(15, 25, 60);
+  noStroke();
+
+  // twinkling stars and the moon
+  for (let s of stars) {
+    fill(random(120, 255));
+    ellipse(s.x, s.y, 2.5);
+  }
+  fill(255, 250, 210);
+  ellipse(420, 70, 60);
+
+  // snowy ground and houses
+  fill(235, 240, 255);
+  rect(0, 320, 500, 80);
+  drawHouse(60, 320, color(180, 60, 50));
+  drawHouse(200, 320, color(90, 70, 140));
+  drawHouse(340, 320, color(60, 120, 90));
+
+  // falling snow
+  fill(255);
+  for (let f of snow) {
+    ellipse(f.x, f.y, f.size);
+    f.y = f.y + f.size * 0.4;
+    f.x = f.x + sin(frameCount * 0.02 + f.y * 0.05) * 0.4;
+    if (f.y > height) {
+      f.y = 0;
+      f.x = random(width);
+    }
+  }
+
+  fill(255);
+  textAlign(CENTER);
+  textSize(32);
+  text("Merry Christmas!", 250, 375);
+}
+
+function drawHouse(x, y, wall) {
+  fill(wall);
+  rect(x, y - 70, 100, 70);
+  fill(240);
+  triangle(x - 10, y - 70, x + 50, y - 115, x + 110, y - 70);   // snowy roof
+  // windows flicker like candlelight
+  fill(255, 200 + random(-30, 30), 80);
+  rect(x + 15, y - 55, 22, 20);
+  rect(x + 63, y - 55, 22, 20);
+  fill(90, 50, 30);
+  rect(x + 40, y - 35, 20, 35);   // door
+}`},
+"Santa's sleigh": {em:"🛷", code:`let x = -150;
+let snow = [];
+
+function setup() {
+  createCanvas(500, 400);
+  for (let i = 0; i < 100; i++) {
+    snow.push({ x: random(width), y: random(height), size: random(2, 5) });
+  }
+}
+
+function draw() {
+  background(10, 20, 50);
+  noStroke();
+
+  // big moon
+  fill(255, 248, 200);
+  ellipse(250, 150, 220);
+
+  // sleigh and reindeer bob up and down as they fly
+  let y = 150 + sin(frameCount * 0.08) * 15;
+  drawSleigh(x, y);
+  x = x + 2.5;
+  if (x > width + 50) {
+    x = -200;
+  }
+
+  // snowy hills
+  fill(230, 238, 255);
+  ellipse(120, 420, 400, 160);
+  ellipse(400, 430, 450, 180);
+
+  // snow
+  fill(255);
+  for (let f of snow) {
+    ellipse(f.x, f.y, f.size);
+    f.y = f.y + f.size * 0.5;
+    if (f.y > height) {
+      f.y = 0;
+      f.x = random(width);
+    }
+  }
+}
+
+function drawSleigh(x, y) {
+  // reindeer
+  fill(60, 40, 30);
+  for (let i = 0; i < 2; i++) {
+    let rx = x + 70 + i * 45;
+    ellipse(rx, y, 34, 16);                  // body
+    ellipse(rx + 18, y - 10, 12, 12);        // head
+    rect(rx - 12, y + 5, 3, 12);             // legs
+    rect(rx + 9, y + 5, 3, 12);
+  }
+  fill(255, 0, 0);
+  ellipse(x + 133 + 18, y - 10, 5);          // Rudolph's red nose!
+  // sleigh
+  fill(200, 30, 40);
+  rect(x, y - 10, 50, 22, 6);
+  fill(255, 200, 0);
+  rect(x - 5, y + 14, 60, 4, 2);             // runner
+  // Santa
+  fill(200, 30, 40);
+  ellipse(x + 25, y - 18, 20);
+  fill(255, 220, 190);
+  ellipse(x + 25, y - 30, 12);
+}`},
+"Snow globe": {em:"🔮", code:`let snow = [];
+
+function setup() {
+  createCanvas(500, 400);
+  for (let i = 0; i < 80; i++) {
+    snow.push({ x: random(130, 370), y: random(60, 300), speed: random(0.5, 1.5) });
+  }
+}
+
+function draw() {
+  background(60, 20, 40);
+  noStroke();
+
+  // the glass globe
+  fill(170, 210, 255);
+  ellipse(250, 180, 260, 260);
+
+  // inside: ground, tree and snowman
+  fill(255);
+  ellipse(250, 290, 220, 70);
+  drawTree(200, 280);
+  fill(255);
+  ellipse(300, 265, 40);
+  ellipse(300, 237, 28);
+  fill(0);
+  ellipse(296, 233, 3);
+  ellipse(304, 233, 3);
+
+  // snow: click to shake the globe!
+  fill(255);
+  for (let f of snow) {
+    ellipse(f.x, f.y, 4);
+    f.y = f.y + f.speed;
+    if (dist(f.x, f.y, 250, 180) > 125 || f.y > 285) {
+      f.y = 70;
+      f.x = random(170, 330);
+    }
+  }
+
+  // the wooden base
+  fill(120, 70, 40);
+  rect(150, 300, 200, 50, 10);
+  fill(255, 215, 0);
+  textAlign(CENTER);
+  textSize(18);
+  text("Click to shake!", 250, 330);
+}
+
+function mousePressed() {
+  for (let f of snow) {
+    f.y = random(60, 280);
+    f.x = random(140, 360);
+    f.speed = random(1, 4);
+  }
+}
+
+function drawTree(x, y) {
+  fill(30, 120, 60);
+  triangle(x, y - 70, x - 30, y, x + 30, y);
+  fill(255, 215, 0);
+  ellipse(x, y - 72, 10);
+}`}
+};
+const BLANK = `let snow = [];
+
+function setup() {
+  createCanvas(500, 400);
+  // create your snow, stars or presents here
+
+}
+
+function draw() {
+  background(20, 30, 70);
+  noStroke();
+  // draw and move things here
+
+}
+
+// your own functions go here
+`;
+
+/* ---------- build mission pages ---------- */
+const labs = {};
+function buildMission(M){
+  const pg = $("pg" + M.n), T = M.task;
+  pg.innerHTML = `
+    <div class="eyebrow">${M.tag}</div>
+    <h2>${M.ico} ${M.title}</h2>
+    <div class="twocol">
+      <div>
+        <div class="idea"><span class="ico">💡</span><div>${M.idea}</div></div>
+        <div class="card">
+          <h3>📖 Worked example</h3>
+          ${codeBox(M.example, "ex" + M.n)}
+          <ul class="notes">${M.notes.map(([l, t]) => `<li data-l="${l}"><b class="lnum">Line ${l}</b>${t}</li>`).join("")}</ul>
+          <button class="btn green" style="margin-top:10px" id="tryEx${M.n}">▶ Run this example</button>
+        </div>
+        <div class="card">
+          <h3>✏️ Your turn: ${T.title}</h3>
+          <ol class="how">${T.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+          <button class="btn primary" style="margin-top:10px" id="startTask${M.n}">Load the starter code</button>
+          <p style="margin:12px 0 6px"><b>Stuck?</b> Each hint gives a bit more away.</p>
+          <button class="btn small" id="hintBtn${M.n}">💡 Hint 1 of 3</button>
+          <div id="hints${M.n}"></div>
+          <details class="more"><summary>🚀 Stretch challenge</summary><p style="margin:8px 0 0">${T.stretch}</p></details>
+        </div>
+      </div>
+      <div id="lab${M.n}"></div>
+    </div>
+    <div class="navrow"><button class="btn" data-go="${M.n - 1}">◀ Back</button><button class="btn primary" data-go="${M.n + 1}">Next ▶</button></div>`;
+  const extra = `
+    <div class="target"><div class="tbox"><iframe sandbox="allow-scripts" id="tgt${M.n}" title="Target animation"></iframe></div><div><b>🎯 Aim for something like this</b><br><span style="font-size:14px;color:var(--muted)">${M.n === 5 ? "This one needs clicks: try it in your own code!" : "Yours can look different. Make it your own!"}</span></div></div>
+    <div class="lockbox"><b>🔒 Model answer</b> <span style="font-size:14px;color:var(--muted)" id="lockWhy${M.n}">unlocks after you've run your own code.</span>
+      <button class="btn small" id="solBtn${M.n}" style="margin-left:6px" disabled>Show</button><div id="sol${M.n}"></div></div>`;
+  const lab = makeLab($("lab" + M.n), {code: M.example, extra});
+  labs[M.n] = lab;
+  let onTask = false, h = 0;
+  const ex = $("ex" + M.n);
+  pg.querySelectorAll(".notes li").forEach(li => li.onclick = () => {
+    pg.querySelectorAll(".notes li").forEach(x => x.classList.remove("on")); li.classList.add("on");
+    ex.querySelectorAll(".ln").forEach(r => r.classList.toggle("hl", r.dataset.l === li.dataset.l));
+  });
+  $("tryEx" + M.n).onclick = () => { if (onTask && lab.get() !== T.start && !confirm("This replaces your code in the editor with the example. Carry on?")) return; onTask = false; lab.set(M.example, true); };
+  $("startTask" + M.n).onclick = () => { if (onTask && lab.get() !== T.start && !confirm("Start again from the starter code? Your changes will be lost.")) return; onTask = true; lab.set(T.start, true); $("lab" + M.n).scrollIntoView({behavior:"smooth", block:"start"}); };
+  $("hintBtn" + M.n).onclick = () => { if (h >= 3) return; $("hints" + M.n).insertAdjacentHTML("beforeend", `<div class="hint"><b>Hint ${h + 1}:</b> ${T.hints[h]}</div>`); h++; $("hintBtn" + M.n).textContent = h < 3 ? `💡 Hint ${h + 1} of 3` : "No more hints"; $("hintBtn" + M.n).disabled = h >= 3; };
+  lab.onRun = () => { if (onTask && lab.get() !== T.start) { $("solBtn" + M.n).disabled = false; $("lockWhy" + M.n).textContent = "compare it with yours."; } };
+  $("solBtn" + M.n).onclick = () => { $("sol" + M.n).innerHTML = codeBox(T.sol) + `<button class="btn small" style="margin-top:6px" id="runSol${M.n}">▶ Run the model answer</button>`; $("solBtn" + M.n).hidden = true;
+    $("runSol" + M.n).onclick = () => { if (confirm("Load the model answer into the editor? (Copy your own code first if you want to keep it.)")) lab.set(T.sol, true); }; };
+  M.showTarget = () => { if (M.tDone) return; M.tDone = true; const f = $("tgt" + M.n); runIn(f, T.sol, null, true); };
+}
+MISSIONS.forEach(buildMission);
+
+/* quiz */
+(function(){
+  const ans = {};
+  $("quiz").innerHTML = QUIZ.map((Q, i) => `<div style="margin-bottom:16px" id="q${i}"><p style="margin:0 0 8px;font-weight:700">${i + 1}. ${Q.q}</p>${Q.o.map((o, j) => `<button class="opt" data-i="${i}" data-j="${j}">${o}</button>`).join("")}<div class="whybox"></div></div>`).join("") + `<p id="qScore" style="font-weight:700;font-size:18px"></p>`;
+  $("quiz").querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, j = +b.dataset.j, Q = QUIZ[i]; if (ans[i] !== undefined) return;
+    ans[i] = j === Q.a;
+    const box = $("q" + i);
+    box.querySelectorAll(".opt").forEach((x, k) => { x.disabled = true; if (k === Q.a) x.classList.add("right"); else if (k === j) x.classList.add("wrong"); });
+    box.querySelector(".whybox").innerHTML = `<div class="why ${ans[i] ? "good" : "bad"}">${ans[i] ? "✓ Correct! " : "✗ Not quite. "}${Q.w}</div>`;
+    const n = Object.keys(ans).length, s = Object.values(ans).filter(Boolean).length;
+    $("qScore").textContent = n === QUIZ.length ? `You scored ${s} / ${QUIZ.length}. ${s === QUIZ.length ? "🎉 Perfect!" : "Nice work!"} Now build your scene.` : "";
+  });
+})();
+
+/* studio */
+const studio = makeLab($("studioLab"), {code: BLANK});
+function updateChecklist(code){
+  const c = code.replace(/\/\/.*$/gm, "");
+  const drawBody = (c.match(/function\s+draw\s*\(\s*\)\s*\{([\s\S]*)/) || [, ""])[1];
+  const has = {
+    move: /(\w+(\.\w+)?)\s*=\s*\1\s*[+\-]|[+\-]=|\+\+|--|frameCount|sin\s*\(/.test(drawBody),
+    fn: [...c.matchAll(/function\s+(\w+)\s*\(\s*(\w+)/g)].some(m => !["setup","draw","mousePressed"].includes(m[1])),
+    loop: /\bfor\s*\(/.test(c) || /\bwhile\s*\(/.test(c),
+    rand: /\brandom\s*\(/.test(c),
+    mouse: /\bmouse(X|Y|Pressed|IsPressed)\b/.test(c)
+  };
+  document.querySelectorAll("#checklist li").forEach(li => li.classList.toggle("on", !!has[li.dataset.k]));
+}
+studio.onChange = updateChecklist; updateChecklist(BLANK);
+$("gal").innerHTML = Object.entries(SCENES).map(([k, v]) => `<button data-k="${k}"><span class="em">${v.em}</span>${k}</button>`).join("");
+$("gal").querySelectorAll("button").forEach(b => b.onclick = () => {
+  const cur = studio.get();
+  if (cur !== BLANK && !Object.values(SCENES).some(s => s.code === cur) && !confirm(`Load "${b.dataset.k}"? It will replace your code. (Press 📋 Copy first if you want to keep yours.)`)) return;
+  studio.set(SCENES[b.dataset.k].code, true);
+});
+$("blankBtn").onclick = () => { if (studio.get() === BLANK || confirm("Start from the blank template? Your code will be replaced.")) studio.set(BLANK, true); };
+let gifBusy = false;
+studio.onMsg = d => {
+  if (d.t !== "gif") return;
+  if (d.m === "start") $("exportMsg").textContent = "🎞️ Recording 3 seconds, then making your GIF… please wait.";
+  else if (d.m === "done") { $("exportMsg").textContent = "✓ GIF saved. Check your Downloads folder!"; gifBusy = false; $("saveGif").disabled = false; }
+  else { $("exportMsg").textContent = "Sorry, the GIF couldn't be made in this browser. Try Save a picture instead."; gifBusy = false; $("saveGif").disabled = false; }
+};
+$("saveGif").onclick = () => {
+  if (!studio.runs) { $("exportMsg").textContent = "Press ▶ Run first so there's something to record!"; return; }
+  if (gifBusy) return; gifBusy = true; $("saveGif").disabled = true;
+  studio.frame.contentWindow.postMessage({cmd:"gif", name:"my-christmas-scene", secs:3}, "*");
+  setTimeout(() => { if (gifBusy) { gifBusy = false; $("saveGif").disabled = false; } }, 60000);
+};
+$("savePng").onclick = () => {
+  if (!studio.runs) { $("exportMsg").textContent = "Press ▶ Run first so there's something to save!"; return; }
+  studio.frame.contentWindow.postMessage({cmd:"png", name:"my-christmas-scene"}, "*");
+  $("exportMsg").textContent = "✓ Picture saved. Check your Downloads folder!";
+};
+
+/* navigation */
+const NAMES = ["Start here","A night scene","A flying sleigh","A forest of trees","Let it snow","Blink and click","Quick quiz","Scene studio"];
+const seen = new Set([0]); let cur = 0;
+function go(i){
+  cur = i; seen.add(i);
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("show"));
+  $("pg" + i).classList.add("show");
+  $("steps").innerHTML = NAMES.map((n, k) => `<li><button class="${k === cur ? "cur" : ""} ${seen.has(k) && k !== cur ? "done" : ""}" data-go="${k}"><span class="n">${k + 1}</span>${n}</button></li>`).join("");
+  const M = MISSIONS.find(m => m.n === i);
+  if (M) { M.showTarget(); if (!labs[i].runs) labs[i].run(); }
+  if (i === 7 && !studio.runs) studio.set(SCENES["Snowy village"].code, true);
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(+g.dataset.go); });
+go(0);
+</script>
+</body>
+</html>
