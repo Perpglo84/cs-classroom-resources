@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary Search Trees (B4.1.4, HL): Interactive Lessons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#f5f3ee; --card:#ffffff; --ink:#1c2430; --muted:#5d6876; --line:#dcd8cf; --soft:#efece5;
+  --accent:#2457c5; --accent-soft:#e3ebfb;
+  --cmp:#2457c5; --cmp-soft:#dfe8fb;
+  --swap:#c2410c; --swap-soft:#fde4d8;
+  --min:#7c3aed; --min-soft:#ede4fd;
+  --done:#15803d; --done-soft:#dcf3e3;
+  --warn:#b91c1c; --warn-soft:#fde2e2;
+  --gold:#b7791f; --gold-soft:#fdf1d8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:17px;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}
+p code,li code,td code,.msg code,.why code{background:var(--soft);padding:1px 5px;border-radius:5px}
+
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+@media (max-width:900px){.app{grid-template-columns:1fr}.side{position:static!important;height:auto!important}}
+.side{background:#1c2430;color:#e8ecf1;padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.side h1{font-size:20px;margin:0 0 4px;line-height:1.2}
+.side .syl{font-size:13px;color:#9fb0c3;margin-bottom:18px}
+.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
+.steps button{width:100%;text-align:left;background:none;border:0;color:#c6d0dc;padding:9px 10px;border-radius:10px;font-size:15px;display:flex;gap:10px;align-items:center}
+.steps button:hover{background:#2a3545}
+.steps button.cur{background:#e8ecf1;color:#1c2430;font-weight:700}
+.steps .n{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid #4b5b70;display:grid;place-items:center;font-size:12px;font-weight:700}
+.steps button.cur .n{border-color:#1c2430}
+.steps button.done .n{background:#22c55e;border-color:#22c55e;color:#0b2a16}
+.steps button.done .n::after{content:"✓"}
+.steps button.done .n span{display:none}
+.side .tip{margin-top:20px;font-size:13px;color:#9fb0c3;border-top:1px solid #34404f;padding-top:14px}
+
+main{padding:28px 34px 60px;max-width:1250px;width:100%}
+@media (max-width:700px){main{padding:18px}}
+.page{display:none}
+.page.show{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent)}
+h2{font-size:32px;margin:2px 0 14px;line-height:1.15}
+h3{font-size:20px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1000px){.grid2{grid-template-columns:1fr}}
+.lede{font-size:19px;color:#2c3644;max-width:900px}
+.obj li{margin-bottom:6px}
+.big-ico{font-size:34px;line-height:1}
+.idea{display:flex;gap:14px;align-items:flex-start;background:var(--gold-soft);border:1px solid #f0dcaa;border-radius:14px;padding:14px 18px;margin-bottom:16px}
+.idea b{color:#8a5a12}
+ol.how{margin:6px 0 0;padding-left:22px}
+ol.how li{margin-bottom:5px}
+.navrow{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.btn{background:var(--card);border:2px solid var(--line);color:var(--ink);font-weight:700;font-size:16px;padding:9px 16px;border-radius:11px}
+.btn:hover{border-color:#b9b3a6}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#1c47a6}
+.btn.good{background:var(--done);border-color:var(--done);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{font-size:14px;padding:6px 11px}
+
+/* ---- visualiser ---- */
+.vis{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px}
+@media (max-width:1050px){.vis{grid-template-columns:1fr}}
+.codebox{background:#1c2430;color:#e8ecf1;border-radius:14px;padding:12px 0;font-family:"JetBrains Mono",monospace;font-size:15px;overflow:auto}
+.codebox .ln{display:flex;padding:2px 14px 2px 0;white-space:pre;border-left:4px solid transparent}
+.codebox .ln .no{width:38px;text-align:right;padding-right:12px;color:#6b7a8d;flex:0 0 auto;user-select:none}
+.codebox .ln.hl{background:#33435a;border-left-color:#ffd34d}
+.k{color:#ff9fb6}.f{color:#7cc4ff}.num{color:#ffd28a}.c{color:#8fa3b8;font-style:italic}.s{color:#a6e3a1}
+.arr{display:flex;gap:10px;justify-content:center;padding:26px 6px 8px;flex-wrap:wrap}
+.cell{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.box{width:64px;height:64px;border-radius:12px;border:3px solid var(--line);background:var(--card);display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:24px;transition:all .2s}
+.idx{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted)}
+.ptr{position:absolute;top:-24px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;white-space:nowrap}
+.cell.cmp .box{background:var(--cmp-soft);border-color:var(--cmp)}
+.cell.swp .box{background:var(--swap-soft);border-color:var(--swap);transform:translateY(-8px)}
+.cell.min .box{background:var(--min-soft);border-color:var(--min)}
+.cell.sorted .box{background:var(--done-soft);border-color:var(--done);color:#0e5a2a}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:6px 0 4px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid;vertical-align:-2px;margin-right:5px}
+.msg{background:var(--accent-soft);border-radius:12px;padding:12px 16px;min-height:86px;font-size:17px}
+.msg b{color:#173c8c}
+.vars{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.var{background:var(--soft);border-radius:9px;padding:4px 10px;font-family:"JetBrains Mono",monospace;font-size:14px}
+.var b{color:var(--accent)}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.ctrls .count{margin-left:auto;font-size:14px;color:var(--muted)}
+.speed{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+details.check{background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:10px}
+details.check summary{cursor:pointer;font-weight:700}
+details.check p{margin:8px 0 2px}
+
+/* ---- coding ---- */
+.code-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-items:start}
+@media (max-width:1050px){.code-layout{grid-template-columns:1fr}}
+.timer{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.timer .t{font-family:"JetBrains Mono",monospace;font-size:28px;font-weight:700;min-width:96px}
+.timer.up .t{color:var(--warn)}
+.expect{background:#1c2430;color:#a6e3a1;font-family:"JetBrains Mono",monospace;border-radius:10px;padding:8px 12px;font-size:15px;white-space:pre}
+.hint{background:var(--gold-soft);border-radius:10px;padding:9px 13px;margin-top:8px;font-size:15.5px}
+.editor{width:100%;min-height:330px;background:#1c2430;color:#e8ecf1;border:0;border-radius:14px;padding:14px 16px;font-family:"JetBrains Mono",monospace;font-size:15px;line-height:1.55;resize:vertical;tab-size:4;outline:none}
+.editor:focus{box-shadow:0 0 0 3px #7cc4ff}
+.out{background:#0f141b;color:#d6dde6;font-family:"JetBrains Mono",monospace;font-size:14px;border-radius:12px;padding:10px 14px;min-height:70px;white-space:pre-wrap;margin-top:10px;max-height:300px;overflow:auto}
+.out .pass{color:#4ade80}.out .fail{color:#f87171}.out .info{color:#93c5fd}
+.lockbox{border:2px dashed var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.lockbox .why{color:var(--muted);font-size:15px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--muted);margin-left:6px;vertical-align:2px}
+.badge.ok{background:var(--done-soft);color:var(--done)}
+
+/* ---- compare ---- */
+table.cmp{width:100%;border-collapse:collapse;font-size:16px}
+table.cmp th,table.cmp td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp th{background:var(--soft);font-size:14px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+table.cmp td:first-child{font-weight:700}
+.race{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:800px){.race{grid-template-columns:1fr}}
+.race .lane{background:var(--soft);border-radius:12px;padding:12px}
+.race .stat{font-family:"JetBrains Mono",monospace;font-size:15px}
+.minibars{display:flex;align-items:flex-end;gap:3px;height:90px;margin:8px 0}
+.minibars div{flex:1;background:#94a3b8;border-radius:3px 3px 0 0;transition:height .05s}
+
+/* ---- quiz ---- */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.qtag{font-size:13px;font-weight:700;background:var(--soft);padding:3px 10px;border-radius:999px;color:var(--muted)}
+.progress{height:8px;background:var(--soft);border-radius:999px;overflow:hidden;margin:6px 0 16px}
+.progress div{height:100%;background:var(--accent);transition:width .3s}
+.qtext{font-size:19px;margin-bottom:12px}
+.qtext pre{background:#1c2430;color:#e8ecf1;border-radius:10px;padding:10px 14px;font-size:15px;overflow:auto}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px 14px;font-size:17px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--done);background:var(--done-soft)}
+.opt.wrong{border-color:var(--warn);background:var(--warn-soft)}
+.opt:disabled{cursor:default}
+.why{margin-top:12px;border-radius:12px;padding:12px 16px;font-size:16.5px}
+.why.good{background:var(--done-soft)} .why.bad{background:var(--warn-soft)}
+textarea.long{width:100%;min-height:150px;border:2px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:17px;resize:vertical}
+.ms{background:var(--soft);border-radius:12px;padding:12px 16px;margin-top:12px}
+.ms label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.ms input{width:20px;height:20px;margin-top:3px;flex:0 0 auto}
+.score-big{font-size:54px;font-weight:700;line-height:1}
+.areas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+@media (max-width:700px){.areas{grid-template-columns:1fr}}
+.area{background:var(--soft);border-radius:12px;padding:12px}
+.area .pct{font-size:26px;font-weight:700}
+.bar{height:8px;background:#ddd8cd;border-radius:999px;overflow:hidden;margin-top:6px}
+.bar div{height:100%}
+.namefield{border:2px solid var(--line);border-radius:10px;padding:8px 12px;font-size:17px;font-family:inherit;width:min(360px,100%)}
+@media print{
+  .side,.navrow,.noprint{display:none!important}
+  .app{display:block} main{padding:0}
+  .page{display:none!important} #p-results{display:block!important}
+  .card{break-inside:avoid}
+}
+
+/* ---- BST additions ---- */
+.steps li.lesson{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#ffd34d;padding:12px 10px 4px}
+.treewrap{width:100%;overflow-x:auto}
+svg.tree{width:100%;height:auto;display:block;margin:0 auto}
+svg.tree .edge{stroke:#9aa6b5;stroke-width:2.5}
+svg.tree .edge.slotedge{stroke-dasharray:4 4;stroke:#c9c3b6}
+svg.tree .tn circle,svg.tree .tn rect{fill:#fff;stroke:#1c2430;stroke-width:2.5;transition:all .2s}
+svg.tree .tn text{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:15px;text-anchor:middle;fill:#1c2430;pointer-events:none}
+svg.tree .tn text.lab{font-size:12px;text-anchor:start;fill:var(--accent)}
+svg.tree .tn.clickable{cursor:pointer}
+svg.tree .tn.clickable:hover circle,svg.tree .tn.clickable:hover rect{stroke:var(--accent);stroke-width:3.5}
+svg.tree .tn:focus{outline:none} svg.tree .tn:focus circle,svg.tree .tn:focus rect{stroke:var(--accent);stroke-width:4}
+svg.tree .tn.cur circle,svg.tree .tn.cur rect{fill:#fff3c4;stroke:#b7791f;stroke-width:3.5}
+svg.tree .tn.path circle,svg.tree .tn.path rect{fill:var(--cmp-soft);stroke:var(--cmp)}
+svg.tree .tn.found circle,svg.tree .tn.found rect{fill:var(--done-soft);stroke:var(--done);stroke-width:3.5}
+svg.tree .tn.sel circle,svg.tree .tn.sel rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:4}
+svg.tree .tn.bad circle,svg.tree .tn.bad rect{fill:var(--warn-soft);stroke:var(--warn);stroke-width:3.5}
+svg.tree .tn.succ circle,svg.tree .tn.succ rect{fill:var(--min-soft);stroke:var(--min);stroke-width:3.5}
+svg.tree .tn.root circle,svg.tree .tn.root rect{fill:#fff3c4}
+svg.tree .tn.leaf circle,svg.tree .tn.leaf rect{fill:var(--done-soft)}
+svg.tree .slot{cursor:pointer}
+svg.tree .slot circle{fill:#fff;stroke:#8a94a3;stroke-width:2;stroke-dasharray:5 4}
+svg.tree .slot text{font-family:"JetBrains Mono",monospace;font-size:14px;text-anchor:middle;fill:#8a94a3;pointer-events:none}
+svg.tree .slot:hover circle,svg.tree .slot:focus circle{stroke:var(--accent);fill:var(--accent-soft);stroke-dasharray:none}
+svg.tree .slot:focus{outline:none}
+dl.vocab{margin:0;display:grid;grid-template-columns:auto 1fr auto 1fr;gap:8px 14px;font-size:16px}
+@media (max-width:1000px){dl.vocab{grid-template-columns:auto 1fr}}
+.vis{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+@media (max-width:1050px){.vis{grid-template-columns:1fr}}
+dl.vocab dt{font-weight:700}
+dl.vocab dd{margin:0}
+.stackbox{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px;display:flex;flex-direction:column;gap:5px}
+.stackbox .frame{font-family:"JetBrains Mono",monospace;font-size:14px;background:#fff;border:2px solid var(--line);border-radius:8px;padding:4px 10px}
+.stackbox .frame.top{border-color:#b7791f;background:#fff3c4;font-weight:700}
+.outbox{background:#1c2430;color:#e8ecf1;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:16px}
+.outbox .mono{color:#a6e3a1;font-weight:700}
+.nextval{background:#fff3c4;border:2px solid #b7791f;border-radius:6px;padding:0 6px}
+.vis .codebox{font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <h1>Binary Search Trees</h1>
+  <div class="syl">IB DP Computer Science · B4.1.4 · HL only</div>
+  <ol class="steps" id="steps"></ol>
+  <div class="tip">Three lessons of about 55 minutes each. Work through in order; your progress and score build up on the Results page. Keep this tab open between lessons, or save your results at the end of each lesson.</div>
+</aside>
+
+<main>
+
+<!-- ============ LESSON 1 ============ -->
+<section class="page" id="p-l1-start">
+  <div class="eyebrow">Lesson 1 · Start here</div>
+  <h2>What is a binary search tree?</h2>
+  <p class="lede">A <b>binary search tree (BST)</b> stores data in order so it can be found quickly, while still letting you add and remove items easily. In this lesson you'll learn the vocabulary, the one rule every BST follows, and how to build one.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>🎯 By the end of lesson 1 you can…</h3>
+      <ul class="obj">
+        <li><b>Define</b> root, node, parent, child, leaf, subtree, binary tree and BST</li>
+        <li><b>Explain</b> the BST property</li>
+        <li><b>Sketch</b> a BST from a sequence of values</li>
+        <li><b>Explain</b> why BSTs make searching efficient</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>📘 Syllabus</h3>
+      <p style="margin:0"><b>B4.1.4</b> Explain the structures and properties of BSTs (HL only): how BSTs are used for data organisation, and how to insert, delete, traverse and search nodes.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>The words you need</h3>
+    <div>
+      <div id="vocabTree" class="treewrap" style="max-width:640px;margin:0 auto 12px"></div>
+      <dl class="vocab">
+        <dt>Tree</dt><dd>A data structure made of nodes joined in a hierarchy, branching downwards from one root, with no loops.</dd>
+        <dt>Node</dt><dd>One item in the tree. It holds a value and links to up to two children.</dd>
+        <dt>Edge</dt><dd>The link (connection) between a parent and its child: the lines in the diagram. In code it is a reference, or pointer.</dd>
+        <dt>Root</dt><dd>The node at the very top. Every search and traversal starts here.</dd>
+        <dt>Parent / child</dt><dd>A parent links directly down to its children. Each node has at most one parent.</dd>
+        <dt>Leaf</dt><dd>A node with <b>no children</b>. Careful: a leaf doesn't have to be on the bottom row.</dd>
+        <dt>Subtree</dt><dd>A node together with all of its descendants. It is a tree in its own right.</dd>
+        <dt>Binary tree</dt><dd>A tree where every node has <b>at most two</b> children: a left and a right.</dd>
+        <dt>BST</dt><dd>A binary tree that also follows the <b>BST property</b> (next step).</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="navrow"><span></span><button class="btn primary" data-go="1">Try the vocabulary ▶</button></div>
+</section>
+
+<section class="page" id="p-l1-terms">
+  <div class="eyebrow">Lesson 1 · Step 2 · Do</div>
+  <h2>Click to identify the parts of a tree</h2>
+  <p class="lede">Click the node or nodes that answer each question, then press <b>Check</b>. Click a node again to unselect it.</p>
+  <div class="card" id="termTask"></div>
+  <div class="navrow"><button class="btn" data-go="0">◀ Back</button><button class="btn primary" data-go="2">Next: the BST rule ▶</button></div>
+</section>
+
+<section class="page" id="p-l1-valid">
+  <div class="eyebrow">Lesson 1 · Step 3 · Do</div>
+  <h2>The BST property: valid or not?</h2>
+  <div class="idea"><span class="big-ico">⚖️</span><div><b>The BST property:</b> for <b>every</b> node, all values in its <b>left subtree</b> are smaller than it, and all values in its <b>right subtree</b> are larger. It isn't enough to check each parent against its own children: a value deep in the left subtree of the root must still be smaller than the root. (We assume there are no duplicate values.)</div></div>
+  <div class="card" id="validTask"></div>
+  <div class="navrow"><button class="btn" data-go="1">◀ Back</button><button class="btn primary" data-go="3">Next: building a BST ▶</button></div>
+</section>
+
+<section class="page" id="p-l1-watch">
+  <div class="eyebrow">Lesson 1 · Step 4 · Watch</div>
+  <h2>Watch a BST being built</h2>
+  <div class="idea"><span class="big-ico">🌱</span><div><b>The big idea:</b> the first value becomes the root. Each new value starts at the root and moves <b>left if it is smaller</b>, <b>right if it is larger</b>, until it reaches an empty space. That's where it joins the tree. The order you insert values in decides the shape of the tree.</div></div>
+  <div class="card" id="buildWatch"></div>
+  <div class="navrow"><button class="btn" data-go="2">◀ Back</button><button class="btn primary" data-go="4">Now build one yourself ▶</button></div>
+</section>
+
+<section class="page" id="p-l1-build">
+  <div class="eyebrow">Lesson 1 · Step 5 · Do</div>
+  <h2>Build the BST yourself</h2>
+  <p class="lede">The dashed circles are the empty spaces where a new node could go. Click the space where the next value belongs. Say "left" or "right" out loud at every node you pass!</p>
+  <div class="card" id="buildTask"></div>
+  <div class="navrow"><button class="btn" data-go="3">◀ Back</button><button class="btn primary" data-go="5">Next: why use a BST? ▶</button></div>
+</section>
+
+<section class="page" id="p-l1-why">
+  <div class="eyebrow">Lesson 1 · Step 6 · Explore</div>
+  <h2>Why use a BST? It depends on the shape</h2>
+  <p class="lede">Searching a BST means following one path down from the root, so the <b>height</b> of the tree decides how many comparisons a search can need. Insert the same seven values in different orders and compare.</p>
+  <div class="card">
+    <div class="ctrls" style="margin:0 0 10px">
+      <button class="btn small" data-shape="4,2,6,1,3,5,7">Insert 4, 2, 6, 1, 3, 5, 7</button>
+      <button class="btn small" data-shape="1,2,3,4,5,6,7">Insert 1, 2, 3, 4, 5, 6, 7 (already sorted)</button>
+      <button class="btn small" data-shape="5,3,8,1,4,7,9,2,6">Insert 5, 3, 8, 1, 4, 7, 9, 2, 6</button>
+    </div>
+    <div id="shapeTree" class="treewrap"></div>
+    <div class="msg" id="shapeMsg"></div>
+  </div>
+  <div class="card">
+    <h3>What this means for efficiency</h3>
+    <table class="cmp">
+      <tr><th></th><th>Unsorted list</th><th>Balanced BST</th><th>Unbalanced BST (a "chain")</th></tr>
+      <tr><td>Search</td><td><b>O(n)</b>: check every item</td><td><b>O(log n)</b>: each step discards about half of what's left</td><td><b>O(n)</b>: no better than a list</td></tr>
+      <tr><td>1,000,000 items, worst case</td><td>1,000,000 comparisons</td><td>about 20 comparisons</td><td>1,000,000 comparisons</td></tr>
+      <tr><td>Insert / delete</td><td>Easy to add, slow to find</td><td><b>O(log n)</b>: find the place, then change a few links. No shifting of items as in a sorted array</td><td><b>O(n)</b></td></tr>
+    </table>
+    <p style="margin:10px 0 0">A sorted array is just as fast to search with binary search, but inserting or deleting means shifting everything after it. A BST keeps the fast search <b>and</b> makes insertion and deletion cheap, as long as it stays balanced.</p>
+  </div>
+  <div class="navrow"><button class="btn" data-go="4">◀ Back</button><button class="btn primary" data-go="6">Lesson 1 quiz ▶</button></div>
+</section>
+
+<section class="page" id="p-l1-quiz">
+  <div class="eyebrow">Lesson 1 · Step 7 · Check</div>
+  <h2>Lesson 1 quiz</h2>
+  <div class="card" id="quiz1"></div>
+</section>
+
+<!-- ============ LESSON 2 ============ -->
+<section class="page" id="p-l2-node">
+  <div class="eyebrow">Lesson 2 · Step 1 · Code</div>
+  <h2>A BST in Python: the Node class</h2>
+  <div class="idea"><span class="big-ico">🔗</span><div><b>The big idea:</b> each node is an object with three attributes: its <code>value</code>, a reference to its <code>left</code> child and a reference to its <code>right</code> child. A missing child is <code>None</code>. The whole tree is reached through one variable, usually called <code>root</code>.</div></div>
+  <div class="grid2">
+    <div><div class="codebox" id="nodeCode"></div></div>
+    <div class="card" style="margin:0"><div id="nodeTree" class="treewrap"></div><p style="margin:6px 0 0;font-size:15px;color:var(--muted)">Each arrow is a reference stored in <code>left</code> or <code>right</code>. Leaves have <code>left = None</code> and <code>right = None</code>.</p></div>
+  </div>
+  <h3 style="margin:22px 0 10px">Your turn</h3>
+  <div class="code-layout" id="code-node"></div>
+  <div class="navrow"><button class="btn" data-go="6">◀ Back</button><button class="btn primary" data-go="8">Next: searching ▶</button></div>
+</section>
+
+<section class="page" id="p-l2-search">
+  <div class="eyebrow">Lesson 2 · Step 2 · Watch, then code</div>
+  <h2>Searching a BST</h2>
+  <div class="idea"><span class="big-ico">🔍</span><div><b>The big idea:</b> start at the root. If the current node is <code>None</code>, the key isn't in the tree. If it matches, you've found it. If the key is smaller, search the <b>left</b> subtree; if it's larger, search the <b>right</b>. You never look at the other side, which is what makes it fast.</div></div>
+  <div class="vis" id="vis-search"></div>
+  <h3 style="margin:22px 0 10px">Trace it yourself</h3>
+  <div class="card" id="searchTask"></div>
+  <h3 style="margin:22px 0 10px">Now code it</h3>
+  <div class="code-layout" id="code-search"></div>
+  <div class="navrow"><button class="btn" data-go="7">◀ Back</button><button class="btn primary" data-go="9">Next: traversals ▶</button></div>
+</section>
+
+<section class="page" id="p-l2-trav">
+  <div class="eyebrow">Lesson 2 · Step 3 · Watch</div>
+  <h2>Traversals: visiting every node</h2>
+  <div class="idea"><span class="big-ico">🧭</span><div><b>The big idea:</b> a traversal visits every node once. All three types always go <b>left before right</b>; the only difference is <b>when you visit (output) the node itself</b>:
+    <ul style="margin:6px 0 0"><li><b>Pre-order</b> (Node, Left, Right): visit the node <i>before</i> its subtrees.</li><li><b>In-order</b> (Left, Node, Right): visit it <i>between</i> them. On a BST this outputs the values in <b>ascending order</b>.</li><li><b>Post-order</b> (Left, Right, Node): visit it <i>after</i> both subtrees.</li></ul>
+    Watch the <b>call stack</b>: it is how the computer remembers where to come back to after each recursive call.</div></div>
+  <div class="vis" id="vis-trav"></div>
+  <details class="check"><summary>Shortcut: trace a line around the outside of the tree</summary><p>Draw a path that starts left of the root and goes round the outside of every node, anticlockwise. For <b>pre-order</b>, write a node down as you pass its <b>left</b> side; for <b>in-order</b>, as you pass <b>underneath</b> it; for <b>post-order</b>, as you pass its <b>right</b> side.</p></details>
+  <details class="check"><summary>What is each traversal used for?</summary><p><b>In-order</b> lists a BST's values in sorted order. <b>Pre-order</b> visits a parent before its children, so it is used to copy a tree: inserting the values in pre-order rebuilds the same shape. <b>Post-order</b> visits children before their parent, so it is used to delete a whole tree safely, from the leaves up.</p></details>
+  <div class="navrow"><button class="btn" data-go="8">◀ Back</button><button class="btn primary" data-go="10">Now trace them yourself ▶</button></div>
+</section>
+
+<section class="page" id="p-l2-travdo">
+  <div class="eyebrow">Lesson 2 · Step 4 · Do</div>
+  <h2>Trace each traversal by clicking</h2>
+  <p class="lede">Click the nodes in the order the traversal would output them. Each correct click is numbered.</p>
+  <div class="card" id="travTask"></div>
+  <div class="navrow"><button class="btn" data-go="9">◀ Back</button><button class="btn primary" data-go="11">Now code them ▶</button></div>
+</section>
+
+<section class="page" id="p-l2-travcode">
+  <div class="eyebrow">Lesson 2 · Step 5 · Code</div>
+  <h2>Code the three traversals</h2>
+  <div class="code-layout" id="code-trav"></div>
+  <div class="navrow"><button class="btn" data-go="10">◀ Back</button><button class="btn primary" data-go="12">Lesson 2 quiz ▶</button></div>
+</section>
+
+<section class="page" id="p-l2-quiz">
+  <div class="eyebrow">Lesson 2 · Step 6 · Check</div>
+  <h2>Lesson 2 quiz</h2>
+  <div class="card" id="quiz2"></div>
+</section>
+
+<!-- ============ LESSON 3 ============ -->
+<section class="page" id="p-l3-insert">
+  <div class="eyebrow">Lesson 3 · Step 1 · Watch, then code</div>
+  <h2>Inserting a node</h2>
+  <div class="idea"><span class="big-ico">➕</span><div><b>The big idea:</b> inserting is a search that fails on purpose. Search for the new value; when you reach an empty (<code>None</code>) space, create the new node there. The recursive version returns each node back up to its parent, so the new node gets linked in.</div></div>
+  <div class="vis" id="vis-insert"></div>
+  <h3 style="margin:22px 0 10px">Your turn</h3>
+  <div class="code-layout" id="code-insert"></div>
+  <div class="navrow"><button class="btn" data-go="12">◀ Back</button><button class="btn primary" data-go="14">Next: deleting ▶</button></div>
+</section>
+
+<section class="page" id="p-l3-delwatch">
+  <div class="eyebrow">Lesson 3 · Step 2 · Watch</div>
+  <h2>Deleting a node: three cases</h2>
+  <div class="idea"><span class="big-ico">✂️</span><div><b>The big idea:</b> first search for the node. What you do next depends on how many children it has:
+    <ol class="how"><li><b>Leaf (no children):</b> remove it. Its parent's link becomes <code>None</code>.</li><li><b>One child:</b> bypass it. Link its parent straight to its only child.</li><li><b>Two children:</b> find the <b>in-order successor</b> (the smallest value in its right subtree: go right once, then left as far as you can). <b>Copy</b> that value into the node, then <b>delete</b> the successor from the right subtree. The successor never has a left child, so that is always case 1 or 2. Find, copy, delete.</li></ol></div></div>
+  <div class="card" id="delWatch"></div>
+  <details class="check"><summary>Why does the successor keep the tree a valid BST?</summary><p>The in-order successor is the smallest value in the right subtree. So it is bigger than everything in the left subtree, and smaller than everything else left in the right subtree. Put in the deleted node's place, the BST property still holds for every node.</p></details>
+  <details class="check"><summary>My textbook uses the in-order predecessor. Is that wrong?</summary><p>No. The <b>in-order predecessor</b> (the largest value in the <i>left</i> subtree: go left once, then right as far as you can) works just as well, for the mirror-image reason. Both keep the BST property. This page uses the successor; check which one your teacher wants in an exam answer.</p></details>
+  <div class="navrow"><button class="btn" data-go="13">◀ Back</button><button class="btn primary" data-go="15">Now delete some yourself ▶</button></div>
+</section>
+
+<section class="page" id="p-l3-deldo">
+  <div class="eyebrow">Lesson 3 · Step 3 · Do</div>
+  <h2>Delete nodes yourself</h2>
+  <p class="lede">For each deletion, decide which case it is. For two children, point to the in-order successor first, before anything changes.</p>
+  <div class="card" id="delTask"></div>
+  <div class="navrow"><button class="btn" data-go="14">◀ Back</button><button class="btn primary" data-go="16">Now code it ▶</button></div>
+</section>
+
+<section class="page" id="p-l3-delcode">
+  <div class="eyebrow">Lesson 3 · Step 4 · Code</div>
+  <h2>Code delete</h2>
+  <div class="code-layout" id="code-delete"></div>
+  <div class="navrow"><button class="btn" data-go="15">◀ Back</button><button class="btn primary" data-go="17">Lesson 3 quiz ▶</button></div>
+</section>
+
+<section class="page" id="p-l3-quiz">
+  <div class="eyebrow">Lesson 3 · Step 5 · Check</div>
+  <h2>Lesson 3 quiz</h2>
+  <div class="card" id="quiz3"></div>
+</section>
+
+<section class="page" id="p-results">
+  <div class="eyebrow">Results</div>
+  <h2>Your results</h2>
+  <div class="card">
+    <label class="noprint">Your name: <input class="namefield" id="name" placeholder="Type your name"></label>
+    <div id="printName" style="font-size:20px;font-weight:700"></div>
+    <div id="results"></div>
+  </div>
+  <div class="card noprint">
+    <h3>📤 Send this to your teacher</h3>
+    <p style="margin:0 0 10px">Type your name above, then press <b>Save as PDF</b>. In the print window, choose <b>Save as PDF</b> as the destination, then upload the PDF and your Python files to the Toddle task.</p>
+    <button class="btn primary" onclick="window.print()">🖨️ Save as PDF</button>
+  </div>
+</section>
+
+</main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const fmtList = a => a.join(", ");
+const score = {};   // per interactive task: {first, total}
+function setScore(k, first, total){ score[k] = {first, total}; }
+
+/* ================= navigation ================= */
+const PAGES = [
+  ["p-l1-start","Start: tree words"],["p-l1-terms","Identify the parts"],["p-l1-valid","Valid BST or not?"],
+  ["p-l1-watch","Watch a BST being built"],["p-l1-build","Build it yourself"],["p-l1-why","Why use a BST?"],["p-l1-quiz","Lesson 1 quiz"],
+  ["p-l2-node","The Node class"],["p-l2-search","Searching"],["p-l2-trav","Traversals: watch"],
+  ["p-l2-travdo","Traversals: trace"],["p-l2-travcode","Traversals: code"],["p-l2-quiz","Lesson 2 quiz"],
+  ["p-l3-insert","Inserting"],["p-l3-delwatch","Deleting: watch"],["p-l3-deldo","Deleting: practise"],
+  ["p-l3-delcode","Deleting: code"],["p-l3-quiz","Lesson 3 quiz"],["p-results","Results"]
+];
+const LESSON_START = {0:"Lesson 1 · BST basics", 7:"Lesson 2 · Search and traverse", 13:"Lesson 3 · Insert and delete"};
+const visited = new Set([0]);
+let cur = 0;
+function go(i){
+  visited.add(cur); cur = i; visited.add(i);
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("show"));
+  $(PAGES[i][0]).classList.add("show");
+  drawSteps(); window.scrollTo({top:0,behavior:"smooth"});
+  if (i === 18) renderResults();
+}
+function drawSteps(){
+  $("steps").innerHTML = PAGES.map((p,i)=>(LESSON_START[i]?`<li class="lesson">${LESSON_START[i]}</li>`:"") +
+    `<li><button class="${i===cur?"cur":""} ${visited.has(i)&&i!==cur&&i<cur?"done":""}" data-go="${i}"><span class="n"><span>${i+1}</span></span>${p[1]}</button></li>`).join("");
+}
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(+g.dataset.go); });
+
+/* ================= syntax highlight ================= */
+function hl(line){
+  let out = "", m;
+  const re = /(#.*$)|("[^"]*"|'[^']*')|\b(def|class|for|in|if|else|elif|return|while|break|True|False|None|and|or|not|is|self)\b|\b(range|len|print|Node|__init__)\b|\b(\d+)\b|([^#"'\w]+|\w+)/g;
+  while ((m = re.exec(line))) {
+    if (m[1]) out += `<span class="c">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="s">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="k">${m[3]}</span>`;
+    else if (m[4]) out += `<span class="f">${m[4]}</span>`;
+    else if (m[5]) out += `<span class="num">${m[5]}</span>`;
+    else out += esc(m[0]);
+  }
+  return out;
+}
+const codeHTML = lines => lines.map((l,i)=>`<div class="ln" data-l="${i+1}"><span class="no">${i+1}</span><span>${hl(l)}</span></div>`).join("");
+
+/* ================= tree engine ================= */
+const N = (v, l = null, r = null) => ({v, l, r});
+function ins(t, v){ if (!t) return N(v); if (v < t.v) t.l = ins(t.l, v); else if (v > t.v) t.r = ins(t.r, v); return t; }
+function build(seq){ let r = null; seq.forEach(v => r = ins(r, v)); return r; }
+function clone(t){ return t ? N(t.v, clone(t.l), clone(t.r)) : null; }
+function inord(t, a = []){ if (t){ inord(t.l, a); a.push(t.v); inord(t.r, a); } return a; }
+function preord(t, a = []){ if (t){ a.push(t.v); preord(t.l, a); preord(t.r, a); } return a; }
+function postord(t, a = []){ if (t){ postord(t.l, a); postord(t.r, a); a.push(t.v); } return a; }
+function height(t){ return t ? 1 + Math.max(height(t.l), height(t.r)) : 0; }
+function findNode(t, v){ while (t && t.v !== v) t = v < t.v ? t.l : t.r; return t; }
+function allNodes(t, a = []){ if (t){ a.push(t); allNodes(t.l, a); allNodes(t.r, a); } return a; }
+function subtreeVals(t){ return preord(t); }
+function parentOfVal(t, v){ for (const n of allNodes(t)) if ((n.l && n.l.v === v) || (n.r && n.r.v === v)) return n; return null; }
+function delSucc(t, k){
+  if (!t) return t;
+  if (k < t.v) t.l = delSucc(t.l, k);
+  else if (k > t.v) t.r = delSucc(t.r, k);
+  else {
+    if (!t.l) return t.r;
+    if (!t.r) return t.l;
+    let s = t.r; while (s.l) s = s.l;
+    t.v = s.v; t.r = delSucc(t.r, s.v);
+  }
+  return t;
+}
+function nChildren(n){ return (n.l ? 1 : 0) + (n.r ? 1 : 0); }
+function successor(n){ let s = n.r; while (s.l) s = s.l; return s; }
+
+/* draws a tree as SVG. o: {cls:{value:class}, labels:{value:text}, onNode(v), slots:bool, onSlot(parentV, side), slotCls:{key:class}, width} */
+function drawTree(el, t, o = {}){
+  const pos = new Map(); let i = 0, maxd = 0;
+  if (o.frame) {
+    const fp = new Map(); let fi = 0;
+    (function walk(n, d){ if (!n) return; walk(n.l, d + 1); fp.set(n.v, {i: fi++, d}); maxd = Math.max(maxd, d); walk(n.r, d + 1); })(o.frame, 0);
+    allNodes(t).forEach(n => pos.set(n, fp.get(n.v)));
+    i = fi;
+  } else (function walk(n, d){ if (!n) return; walk(n.l, d + 1); pos.set(n, {i: i++, d}); maxd = Math.max(maxd, d); walk(n.r, d + 1); })(t, 0);
+  const isText = allNodes(o.frame || t).some(n => typeof n.v === "string");
+  const NW = isText ? Math.max(...allNodes(o.frame || t).map(n => String(n.v).length * 9.5 + 18), 44) : 42;
+  const count = Math.max(i, 1) + (o.slots ? 1 : 0), W = o.width || Math.max(300, (count + 1) * Math.max(64, NW + 14)), unit = W / (count + 1), DY = 70, R = 21;
+  const shape = (x, y) => isText ? `<rect x="${x - NW / 2}" y="${y - R}" width="${NW}" height="${2 * R}" rx="${R}"/>` : `<circle cx="${x}" cy="${y}" r="${R}"/>`;
+  const X = n => (pos.get(n).i + 1) * unit, Y = n => 32 + pos.get(n).d * DY;
+  const slotDepth = o.slots ? 1 : 0;
+  const H = 32 + (maxd + slotDepth) * DY + 46;
+  let edges = "", nodes = "", slots = "";
+  allNodes(t).forEach(n => {
+    [["l", -1], ["r", 1]].forEach(([s, dir]) => {
+      const c = n[s];
+      if (c) edges += `<line x1="${X(n)}" y1="${Y(n)}" x2="${X(c)}" y2="${Y(c)}" class="edge ${o.edgeCls && o.edgeCls[n.v + s] ? o.edgeCls[n.v + s] : ""}"/>`;
+      else if (o.slots) {
+        const sx = X(n) + dir * unit / 2, sy = Y(n) + DY, key = n.v + s;
+        edges += `<line x1="${X(n)}" y1="${Y(n)}" x2="${sx}" y2="${sy}" class="edge slotedge"/>`;
+        slots += `<g class="slot ${o.slotCls && o.slotCls[key] || ""}" data-p="${n.v}" data-s="${s}" tabindex="0" role="button" aria-label="Empty space: ${s === "l" ? "left" : "right"} child of ${n.v}"><circle cx="${sx}" cy="${sy}" r="${R - 3}"/><text x="${sx}" y="${sy + 5}">?</text></g>`;
+      }
+    });
+  });
+  allNodes(t).forEach(n => {
+    const c = (o.cls && o.cls[n.v]) || "", lab = o.labels && o.labels[n.v] != null ? `<text class="lab" x="${X(n) + R + 3}" y="${Y(n) - R + 4}">${o.labels[n.v]}</text>` : "";
+    nodes += `<g class="tn ${c} ${o.onNode ? "clickable" : ""}" data-v="${n.v}" ${o.onNode ? `tabindex="0" role="button" aria-label="Node ${n.v}"` : ""}>${shape(X(n), Y(n))}<text x="${X(n)}" y="${Y(n) + 5}">${n.v}</text>${lab}</g>`;
+  });
+  if (!t && o.slots) slots = `<g class="slot" data-p="root" data-s="root" tabindex="0" role="button" aria-label="Empty tree: root"><circle cx="${W/2}" cy="32" r="${R-3}"/><text x="${W/2}" y="37">?</text></g>`;
+  el.innerHTML = `<svg class="tree" viewBox="0 0 ${W} ${H}" style="max-width:${W}px" role="img" aria-label="Binary search tree diagram">${edges}${slots}${nodes}</svg>`;
+  const act = (sel, fn) => el.querySelectorAll(sel).forEach(g => {
+    g.addEventListener("click", () => fn(g));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(g); } });
+  });
+  const val = x => isText ? x : +x;
+  if (o.onNode) act(".tn", g => o.onNode(val(g.dataset.v)));
+  if (o.onSlot) act(".slot", g => o.onSlot(g.dataset.p === "root" ? null : val(g.dataset.p), g.dataset.s));
+}
+
+/* generic step-through player: steps = [{tree, cls, msg, line, stack, out, labels}] */
+function makePlayer(el, opts){
+  // opts: {code (array) or null, cases:[{label, steps()}], extra: fn(step)->html}
+  let ci = 0, S = opts.cases[0].steps(), k = 0, timer = null;
+  el.innerHTML = `
+    ${opts.code ? `<div><div class="codebox">${codeHTML(opts.code)}</div><div class="side-extra"></div></div>` : ""}
+    <div ${opts.code ? "" : 'style="grid-column:1/-1"'}>
+      <div class="card" style="margin:0">
+        <div class="ctrls" style="margin:0 0 6px">${opts.cases.length > 1 ? `<select class="btn small casepick" aria-label="Choose an example">${opts.cases.map((c,i)=>`<option value="${i}">${c.label}</option>`).join("")}</select>` : `<b>${opts.cases[0].label}</b>`}</div>
+        <div class="treewrap ptree"></div>
+        <div class="msg" aria-live="polite"></div>
+        <div class="ctrls">
+          <button class="btn small b-reset">⏮ Restart</button>
+          <button class="btn small b-back">◀ Back</button>
+          <button class="btn primary small b-next">Next step ▶</button>
+          <button class="btn small b-play">▶ Play</button>
+          <span class="count"></span>
+        </div>
+      </div>
+    </div>`;
+  const q = s => el.querySelector(s);
+  function render(){
+    const st = S[k];
+    drawTree(q(".ptree"), st.tree, {cls: st.cls, labels: st.labels, frame: st.frame});
+    if (opts.code) el.querySelectorAll(".ln").forEach(l => l.classList.toggle("hl", +l.dataset.l === st.line));
+    if (opts.extra) q(".side-extra").innerHTML = opts.extra(st);
+    q(".msg").innerHTML = st.msg;
+    q(".count").textContent = `Step ${k + 1} of ${S.length}`;
+    q(".b-back").disabled = k === 0; q(".b-next").disabled = k === S.length - 1;
+  }
+  const stop = () => { clearInterval(timer); timer = null; q(".b-play").textContent = "▶ Play"; };
+  q(".b-next").onclick = () => { stop(); if (k < S.length - 1) k++; render(); };
+  q(".b-back").onclick = () => { stop(); if (k > 0) k--; render(); };
+  q(".b-reset").onclick = () => { stop(); k = 0; render(); };
+  q(".b-play").onclick = () => { if (timer) return stop(); if (k === S.length - 1) k = 0; q(".b-play").textContent = "⏸ Pause"; timer = setInterval(() => { if (k < S.length - 1){ k++; render(); } else stop(); }, 1500); };
+  if (q(".casepick")) q(".casepick").onchange = e => { stop(); ci = +e.target.value; S = opts.cases[ci].steps(); k = 0; render(); };
+  render();
+}
+
+/* ================= LESSON 1 ================= */
+const BOOK = [10, 5, 12, 3, 8, 16, 6, 9, 15];
+drawTree($("vocabTree"), build(BOOK), {cls:{10:"root",3:"leaf",6:"leaf",9:"leaf",15:"leaf"}, labels:{10:"root",3:"leaf",6:"leaf",9:"leaf",15:"leaf"}});
+
+/* --- terminology clicker --- */
+(function(){
+  const t = build(BOOK);
+  const T = [
+    {q:"Click the <b>root</b>.", a:[10], why:"The root is the single node at the top. Every operation starts there."},
+    {q:"Click <b>every leaf</b>.", a:[3,6,9,15], why:"A leaf has no children: 3, 6, 9 and 15. Did you miss 3? It isn't on the bottom row, but it has no children, so it is a leaf."},
+    {q:"Click the <b>parent</b> of 9.", a:[8], why:"8 links directly down to 9, so 8 is its parent."},
+    {q:"Click the <b>children</b> of 5.", a:[3,8], why:"5 links directly down to 3 (left child) and 8 (right child). 6 and 9 are further down: they are descendants, not children."},
+    {q:"Click every node in the <b>right subtree</b> of 10.", a:[12,16,15], why:"The right subtree of 10 is 12 and all of its descendants: 12, 16 and 15."},
+    {q:"Click every node in the <b>left subtree</b> of 12.", a:[], why:"12 has no left child, so its left subtree is empty. Press Check with nothing selected!"},
+    {q:"Click the nodes that are <b>both a parent and a child</b>.", a:[5,8,12,16], why:"5, 8, 12 and 16 each have a parent above them and at least one child below. The root has no parent; leaves have no children."}
+  ];
+  let i = 0, sel = new Set(), tries = 0, first = 0;
+  const el = $("termTask");
+  function render(msg = ""){
+    const Q = T[i];
+    el.innerHTML = `<div class="qhead"><span><b>Question ${i + 1}</b> of ${T.length}</span><span class="qtag">First-time correct: ${first}</span></div>
+      <div class="qtext">${Q.q}</div><div class="treewrap" id="termTree"></div>
+      <div class="ctrls"><button class="btn primary" id="termCheck">Check</button><button class="btn small" id="termClear">Clear</button></div><div id="termFb">${msg}</div>`;
+    const cls = {}; sel.forEach(v => cls[v] = "sel");
+    drawTree($("termTree"), t, {cls, onNode: v => { sel.has(v) ? sel.delete(v) : sel.add(v); render(); }});
+    $("termClear").onclick = () => { sel.clear(); render(); };
+    $("termCheck").onclick = () => {
+      tries++;
+      const ok = sel.size === Q.a.length && Q.a.every(v => sel.has(v));
+      if (ok) {
+        if (tries === 1) first++;
+        const cls2 = {}; Q.a.forEach(v => cls2[v] = "found");
+        el.querySelector("#termFb").innerHTML = `<div class="why good">✓ <b>Correct!</b> ${Q.why}</div><div class="navrow"><span></span><button class="btn primary" id="termNext">${i === T.length - 1 ? "Finish ✓" : "Next question ▶"}</button></div>`;
+        drawTree($("termTree"), t, {cls: cls2});
+        $("termCheck").disabled = true;
+        $("termNext").onclick = () => {
+          i++; sel.clear(); tries = 0;
+          setScore("terms", first, T.length);
+          if (i < T.length) render();
+          else el.innerHTML = `<div class="why good"><b>All done!</b> You got ${first} of ${T.length} right first time. Press <b>Next</b> below to learn the BST rule.</div>`;
+        };
+      } else {
+        const missing = Q.a.filter(v => !sel.has(v)).length, extra = [...sel].filter(v => !Q.a.includes(v)).length;
+        el.querySelector("#termFb").innerHTML = `<div class="why bad">✗ Not quite. ${extra ? `${extra} of the nodes you picked ${extra > 1 ? "don't" : "doesn't"} belong. ` : ""}${missing ? `You've missed ${missing}. ` : ""}Check the definition on the Start page and try again.</div>`;
+      }
+    };
+  }
+  setScore("terms", 0, T.length);
+  render();
+})();
+
+/* --- valid BST checker --- */
+(function(){
+  const T = [
+    {t: build(BOOK), valid: true, why:"Every node passes: everything to the left of each node is smaller, and everything to the right is larger."},
+    {t: N(20, N(25), N(30)), valid: false, bad: 25, why:"25 is the <b>left</b> child of 20, but 25 is larger than 20. Larger values must go right."},
+    {t: N(10, N(5, N(3), N(12)), N(15)), valid: false, bad: 12, why:"12 is fine compared with its parent 5, but it is in the <b>left subtree of 10</b>, so it must be smaller than 10. This is the most common trap: check against every ancestor, not just the parent."},
+    {t: N(1, null, N(2, null, N(3, null, N(4)))), valid: true, why:"Valid! Every value is larger than the ones above it, so each goes right. It is a BST, but a very <b>unbalanced</b> one. You'll see why that matters in step 6."},
+    {t: N(50, N(30, N(20), N(40)), N(70, N(45), N(80))), valid: false, bad: 45, why:"45 is in the <b>right subtree of 50</b>, so it must be larger than 50. It is smaller than its parent 70, so it looks fine locally, but it breaks the rule for the root."}
+  ];
+  let i = 0, stage = "choose", tries = 0, first = 0;
+  const el = $("validTask");
+  function render(fb = ""){
+    const Q = T[i];
+    el.innerHTML = `<div class="qhead"><span><b>Tree ${i + 1}</b> of ${T.length}</span><span class="qtag">First-time correct: ${first}</span></div>
+      <div class="qtext">${stage === "choose" ? "Is this a valid binary search tree?" : "It isn't valid. <b>Click the node that breaks the BST rule.</b>"}</div>
+      <div class="treewrap" id="validTree"></div>
+      ${stage === "choose" ? `<div class="ctrls"><button class="btn primary" id="vYes">✓ Valid BST</button><button class="btn" id="vNo">✗ Not a valid BST</button></div>` : ""}
+      <div id="vFb">${fb}</div>`;
+    drawTree($("validTree"), Q.t, stage === "click" ? {onNode: clickNode} : {});
+    if (stage === "choose") {
+      $("vYes").onclick = () => answer(true);
+      $("vNo").onclick = () => answer(false);
+    }
+  }
+  function done(ok, msg){
+    if (ok && tries === 0) first++;
+    setScore("valid", first, T.length);
+    stage = "done";
+    el.querySelector("#vFb").innerHTML = `<div class="why ${ok ? "good" : "bad"}">${msg}</div><div class="navrow"><span></span><button class="btn primary" id="vNext">${i === T.length - 1 ? "Finish ✓" : "Next tree ▶"}</button></div>`;
+    el.querySelectorAll(".ctrls button").forEach(b => b.disabled = true);
+    $("vNext").onclick = () => { i++; tries = 0; stage = "choose"; if (i < T.length) render(); else el.innerHTML = `<div class="why good"><b>All done!</b> You got ${first} of ${T.length} right first time.</div>`; };
+  }
+  function answer(saysValid){
+    const Q = T[i];
+    if (saysValid === Q.valid) {
+      if (Q.valid) done(true, "✓ <b>Correct!</b> " + Q.why);
+      else { stage = "click"; render(`<div class="why good">✓ Right, it's not valid. Now find the problem.</div>`); }
+    } else {
+      tries++;
+      if (Q.valid) done(false, "✗ <b>It is valid.</b> " + Q.why);
+      else { stage = "click"; render(`<div class="why bad">✗ It's actually <b>not</b> valid. Can you find the node that breaks the rule?</div>`); }
+    }
+  }
+  function clickNode(v){
+    const Q = T[i];
+    if (v === Q.bad) {
+      drawTree($("validTree"), Q.t, {cls: {[v]: "bad"}});
+      done(true, "✓ <b>Found it!</b> " + Q.why);
+    } else {
+      tries++;
+      el.querySelector("#vFb").innerHTML = `<div class="why bad">✗ ${v} is in the right place. Check each node against <b>every</b> node above it, starting from the root.</div>`;
+    }
+  }
+  setScore("valid", 0, T.length);
+  render();
+})();
+
+/* --- watch insertion --- */
+function insertSteps(seq){
+  const S = [], frame = build(seq); let t = null;
+  seq.forEach(v => {
+    if (!t) { t = N(v); S.push({tree: clone(t), cls: {[v]: "found"}, msg: `Insert <b>${v}</b>. The tree is empty, so ${v} becomes the <b>root</b>.`, line: 2}); return; }
+    let n = t; const path = {};
+    while (true) {
+      path[n.v] = "path";
+      const goLeft = v < n.v, next = goLeft ? n.l : n.r;
+      S.push({tree: clone(t), cls: {...path, [n.v]: "cur"}, msg: `Insert <b>${v}</b>. Compare with <b>${n.v}</b>: ${v} ${goLeft ? "&lt;" : "&gt;"} ${n.v}, so go <b>${goLeft ? "left" : "right"}</b>.${next ? "" : ` That space is empty…`}`, line: goLeft ? 4 : 6});
+      if (!next) {
+        if (goLeft) n.l = N(v); else n.r = N(v);
+        S.push({tree: clone(t), cls: {...path, [v]: "found"}, msg: `…so <b>${v}</b> joins the tree as the <b>${goLeft ? "left" : "right"} child of ${n.v}</b>.`, line: 2});
+        break;
+      }
+      n = next;
+    }
+  });
+  S.push({tree: clone(t), cls: {}, msg: `<b>Done!</b> Every node obeys the rule: smaller values to the left, larger to the right.`, line: 8});
+  S.forEach(x => x.frame = frame);
+  return S;
+}
+makePlayer($("buildWatch"), {cases: [
+  {label: "Insert 10, 5, 12, 3, 8, 16, 6, 9, 15", steps: () => insertSteps(BOOK)},
+  {label: "Insert 15, 10, 20, 8, 12", steps: () => insertSteps([15, 10, 20, 8, 12])}
+]});
+
+/* --- build it yourself --- */
+(function(){
+  const SEQS = [[50, 30, 70, 20, 40, 60, 80], [10, 15, 3, 12, 7, 1, 22, 18, 5], ["Ava", "Alex", "Bella", "Catherine", "Carlos", "Brian", "Aaron", "Chloe"]];
+  let si = 0, k = 0, t = null, first = 0, total = 0, wrongThis = false;
+  const el = $("buildTask");
+  function correctSpot(v){ if (!t) return [null, "root"]; let n = t; while (true) { const s = v < n.v ? "l" : "r"; if (!n[s]) return [n.v, s]; n = n[s]; } }
+  function pathText(v){ if (!t) return ""; let n = t, out = []; while (n) { const left = v < n.v; out.push(typeof v === "string" ? `${v} comes ${left ? "before" : "after"} ${n.v}, go ${left ? "left" : "right"}` : `${v} ${left ? "&lt;" : "&gt;"} ${n.v}, go ${left ? "left" : "right"}`); n = left ? n.l : n.r; } return out.join(" → "); }
+  function render(fb = ""){
+    const seq = SEQS[si], v = seq[k];
+    el.innerHTML = `<div class="qhead"><span><b>Sequence ${si + 1}</b> of ${SEQS.length}: ${seq.map((x, j) => j < k ? `<s>${x}</s>` : j === k ? `<b class="nextval">${x}</b>` : x).join(", ")}</span><span class="qtag">First-time correct: ${first} / ${total}</span></div>
+      ${typeof seq[0] === "string" ? `<div class="idea" style="margin:6px 0 10px"><span class="big-ico">🔤</span><div><b>Text works too!</b> Names are compared <b>alphabetically</b>, letter by letter: if the first letters match, compare the second letters, and so on. "Earlier in the alphabet" means smaller, so it goes left.</div></div>` : ""}
+      <div class="qtext">${v !== undefined ? `Where does <b>${v}</b> go? Click the empty space.` : "Sequence complete!"}</div>
+      <div class="treewrap" id="buildTree"></div><div id="bFb">${fb}</div>`;
+    drawTree($("buildTree"), t, v !== undefined ? {slots: true, onSlot: (p, s) => place(p, s)} : {});
+    if (v === undefined) {
+      const ino = inord(t).join(", ");
+      el.querySelector("#bFb").innerHTML = `<div class="why good"><b>Tree complete.</b> Height: ${height(t)} levels. Reading it left to right gives ${ino}: ${typeof SEQS[si][0] === "string" ? "alphabetical" : "sorted"} order!</div><div class="navrow"><span></span>${si < SEQS.length - 1 ? `<button class="btn primary" id="bNext">Next sequence ▶</button>` : `<span class="why good" style="margin:0">All done! Press <b>Next</b> below.</span>`}</div>`;
+      if ($("bNext")) $("bNext").onclick = () => { si++; k = 0; t = null; render(); };
+    }
+  }
+  function place(p, s){
+    const v = SEQS[si][k], [cp, cs] = correctSpot(v);
+    if (p === cp && s === cs) {
+      total++; if (!wrongThis) first++;
+      const msg = t ? `✓ ${pathText(v)}. It joins as the <b>${s === "l" ? "left" : "right"} child of ${p}</b>.` : `✓ The tree is empty, so <b>${v}</b> is the root.`;
+      t = ins(t, v); k++; wrongThis = false;
+      setScore("build", first, SEQS.flat().length);
+      render(`<div class="why good">${msg}</div>`);
+    } else {
+      wrongThis = true;
+      render(`<div class="why bad">✗ Not there. Start at the root: ${pathText(v)}. Try again.</div>`);
+    }
+  }
+  setScore("build", 0, SEQS.flat().length);
+  render();
+})();
+
+/* --- shape explorer --- */
+function showShape(seq){
+  const t = build(seq), h = height(t);
+  drawTree($("shapeTree"), t, {});
+  const balanced = h <= Math.ceil(Math.log2(seq.length + 1));
+  $("shapeMsg").innerHTML = `Inserted <b>${seq.join(", ")}</b>. Height: <b>${h} levels</b>, so a search needs at most <b>${h} comparisons</b> for ${seq.length} values. ` +
+    (balanced ? "This tree is <b>balanced</b>: each comparison rules out roughly half of what's left, which is <b>O(log n)</b>." :
+     h === seq.length ? "Inserting values that are already sorted makes a <b>chain</b>: every node only has a right child. Searching it is just a linear search, <b>O(n)</b>." :
+     "Fairly balanced: a little taller than the best possible shape, but still much better than a chain.");
+  document.querySelectorAll("[data-shape]").forEach(b => b.classList.toggle("primary", b.dataset.shape === seq.join(",")));
+}
+document.querySelectorAll("[data-shape]").forEach(b => b.onclick = () => showShape(b.dataset.shape.split(",").map(Number)));
+showShape([4, 2, 6, 1, 3, 5, 7]);
+
+/* ================= LESSON 2 ================= */
+const NODE_CODE = [
+"class Node:",
+"    def __init__(self, value):",
+"        self.value = value",
+"        self.left = None     # left child (a Node, or None)",
+"        self.right = None    # right child (a Node, or None)",
+"",
+"root = Node(15)",
+"root.left = Node(10)",
+"root.right = Node(20)",
+"root.left.left = Node(8)",
+"root.left.right = Node(12)"
+];
+$("nodeCode").innerHTML = codeHTML(NODE_CODE);
+drawTree($("nodeTree"), build([15, 10, 20, 8, 12]), {cls: {15: "root"}, labels: {15: "root"}});
+
+/* --- search watch --- */
+const SEARCH_CODE = [
+"def search(node, key):",
+"    if node is None:",
+"        return False",
+"    if key == node.value:",
+"        return True",
+"    elif key < node.value:",
+"        return search(node.left, key)",
+"    else:",
+"        return search(node.right, key)"
+];
+function searchSteps(t, key){
+  const S = [], path = {}; let n = t, c = 0;
+  while (true) {
+    S.push({tree: t, cls: {...path, ...(n ? {[n.v]: "cur"} : {})}, line: 1, msg: n ? `Call <code>search(${n.v}, ${key})</code>.` : `Call <code>search(None, ${key})</code>.`});
+    if (!n) { S.push({tree: t, cls: {...path}, line: 3, msg: `The node is <b>None</b>: we've fallen off the tree, so <b>${key} is not in it</b>. Return False after <b>${c} comparisons</b>.`}); break; }
+    S.push({tree: t, cls: {...path, [n.v]: "cur"}, line: 2, msg: `Node ${n.v} is not None, so keep going.`});
+    c++;
+    if (key === n.v) { S.push({tree: t, cls: {...path, [n.v]: "found"}, line: 5, msg: `${key} == ${n.v}: <b>found it!</b> Return True after <b>${c} comparison${c > 1 ? "s" : ""}</b>. We only looked at nodes on one path from the root.`}); break; }
+    const left = key < n.v;
+    S.push({tree: t, cls: {...path, [n.v]: "cur"}, line: 4, msg: `Is ${key} == ${n.v}? No.`});
+    S.push({tree: t, cls: {...path, [n.v]: "cur"}, line: left ? 6 : 8, msg: left ? `${key} &lt; ${n.v}, so the key can only be in the <b>left</b> subtree.` : `${key} &gt; ${n.v}, so the key can only be in the <b>right</b> subtree.`});
+    S.push({tree: t, cls: {...path, [n.v]: "cur"}, line: left ? 7 : 9, msg: `Search the ${left ? "left" : "right"} subtree. The whole ${left ? "right" : "left"} side of ${n.v} is ignored.`});
+    path[n.v] = "path"; n = left ? n.l : n.r;
+  }
+  return S;
+}
+const bookTree = build(BOOK);
+makePlayer($("vis-search"), {code: SEARCH_CODE, cases: [
+  {label: "Search for 9", steps: () => searchSteps(bookTree, 9)},
+  {label: "Search for 11 (not in the tree)", steps: () => searchSteps(bookTree, 11)},
+  {label: "Search for 10", steps: () => searchSteps(bookTree, 10)}
+]});
+
+/* --- search trace clicker --- */
+(function(){
+  const KEYS = [9, 11, 15, 4, 10];
+  let ki = 0, k = 0, wrong = false, first = 0;
+  const el = $("searchTask");
+  const pathFor = key => { const p = []; let n = bookTree; while (n) { p.push(n.v); if (n.v === key) return {p, found: true}; n = key < n.v ? n.l : n.r; } return {p, found: false}; };
+  function render(fb = ""){
+    const key = KEYS[ki];
+    if (key === undefined) { el.innerHTML = `<div class="why good"><b>All five searches traced!</b> ${first} of ${KEYS.length} with no mistakes. Notice that a search never needed more than 4 comparisons on this tree of 9 nodes.</div>`; return; }
+    const {p, found} = pathFor(key), cls = {};
+    p.slice(0, k).forEach(v => cls[v] = "path");
+    const doneAll = k === p.length + (found ? 0 : 1);
+    if (doneAll && found) cls[key] = "found";
+    el.innerHTML = `<div class="qhead"><span><b>Search for ${key}</b> (${ki + 1} of ${KEYS.length})</span><span class="qtag">No mistakes: ${first}</span></div>
+      <div class="qtext">Click each node the search compares with <b>${key}</b>, in order, starting at the root. If the search falls off the tree, press <b>Reached None</b>.</div>
+      <div class="treewrap" id="stTree"></div>
+      <div class="ctrls"><button class="btn" id="stNone" ${doneAll ? "disabled" : ""}>Reached None: not found</button></div>
+      <div class="outbox"><b>Compared so far:</b> <span class="mono">${p.slice(0, k).join(" → ") || "…"}</span></div><div id="stFb">${fb}</div>`;
+    drawTree($("stTree"), bookTree, {cls, onNode: doneAll ? null : click});
+    $("stNone").onclick = () => click(null);
+    if (doneAll) {
+      if (!wrong) first++;
+      setScore("search", first, KEYS.length);
+      el.querySelector("#stFb").innerHTML = `<div class="why good">✓ ${found ? `<b>Found ${key}</b> after ${p.length} comparison${p.length > 1 ? "s" : ""}.` : `<b>${key} is not in the tree.</b> After ${p.length} comparisons the search reached None.`}</div><div class="navrow"><span></span><button class="btn primary" id="stNext">${ki === KEYS.length - 1 ? "Finish ✓" : "Next search ▶"}</button></div>`;
+      $("stNext").onclick = () => { ki++; k = 0; wrong = false; render(); };
+    }
+  }
+  function click(v){
+    const key = KEYS[ki], {p, found} = pathFor(key);
+    if (k < p.length && v === p[k]) { k++; render(k > 1 || p.length === 1 ? "" : `<div class="why good">✓ Every search starts at the root.</div>`); return; }
+    if (k === p.length && !found && v === null) { k++; render(); return; }
+    wrong = true;
+    const n = k > 0 ? findNode(bookTree, p[k - 1]) : null;
+    let msg;
+    if (k === 0) msg = "Every search starts at the <b>root</b>.";
+    else if (v === null) msg = `Not yet: compare ${key} with ${p[k - 1]}. Is there a node to go to?`;
+    else msg = `At ${n.v}: is ${key} smaller or larger? ${key < n.v ? `${key} &lt; ${n.v}, so the search goes to the <b>left</b> child${n.l ? "" : ", but there isn't one"}.` : `${key} &gt; ${n.v}, so the search goes to the <b>right</b> child${n.r ? "" : ", but there isn't one"}.`}`;
+    render(`<div class="why bad">✗ ${msg}</div>`);
+  }
+  setScore("search", 0, KEYS.length);
+  render();
+})();
+
+/* --- traversal watch with call stack --- */
+const TRAV_ORDER = {pre: ["visit", "L", "R"], in: ["L", "visit", "R"], post: ["L", "R", "visit"]};
+const TRAV_NAME = {pre: "pre_order", in: "in_order", post: "post_order"};
+function travCode(kind){
+  const f = TRAV_NAME[kind], lines = {visit: "    print(node.value, end=\" \")", L: `    ${f}(node.left)`, R: `    ${f}(node.right)`};
+  return [`def ${f}(node):`, "    if node is None:", "        return", ...TRAV_ORDER[kind].map(o => lines[o])];
+}
+function travSteps(t, kind){
+  const f = TRAV_NAME[kind], S = [], out = [], stack = [];
+  const snap = (n, line, msg) => { const cls = {}; out.forEach(v => cls[v] = "found"); if (n) cls[n.v] = "cur"; S.push({tree: t, cls, line, msg, stack: [...stack], out: [...out]}); };
+  function rec(n){
+    stack.push(n ? n.v : "None");
+    snap(n, 1, `Call <code>${f}(${n ? n.v : "None"})</code>. It goes on top of the call stack.`);
+    if (!n) { snap(null, 3, `The node is None, so return straight away. This call comes off the stack and we go back to the call below it.`); stack.pop(); return; }
+    TRAV_ORDER[kind].forEach((op, j) => {
+      const line = 4 + j;
+      if (op === "visit") { out.push(n.v); snap(n, line, `Visit node <b>${n.v}</b>: print it.`); }
+      else {
+        snap(n, line, `Go <b>${op === "L" ? "left" : "right"}</b> from ${n.v}${(op === "L" ? n.l : n.r) ? ` to ${(op === "L" ? n.l : n.r).v}` : ": there's nothing there (None)"}.`);
+        rec(op === "L" ? n.l : n.r);
+      }
+    });
+    snap(n, 3 + TRAV_ORDER[kind].length, `<code>${f}(${n.v})</code> has finished all three steps, so it returns and comes off the stack.`);
+    stack.pop();
+  }
+  rec(t);
+  snap(null, 1, `<b>Finished!</b> ${kind === "in" ? "In-order" : kind === "pre" ? "Pre-order" : "Post-order"} output: <b>${out.join(" ")}</b>${kind === "in" ? ". In ascending order, as always for a BST." : "."}`);
+  return S;
+}
+function makeTravVis(){
+  const el = $("vis-trav");
+  el.innerHTML = `<div style="grid-column:1/-1" class="ctrls"><b>Traversal:</b> <button class="btn small" data-tk="pre">Pre-order (N L R)</button><button class="btn small" data-tk="in">In-order (L N R)</button><button class="btn small" data-tk="post">Post-order (L R N)</button></div><div id="travInner" class="vis" style="grid-column:1/-1"></div>`;
+  const small = build([15, 10, 20, 8, 12]);
+  function show(kind){
+    el.querySelectorAll("[data-tk]").forEach(b => b.classList.toggle("primary", b.dataset.tk === kind));
+    makePlayer($("travInner"), {code: travCode(kind), cases: [
+      {label: "Tree: 15, 10, 20, 8, 12", steps: () => travSteps(small, kind)},
+      {label: "Textbook tree", steps: () => travSteps(bookTree, kind)}
+    ], extra: st => `<div class="stackbox"><b>Call stack</b> <span style="color:var(--muted);font-size:13px">(top = running now)</span>${[...st.stack].reverse().map((s, j) => `<div class="frame ${j === 0 ? "top" : ""}">${TRAV_NAME[kind]}(${s})</div>`).join("") || '<div class="frame" style="opacity:.5">empty</div>'}</div><div class="outbox"><b>Output:</b> <span class="mono">${st.out.join(" ") || "…"}</span></div>`});
+  }
+  el.querySelectorAll("[data-tk]").forEach(b => b.onclick = () => show(b.dataset.tk));
+  show("pre");
+}
+makeTravVis();
+
+/* --- traversal clicker --- */
+(function(){
+  const t = build([15, 10, 20, 8, 12, 17, 25, 6]);
+  const kinds = [["pre", "Pre-order", "Node, Left, Right: write each node down <b>before</b> going into its subtrees.", preord(t)],
+                 ["in", "In-order", "Left, Node, Right: the output will be in ascending order.", inord(t)],
+                 ["post", "Post-order", "Left, Right, Node: a node only comes out <b>after</b> both its subtrees are finished.", postord(t)]];
+  let ki = 0, k = 0, mistakes = 0, firstAll = 0;
+  const el = $("travTask");
+  function render(fb = ""){
+    const [kind, name, tip, ans] = kinds[ki];
+    const cls = {}, labels = {};
+    ans.slice(0, k).forEach((v, j) => { cls[v] = "found"; labels[v] = j + 1; });
+    el.innerHTML = `<div class="qhead"><span><b>${name}</b> (${ki + 1} of 3)</span><span class="qtag">Traversals with no mistakes: ${firstAll}</span></div>
+      <div class="qtext">${tip} Click the nodes in ${name.toLowerCase()} order.</div>
+      <div class="treewrap" id="tcTree"></div>
+      <div class="outbox"><b>Your output so far:</b> <span class="mono">${ans.slice(0, k).join(" ") || "…"}</span></div><div id="tcFb">${fb}</div>`;
+    drawTree($("tcTree"), t, {cls, labels, onNode: k < ans.length ? click : null});
+    if (k === ans.length) {
+      el.querySelector("#tcFb").innerHTML = `<div class="why good">✓ <b>${name} complete:</b> ${ans.join(" ")}${mistakes ? ` (${mistakes} wrong click${mistakes > 1 ? "s" : ""})` : " with no mistakes!"}</div><div class="navrow"><span></span>${ki < 2 ? `<button class="btn primary" id="tcNext">Next traversal ▶</button>` : `<span class="why good" style="margin:0">All three done! Press <b>Next</b> below.</span>`}</div>`;
+      if ($("tcNext")) $("tcNext").onclick = () => { ki++; k = 0; mistakes = 0; render(); };
+    }
+  }
+  function click(v){
+    const [kind, name, tip, ans] = kinds[ki];
+    if (v === ans[k]) { k++; if (k === ans.length && mistakes === 0) firstAll++; setScore("trav", firstAll, 3); render(); }
+    else {
+      mistakes++;
+      const hint = {pre: "In pre-order you output a node as soon as you arrive at it, then go left, then right.",
+                    in: "In in-order you go as far left as you can first, and output a node only when its whole left subtree is done.",
+                    post: "In post-order a node waits until both of its subtrees are finished."}[kind];
+      render(`<div class="why bad">✗ Not ${v} yet. ${hint}</div>`);
+    }
+  }
+  setScore("trav", 0, 3);
+  render();
+})();
+
+/* ================= LESSON 3 ================= */
+const INSERT_CODE = [
+"def insert(node, value):",
+"    if node is None:",
+"        return Node(value)",
+"    if value < node.value:",
+"        node.left = insert(node.left, value)",
+"    elif value > node.value:",
+"        node.right = insert(node.right, value)",
+"    return node"
+];
+function insertCodeSteps(t0, v){
+  const t = clone(t0), S = [], path = {};
+  let n = t;
+  while (true) {
+    S.push({tree: clone(t), cls: {...path, ...(n ? {[n.v]: "cur"} : {})}, line: 2, msg: n ? `Insert <b>${v}</b>. Is node ${n.v} None? No.` : `Is the node None? <b>Yes</b>: we've found an empty space.`});
+    if (!n) break;
+    const left = v < n.v;
+    S.push({tree: clone(t), cls: {...path, [n.v]: "cur"}, line: left ? 4 : 6, msg: `${v} ${left ? "&lt;" : "&gt;"} ${n.v}, so go ${left ? "left" : "right"}.`});
+    S.push({tree: clone(t), cls: {...path, [n.v]: "cur"}, line: left ? 5 : 7, msg: `Call <code>insert(node.${left ? "left" : "right"}, ${v})</code>. Whatever it returns will be stored in <code>node.${left ? "left" : "right"}</code>.`});
+    path[n.v] = "path";
+    const nx = left ? n.l : n.r;
+    if (!nx) { if (left) n.l = N(v); else n.r = N(v); var parent = n, side = left ? "left" : "right"; n = null; }
+    else n = nx;
+  }
+  S.push({tree: clone(t), cls: {...path, [v]: "found"}, line: 3, msg: `Return a <b>new Node(${v})</b>. Back in the call for ${parent.v}, line ${side === "left" ? 5 : 7} stores it in <code>node.${side}</code>, so ${v} is now the ${side} child of ${parent.v}.`});
+  S.push({tree: clone(t), cls: {...path, [v]: "found"}, line: 8, msg: `Every earlier call returns its own node unchanged, all the way back up to the root, so the rest of the tree stays linked exactly as it was.`});
+  S.forEach(x => x.frame = t);
+  return S;
+}
+makePlayer($("vis-insert"), {code: INSERT_CODE, cases: [
+  {label: "Insert 7 into the textbook tree", steps: () => insertCodeSteps(bookTree, 7)},
+  {label: "Insert 13 into the textbook tree", steps: () => insertCodeSteps(bookTree, 13)}
+]});
+
+/* --- delete watch --- */
+function deleteSteps(seq, key){
+  const t = build(seq), S = [], n = findNode(t, key), p = parentOfVal(t, key), c = nChildren(n);
+  const path = {}; let m = t;
+  while (m.v !== key) { path[m.v] = "path"; S.push({tree: clone(t), cls: {...path, [m.v]: "cur"}, msg: `Delete <b>${key}</b>. First search for it: ${key} ${key < m.v ? "&lt;" : "&gt;"} ${m.v}, go ${key < m.v ? "left" : "right"}.`}); m = key < m.v ? m.l : m.r; }
+  S.push({tree: clone(t), cls: {...path, [key]: "bad"}, msg: `Found <b>${key}</b>. It has <b>${c === 0 ? "no children" : c === 1 ? "one child" : "two children"}</b>, so this is <b>case ${c + 1}</b>.`});
+  if (c === 0) {
+    S.push({tree: clone(t), cls: {[key]: "bad", ...(p ? {[p.v]: "cur"} : {})}, msg: `Case 1, a leaf: set ${p.v}'s ${p.l === n ? "left" : "right"} link to <b>None</b>.`});
+    S.push({tree: delSucc(clone(t), key), cls: p ? {[p.v]: "found"} : {}, msg: `<b>${key} is gone.</b> Nothing else moves.`});
+  } else if (c === 1) {
+    const ch = n.l || n.r;
+    S.push({tree: clone(t), cls: {[key]: "bad", [ch.v]: "succ", ...(p ? {[p.v]: "cur"} : {})}, msg: `Case 2, one child: link ${p ? p.v : "the root"} straight to ${key}'s only child, <b>${ch.v}</b>, bypassing ${key}. ${ch.v} brings its whole subtree with it.`});
+    S.push({tree: delSucc(clone(t), key), cls: {[ch.v]: "found", ...(p ? {[p.v]: "found"} : {})}, msg: `<b>Done.</b> ${ch.v} is now the ${p && p.l === n ? "left" : "right"} child of ${p ? p.v : "nothing (it's the new root)"}, and the BST property still holds.`});
+  } else {
+    let s = n.r; const sp = {[key]: "bad", [s.v]: "path"};
+    S.push({tree: clone(t), cls: {...sp}, msg: `Case 3, two children. Find the <b>in-order successor</b>: go <b>right once</b>, to ${s.v}…`});
+    while (s.l) { s = s.l; sp[s.v] = "path"; S.push({tree: clone(t), cls: {...sp}, msg: `…then <b>left</b> as far as possible: ${s.v}.`}); }
+    S.push({tree: clone(t), cls: {[key]: "bad", [s.v]: "succ"}, msg: `The successor is <b>${s.v}</b>: the smallest value in ${key}'s right subtree. It has ${s.r ? "one (right) child" : "no children"}.`});
+    const t2 = clone(t); findNode(t2, key).v = s.v;
+    const lab = {}; lab[s.v] = "copy";
+    S.push({tree: t2, cls: {[s.v]: "succ"}, msg: `<b>Copy</b> ${s.v} into the node that held ${key}. For a moment ${s.v} appears twice…`});
+    S.push({tree: delSucc(clone(t), key), cls: {[s.v]: "found"}, msg: `…so <b>delete</b> the original ${s.v} from the right subtree. That is ${s.r ? "case 2 (one child)" : "case 1 (a leaf)"}, which is easy. Find, copy, delete: done, and the BST property still holds.`});
+  }
+  return S;
+}
+makePlayer($("delWatch"), {cases: [
+  {label: "Case 1: delete 6 (a leaf)", steps: () => deleteSteps(BOOK, 6)},
+  {label: "Case 2: delete 12 (one child)", steps: () => deleteSteps(BOOK, 12)},
+  {label: "Case 3: delete 10 (two children)", steps: () => deleteSteps(BOOK, 10)},
+  {label: "Case 3: delete 5 (two children)", steps: () => deleteSteps(BOOK, 5)}
+]});
+
+/* --- delete practice --- */
+(function(){
+  let t = build([50, 30, 70, 20, 40, 60, 80, 35, 45, 65]);
+  const KEYS = [60, 30, 80, 50];
+  let i = 0, stage = "case", wrong = false, first = 0;
+  const el = $("delTask");
+  function render(fb = ""){
+    const key = KEYS[i];
+    if (key === undefined) {
+      el.innerHTML = `<div class="treewrap" id="dTree"></div><div class="why good"><b>All four deletions done!</b> ${first} of ${KEYS.length} right first time. The tree is still a valid BST: in-order gives ${inord(t).join(", ")}.</div>`;
+      drawTree($("dTree"), t, {}); return;
+    }
+    el.innerHTML = `<div class="qhead"><span><b>Delete ${key}</b> (${i + 1} of ${KEYS.length})</span><span class="qtag">First-time correct: ${first}</span></div>
+      <div class="qtext">${stage === "case" ? `Which case is deleting <b>${key}</b>?` : `<b>Click the in-order successor</b> of ${key}.`}</div>
+      <div class="treewrap" id="dTree"></div>
+      ${stage === "case" ? `<div class="ctrls"><button class="btn" data-c="0">Case 1: leaf</button><button class="btn" data-c="1">Case 2: one child</button><button class="btn" data-c="2">Case 3: two children</button></div>` : ""}
+      <div id="dFb">${fb}</div>`;
+    drawTree($("dTree"), t, {cls: {[key]: "bad"}, onNode: stage === "succ" ? pickSucc : null});
+    el.querySelectorAll("[data-c]").forEach(b => b.onclick = () => pickCase(+b.dataset.c));
+  }
+  function pickCase(c){
+    const n = findNode(t, KEYS[i]), real = nChildren(n);
+    if (c !== real) { wrong = true; el.querySelector("#dFb").innerHTML = `<div class="why bad">✗ Count ${KEYS[i]}'s children again: how many nodes link directly below it?</div>`; return; }
+    if (real === 2) { stage = "succ"; render(`<div class="why good">✓ Two children. Now find the successor: right once, then left as far as you can.</div>`); }
+    else finish(real === 0 ? `✓ Case 1: ${KEYS[i]} is a leaf, so its parent's link is set to None.` : `✓ Case 2: ${KEYS[i]}'s parent now links straight to its only child, ${(n.l || n.r).v}.`);
+  }
+  function pickSucc(v){
+    const n = findNode(t, KEYS[i]), s = successor(n);
+    if (v !== s.v) {
+      wrong = true;
+      el.querySelector("#dFb").innerHTML = `<div class="why bad">✗ Not ${v}. ${v < KEYS[i] ? "That's in the left subtree: the successor is in the <b>right</b> subtree." : "Go right once from " + KEYS[i] + ", then keep going <b>left</b> until there is no left child."}</div>`;
+      return;
+    }
+    finish(`✓ ${s.v} is the in-order successor. Copy ${s.v} into ${KEYS[i]}'s node, then delete the original ${s.v} (${s.r ? "one child" : "a leaf"}).`);
+  }
+  function finish(msg){
+    if (!wrong) first++;
+    setScore("delete", first, KEYS.length);
+    const before = clone(t), key = KEYS[i];
+    t = delSucc(t, key);
+    el.innerHTML = `<div class="qhead"><span><b>Delete ${key}</b></span><span class="qtag">First-time correct: ${first}</span></div>
+      <div class="grid2"><div><p style="margin:0;font-weight:700">Before</p><div class="treewrap" id="dB"></div></div><div><p style="margin:0;font-weight:700">After</p><div class="treewrap" id="dA"></div></div></div>
+      <div class="why good">${msg}</div><div class="navrow"><span></span><button class="btn primary" id="dNext">${i === KEYS.length - 1 ? "Finish ✓" : "Next deletion ▶"}</button></div>`;
+    drawTree($("dB"), before, {cls: {[key]: "bad"}, width: 520});
+    drawTree($("dA"), t, {width: 520});
+    $("dNext").onclick = () => { i++; stage = "case"; wrong = false; render(); };
+  }
+  setScore("delete", 0, KEYS.length);
+  render();
+})();
+
+/* ================= Python runner (Pyodide in a worker) ================= */
+const PYO = new URL(new URLSearchParams(location.search).get("pyodide") || "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/", location.href).href;
+let worker = null, workerReady = null;
+function makeWorker(){
+  const src = `
+    importScripts(${JSON.stringify(PYO)} + "pyodide.js");
+    let py; const ready = loadPyodide({indexURL:${JSON.stringify(PYO)}}).then(p => { py = p; postMessage({ready:true}); }).catch(e => postMessage({loadError:String(e)}));
+    onmessage = async (e) => {
+      await ready;
+      const out = [];
+      py.setStdout({batched: s => out.push(s)});
+      py.setStderr({batched: s => out.push(s)});
+      const g = py.globals.get("dict")();
+      let err = null;
+      try { await py.runPythonAsync(e.data.code, {globals: g}); }
+      catch (x) { err = String(x.message || x); }
+      let testOut = [];
+      if (!err && e.data.tests) {
+        py.setStdout({batched: s => testOut.push(s)});
+        try { await py.runPythonAsync(e.data.tests, {globals: g}); }
+        catch (x) { testOut.push("@@FAIL Your code crashed while being tested: " + String(x.message || x).trim().split("\\n").pop()); }
+      }
+      postMessage({out: out.join("\\n"), err, tests: testOut});
+    };`;
+  worker = new Worker(URL.createObjectURL(new Blob([src], {type:"text/javascript"})));
+  workerReady = new Promise((res, rej) => {
+    worker.addEventListener("message", function h(e){ if (e.data.ready){ worker.removeEventListener("message", h); res(); } else if (e.data.loadError){ rej(e.data.loadError); } });
+    worker.onerror = ev => rej(ev.message || "error");
+  });
+}
+async function runPython(code, tests, onStatus){
+  if (!worker) { makeWorker(); onStatus("Loading Python in your browser (only the first time, about 10 seconds)…"); }
+  try { await Promise.race([workerReady, new Promise((_,r)=>setTimeout(()=>r("timeout"),45000))]); }
+  catch (e) { worker && worker.terminate(); worker = null; throw new Error("load"); }
+  onStatus("Running…");
+  return new Promise(res => {
+    const t = setTimeout(() => { worker.terminate(); worker = null; res({timeout:true}); }, 6000);
+    worker.onmessage = e => { if (e.data.ready) return; clearTimeout(t); res(e.data); };
+    worker.postMessage({code, tests});
+  });
+}
+
+/* ================= coding tasks ================= */
+const NODE_CLASS = `class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+`;
+const MAKE = `def make(value, left=None, right=None):
+    n = Node(value)
+    n.left = left
+    n.right = right
+    return n
+
+# the textbook tree
+root = make(10, make(5, make(3), make(8, make(6), make(9))),
+                make(12, None, make(16, make(15))))
+`;
+const PY_HELPERS = `
+import random as _r, io as _io, contextlib as _cl
+class _N:
+    def __init__(self, v): self.value = v; self.left = None; self.right = None
+def _ins(n, v):
+    if n is None: return _N(v)
+    if v < n.value: n.left = _ins(n.left, v)
+    elif v > n.value: n.right = _ins(n.right, v)
+    return n
+def _build(seq, cls=_N):
+    r = None
+    def ins(n, v):
+        if n is None:
+            x = cls(v); x.left = None; x.right = None; return x
+        if v < n.value: n.left = ins(n.left, v)
+        elif v > n.value: n.right = ins(n.right, v)
+        return n
+    for v in seq: r = ins(r, v)
+    return r
+def _pre(n): return [] if n is None else [n.value] + _pre(n.left) + _pre(n.right)
+def _in(n): return [] if n is None else _in(n.left) + [n.value] + _in(n.right)
+def _post(n): return [] if n is None else _post(n.left) + _post(n.right) + [n.value]
+def _del(n, k, succ=True):
+    if n is None: return n
+    if k < n.value: n.left = _del(n.left, k, succ)
+    elif k > n.value: n.right = _del(n.right, k, succ)
+    else:
+        if n.left is None: return n.right
+        if n.right is None: return n.left
+        if succ:
+            s = n.right
+            while s.left: s = s.left
+            n.value = s.value; n.right = _del(n.right, s.value, succ)
+        else:
+            s = n.left
+            while s.right: s = s.right
+            n.value = s.value; n.left = _del(n.left, s.value, succ)
+    return n
+_r.seed(5)
+_seqs = [[10, 5, 12, 3, 8, 16, 6, 9, 15], [50, 30, 70, 20, 40, 60, 80, 35, 45, 65], [1, 2, 3, 4, 5], [5, 4, 3, 2, 1], [7], []]
+_seqs += [_r.sample(range(1, 100), _r.randint(5, 14)) for _ in range(5)]
+def _has(name):
+    if name not in globals() or not callable(globals()[name]):
+        print("@@FAIL I can't find a function called " + name + ". Did you rename it?")
+        return False
+    return True
+`;
+const TASKS = {
+  node: {
+    fn: "Node", minutes: 6,
+    steps: [
+      "<b>TODO 1:</b> in <code>__init__</code>, store the value: <code>self.value = value</code>.",
+      "<b>TODO 2:</b> set <code>self.left</code> and <code>self.right</code> to <code>None</code>. A new node has no children yet.",
+      "<b>TODO 3:</b> link nodes to build the tree in the comment, starting from <code>root = Node(15)</code>.",
+      "Press <b>Run and test</b>."
+    ],
+    expected: "15 10 20\n8 12",
+    starter:
+`class Node:
+    def __init__(self, value):
+        # TODO 1: store the value
+        # TODO 2: no children yet: set left and right to None
+        pass
+
+
+# TODO 3: build this tree by creating Node objects and linking them
+#          15
+#         /  \\
+#       10    20
+#      /  \\
+#     8    12
+root = Node(15)
+
+
+print(root.value, root.left.value, root.right.value)   # EXPECTED: 15 10 20
+print(root.left.left.value, root.left.right.value)     # EXPECTED: 8 12
+`,
+    hints: [
+      "Delete <code>pass</code>, then write three lines inside <code>__init__</code>, each starting with <code>self.</code>",
+      "Link a child with an assignment: <code>root.left = Node(10)</code> and <code>root.right = Node(20)</code>.",
+      "Go one level deeper through the left child: <code>root.left.left = Node(8)</code> and <code>root.left.right = Node(12)</code>."
+    ],
+    test: () => PY_HELPERS + `
+if _has("Node"):
+    _x = Node(7)
+    if getattr(_x, "value", "missing") != 7: print("@@FAIL Node(7).value should be 7.")
+    elif getattr(_x, "left", "missing") is not None or getattr(_x, "right", "missing") is not None: print("@@FAIL A new Node should have left and right set to None.")
+    elif "root" not in globals(): print("@@FAIL I can't find the variable root.")
+    elif _pre(root) != [15, 10, 8, 12, 20] or _in(root) != [8, 10, 12, 15, 20]: print("@@FAIL Your tree's shape isn't right yet. Pre-order should be 15 10 8 12 20, but yours is " + " ".join(map(str, _pre(root))) + ".")
+    else: print("@@PASS Your Node class works and your tree has exactly the right shape.")
+`,
+    solution:
+`class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+
+root = Node(15)
+root.left = Node(10)
+root.right = Node(20)
+root.left.left = Node(8)
+root.left.right = Node(12)
+
+print(root.value, root.left.value, root.right.value)   # 15 10 20
+print(root.left.left.value, root.left.right.value)     # 8 12`,
+    stretch: `<b>Stretch:</b> add 17 and 25 to the tree by linking them yourself. Where must each one go? Then print <code>root.right.left.value</code>.`,
+    stretchSol:
+`root.right.left = Node(17)    # 17 > 15, go right; 17 < 20, go left
+root.right.right = Node(25)   # 25 > 15, go right; 25 > 20, go right
+print(root.right.left.value)  # 17`
+  },
+  search: {
+    fn: "search", minutes: 8,
+    steps: [
+      "The <code>Node</code> class and the textbook tree are set up for you.",
+      "<b>TODO 1:</b> if <code>node is None</code>, the key isn't there: <code>return False</code>.",
+      "<b>TODO 2:</b> if <code>key == node.value</code>, <code>return True</code>.",
+      "<b>TODO 3:</b> otherwise, search <b>only one</b> subtree: left if the key is smaller, right if it's larger. Return what that search returns.",
+      "Press <b>Run and test</b>. The tests also check that you never search both sides."
+    ],
+    expected: "True\nFalse",
+    starter: NODE_CLASS + "\n" + MAKE + `
+
+def search(node, key):
+    # TODO 1: fallen off the tree? return False
+    # TODO 2: found it? return True
+    # TODO 3: search the left OR right subtree and return the result
+    pass
+
+
+print(search(root, 9))    # EXPECTED: True
+print(search(root, 11))   # EXPECTED: False
+`,
+    hints: [
+      "Start with <code>if node is None:</code> then <code>return False</code>. This is the base case that stops the recursion.",
+      "Then <code>if key == node.value:</code> → <code>return True</code>, then <code>elif key &lt; node.value:</code> → search left.",
+      "Don't forget <code>return</code> in front of the recursive call: <code>return search(node.left, key)</code>. Without it, the answer gets lost on the way back up."
+    ],
+    test: () => PY_HELPERS + `
+class _Spy(_N):
+    hits = 0
+    def __getattribute__(self, a):
+        if a in ("left", "right"): _Spy.hits += 1
+        return object.__getattribute__(self, a)
+if _has("search"):
+    _ok = True
+    for _s in _seqs:
+        _t = _build(_s)
+        for _k in list(_s) + [0, 1000, 50]:
+            _got = search(_t, _k)
+            if bool(_got) != (_k in _s) or _got not in (True, False):
+                print("@@FAIL search(tree of " + str(_s) + ", " + str(_k) + ") returned " + str(_got) + ", expected " + str(_k in _s)); _ok = False; break
+        if not _ok: break
+    if _ok:
+        _t = _build([512, 256, 768] + _r.sample(range(1, 1024), 1023), _Spy)
+        _Spy.hits = 0; search(_t, 0); search(_t, 1024)
+        if _Spy.hits > 120:
+            print("@@FAIL Your search followed " + str(_Spy.hits) + " links on a tree of 1023 nodes. A BST search should only follow one path. Are you searching both subtrees?"); _ok = False
+    if _ok: print("@@PASS All tests passed, including empty trees, values that aren't there and the root itself. Your search follows just one path.")
+`,
+    solution: NODE_CLASS + "\n" + MAKE + `
+
+def search(node, key):
+    if node is None:              # fallen off the tree
+        return False
+    if key == node.value:         # found it
+        return True
+    elif key < node.value:        # smaller: left subtree only
+        return search(node.left, key)
+    else:                         # larger: right subtree only
+        return search(node.right, key)
+
+
+print(search(root, 9))    # True
+print(search(root, 11))   # False`,
+    stretch: `<b>Stretch:</b> write <code>search_iterative(node, key)</code> that does the same with a <code>while</code> loop instead of recursion. Then write <code>find_min(node)</code>: where is the smallest value in a BST?`,
+    stretchSol:
+`def search_iterative(node, key):
+    while node is not None:
+        if key == node.value:
+            return True
+        node = node.left if key < node.value else node.right
+    return False
+
+
+def find_min(node):        # keep going left
+    while node.left is not None:
+        node = node.left
+    return node.value
+
+print(search_iterative(root, 15), find_min(root))   # True 3`
+  },
+  trav: {
+    fn: "in_order", minutes: 10,
+    steps: [
+      "<b>TODO 1:</b> complete <code>in_order</code>: base case first, then left, print, right.",
+      "<b>TODO 2:</b> complete <code>pre_order</code>: print, left, right.",
+      "<b>TODO 3:</b> complete <code>post_order</code>: left, right, print.",
+      "Use <code>print(node.value, end=\" \")</code> so the values print on one line. Press <b>Run and test</b>."
+    ],
+    expected: "3 5 6 8 9 10 12 15 16\n10 5 3 8 6 9 12 16 15\n3 6 9 8 5 15 16 12 10",
+    starter: NODE_CLASS + "\n" + MAKE + `
+
+def in_order(node):
+    # TODO 1: if node is None, return; else left, print, right
+    pass
+
+
+def pre_order(node):
+    # TODO 2: print, left, right
+    pass
+
+
+def post_order(node):
+    # TODO 3: left, right, print
+    pass
+
+
+in_order(root); print()     # EXPECTED: 3 5 6 8 9 10 12 15 16
+pre_order(root); print()    # EXPECTED: 10 5 3 8 6 9 12 16 15
+post_order(root); print()   # EXPECTED: 3 6 9 8 5 15 16 12 10
+`,
+    hints: [
+      "Each function starts the same way: <code>if node is None:</code> then <code>return</code>.",
+      "In-order is <code>in_order(node.left)</code>, then <code>print(node.value, end=\" \")</code>, then <code>in_order(node.right)</code>.",
+      "Each function must call <b>itself</b>: pre_order calls pre_order, post_order calls post_order. Only the position of the print line changes."
+    ],
+    test: () => PY_HELPERS + `
+def _cap(f, t):
+    _b = _io.StringIO()
+    with _cl.redirect_stdout(_b): f(t)
+    return _b.getvalue().split()
+_ok = True
+for _name, _ref in (("in_order", _in), ("pre_order", _pre), ("post_order", _post)):
+    if not _has(_name): _ok = False; break
+    for _s in _seqs:
+        _t = _build(_s); _got = _cap(globals()[_name], _t); _want = [str(x) for x in _ref(_t)]
+        if _got != _want:
+            print("@@FAIL " + _name + " on the tree built from " + str(_s) + " printed " + (" ".join(_got) or "nothing") + ", expected " + (" ".join(_want) or "nothing")); _ok = False; break
+    if not _ok: break
+if _ok: print("@@PASS All three traversals passed on " + str(len(_seqs)) + " different trees, including an empty tree and a chain.")
+`,
+    solution: NODE_CLASS + "\n" + MAKE + `
+
+def in_order(node):              # Left, Node, Right
+    if node is None:
+        return
+    in_order(node.left)
+    print(node.value, end=" ")
+    in_order(node.right)
+
+
+def pre_order(node):             # Node, Left, Right
+    if node is None:
+        return
+    print(node.value, end=" ")
+    pre_order(node.left)
+    pre_order(node.right)
+
+
+def post_order(node):            # Left, Right, Node
+    if node is None:
+        return
+    post_order(node.left)
+    post_order(node.right)
+    print(node.value, end=" ")
+
+
+in_order(root); print()     # 3 5 6 8 9 10 12 15 16
+pre_order(root); print()    # 10 5 3 8 6 9 12 16 15
+post_order(root); print()   # 3 6 9 8 5 15 16 12 10`,
+    stretch: `<b>Stretch:</b> write <code>count_nodes(node)</code> and <code>tree_height(node)</code>, both recursive. For the textbook tree they should return 9 and 4.`,
+    stretchSol:
+`def count_nodes(node):
+    if node is None:
+        return 0
+    return 1 + count_nodes(node.left) + count_nodes(node.right)
+
+
+def tree_height(node):
+    if node is None:
+        return 0
+    return 1 + max(tree_height(node.left), tree_height(node.right))
+
+print(count_nodes(root), tree_height(root))   # 9 4`
+  },
+  insert: {
+    fn: "insert", minutes: 10,
+    steps: [
+      "<b>TODO 1:</b> if <code>node is None</code>, you've found the empty space: <code>return Node(value)</code>.",
+      "<b>TODO 2:</b> if the value is smaller, insert into the left subtree and store the result: <code>node.left = insert(node.left, value)</code>.",
+      "<b>TODO 3:</b> if it's larger, do the same on the right. (Equal values are ignored: no duplicates.)",
+      "<b>TODO 4:</b> <code>return node</code> at the end, so the tree stays linked. Press <b>Run and test</b>."
+    ],
+    expected: "20 30 40 50 60 70 80\n50 30 70",
+    starter: NODE_CLASS + `
+
+def in_order(node):
+    if node is None:
+        return
+    in_order(node.left)
+    print(node.value, end=" ")
+    in_order(node.right)
+
+
+def insert(node, value):
+    # TODO 1: empty space? return a new Node
+    # TODO 2: smaller? insert into the left subtree
+    # TODO 3: larger? insert into the right subtree
+    # TODO 4: return this node
+    pass
+
+
+root = None
+for v in [50, 30, 70, 20, 40, 60, 80]:
+    root = insert(root, v)
+
+in_order(root); print()                              # EXPECTED: 20 30 40 50 60 70 80
+print(root.value, root.left.value, root.right.value) # EXPECTED: 50 30 70
+`,
+    hints: [
+      "The base case: <code>if node is None:</code> → <code>return Node(value)</code>.",
+      "Then <code>if value &lt; node.value:</code> → <code>node.left = insert(node.left, value)</code>, and <code>elif value &gt; node.value:</code> for the right.",
+      "The last line, <code>return node</code>, must line up with the first <code>if</code>, not sit inside an elif. Every call has to hand its node back to its parent."
+    ],
+    test: () => PY_HELPERS + `
+if _has("insert"):
+    _ok = True
+    for _s in _seqs + [[3, 3, 1, 1]]:
+        _t = None
+        for _v in _s: _t = insert(_t, _v)
+        _want = _build(_s)
+        if _pre(_t) != _pre(_want):
+            print("@@FAIL Inserting " + str(_s) + " gave pre-order " + (" ".join(map(str, _pre(_t))) or "an empty tree") + ", expected " + (" ".join(map(str, _pre(_want))) or "an empty tree")); _ok = False; break
+    if _ok: print("@@PASS All tests passed: every tree has exactly the right shape, including chains, a single node and duplicate values.")
+`,
+    solution: NODE_CLASS + `
+
+def in_order(node):
+    if node is None:
+        return
+    in_order(node.left)
+    print(node.value, end=" ")
+    in_order(node.right)
+
+
+def insert(node, value):
+    if node is None:                         # empty space found
+        return Node(value)
+    if value < node.value:
+        node.left = insert(node.left, value)
+    elif value > node.value:
+        node.right = insert(node.right, value)
+    return node                              # hand this node back up
+
+
+root = None
+for v in [50, 30, 70, 20, 40, 60, 80]:
+    root = insert(root, v)
+
+in_order(root); print()                              # 20 30 40 50 60 70 80
+print(root.value, root.left.value, root.right.value) # 50 30 70`,
+    stretch: `<b>Stretch:</b> insert the values 1 to 7 in order and print the height of the tree (write <code>tree_height</code> if you didn't in lesson 2). Then insert 4, 2, 6, 1, 3, 5, 7. What do you notice?`,
+    stretchSol:
+`def tree_height(node):
+    if node is None:
+        return 0
+    return 1 + max(tree_height(node.left), tree_height(node.right))
+
+chain = None
+for v in [1, 2, 3, 4, 5, 6, 7]:
+    chain = insert(chain, v)
+balanced = None
+for v in [4, 2, 6, 1, 3, 5, 7]:
+    balanced = insert(balanced, v)
+print(tree_height(chain), tree_height(balanced))   # 7 3`
+  },
+  delete: {
+    fn: "delete", minutes: 15,
+    steps: [
+      "<code>min_value_node</code> is written for you: it goes left as far as possible.",
+      "<b>TODO 1:</b> search, just like insert: if the key is smaller, <code>node.left = delete(node.left, key)</code>; if larger, the same on the right.",
+      "<b>TODO 2:</b> found it, cases 1 and 2: if there is no left child, <code>return node.right</code>; if there is no right child, <code>return node.left</code>. (A leaf returns None either way.)",
+      "<b>TODO 3:</b> case 3: find the successor in the right subtree, copy its value into <code>node.value</code>, then delete that value from <code>node.right</code>.",
+      "<code>return node</code> at the end. Press <b>Run and test</b>."
+    ],
+    expected: "20 35 40 45 65 70 80\n65 35 70",
+    starter: NODE_CLASS + `
+
+def insert(node, value):
+    if node is None:
+        return Node(value)
+    if value < node.value:
+        node.left = insert(node.left, value)
+    elif value > node.value:
+        node.right = insert(node.right, value)
+    return node
+
+
+def in_order(node):
+    if node is None:
+        return
+    in_order(node.left)
+    print(node.value, end=" ")
+    in_order(node.right)
+
+
+def min_value_node(node):
+    current = node
+    while current.left is not None:
+        current = current.left
+    return current
+
+
+def delete(node, key):
+    if node is None:
+        return node
+    # TODO 1: key smaller? delete from the left subtree. Larger? from the right.
+    # TODO 2: found it. No left child? return the right child.
+    #         No right child? return the left child.
+    # TODO 3: two children: copy the in-order successor's value into this node,
+    #         then delete the successor from the right subtree.
+    return node
+
+
+root = None
+for v in [50, 30, 70, 20, 40, 60, 80, 35, 45, 65]:
+    root = insert(root, v)
+for key in [60, 30, 50]:
+    root = delete(root, key)
+
+in_order(root); print()                              # EXPECTED: 20 35 40 45 65 70 80
+print(root.value, root.left.value, root.right.value) # EXPECTED: 65 35 70
+`,
+    hints: [
+      "Structure it like insert: <code>if key &lt; node.value:</code> → <code>node.left = delete(node.left, key)</code>, <code>elif key &gt; node.value:</code> → the right, <code>else:</code> → you've found it.",
+      "Inside the <code>else:</code> write <code>if node.left is None: return node.right</code> and <code>if node.right is None: return node.left</code>. This handles leaves and one-child nodes.",
+      "Case 3: <code>succ = min_value_node(node.right)</code>, then <code>node.value = succ.value</code>, then <code>node.right = delete(node.right, succ.value)</code>."
+    ],
+    test: () => PY_HELPERS + `
+if _has("delete"):
+    _ok = True
+    for _s in _seqs:
+        if not _s: continue
+        for _k in _s + [0, 999]:
+            _t = _build(_s, Node) if "Node" in globals() else _build(_s)
+            _got = delete(_t, _k)
+            _a = _pre(_del(_build(_s), _k, True)); _b = _pre(_del(_build(_s), _k, False))
+            if _pre(_got) not in (_a, _b):
+                print("@@FAIL Deleting " + str(_k) + " from the tree built from " + str(_s) + " gave pre-order " + (" ".join(map(str, _pre(_got))) or "an empty tree") + ", expected " + (" ".join(map(str, _a)) or "an empty tree")); _ok = False; break
+        if not _ok: break
+    if _ok: print("@@PASS All deletion tests passed: leaves, one-child nodes, two-child nodes, the root and keys that aren't in the tree.")
+`,
+    solution: NODE_CLASS + `
+
+def insert(node, value):
+    if node is None:
+        return Node(value)
+    if value < node.value:
+        node.left = insert(node.left, value)
+    elif value > node.value:
+        node.right = insert(node.right, value)
+    return node
+
+
+def in_order(node):
+    if node is None:
+        return
+    in_order(node.left)
+    print(node.value, end=" ")
+    in_order(node.right)
+
+
+def min_value_node(node):
+    current = node
+    while current.left is not None:
+        current = current.left
+    return current
+
+
+def delete(node, key):
+    if node is None:
+        return node
+    if key < node.value:                       # search left
+        node.left = delete(node.left, key)
+    elif key > node.value:                     # search right
+        node.right = delete(node.right, key)
+    else:                                      # found it
+        if node.left is None:                  # case 1 or 2
+            return node.right
+        if node.right is None:                 # case 2
+            return node.left
+        succ = min_value_node(node.right)      # case 3: find
+        node.value = succ.value                # copy
+        node.right = delete(node.right, succ.value)   # delete
+    return node
+
+
+root = None
+for v in [50, 30, 70, 20, 40, 60, 80, 35, 45, 65]:
+    root = insert(root, v)
+for key in [60, 30, 50]:
+    root = delete(root, key)
+
+in_order(root); print()                              # 20 35 40 45 65 70 80
+print(root.value, root.left.value, root.right.value) # 65 35 70`,
+    stretch: `<b>Stretch:</b> write <code>delete_pred(node, key)</code>, which uses the in-order <b>predecessor</b> (the largest value in the left subtree) instead. Delete 50 from the original tree with each version and compare the roots.`,
+    stretchSol:
+`def max_value_node(node):
+    current = node
+    while current.right is not None:
+        current = current.right
+    return current
+
+
+def delete_pred(node, key):
+    if node is None:
+        return node
+    if key < node.value:
+        node.left = delete_pred(node.left, key)
+    elif key > node.value:
+        node.right = delete_pred(node.right, key)
+    else:
+        if node.left is None:
+            return node.right
+        if node.right is None:
+            return node.left
+        pred = max_value_node(node.left)           # largest on the left
+        node.value = pred.value
+        node.left = delete_pred(node.left, pred.value)
+    return node
+
+a = b = None
+for v in [50, 30, 70, 20, 40, 60, 80, 35, 45, 65]:
+    a = insert(a, v); b = insert(b, v)
+print(delete(a, 50).value, delete_pred(b, 50).value)   # 60 45`
+  }
+};
+
+const solved = {};
+function makeTask(el, key){
+  const T = TASKS[key];
+  let left = T.minutes * 60, ticking = null, hintsShown = 0, passed = false, timeUp = false;
+  el.innerHTML = `
+    <div>
+      <div class="card">
+        <div class="timer"><span class="t">${String(T.minutes).padStart(2,"0")}:00</span><button class="btn small t-btn">▶ Start timer</button><span style="font-size:14px;color:var(--muted)">Suggested time</span></div>
+        <h3>What to do</h3>
+        <ol class="how">${T.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+        <p style="margin:12px 0 4px"><b>Expected output</b></p>
+        <div class="expect">${esc(T.expected)}</div>
+        <p style="margin:14px 0 6px"><b>Stuck?</b> Take a hint. Each one gives a bit more away.</p>
+        <button class="btn small h-btn">💡 Show hint 1 of 3</button>
+        <div class="hints"></div>
+      </div>
+      <div class="card"><div style="font-size:15.5px">${T.stretch}</div></div>
+    </div>
+    <div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <h3 style="margin:0">Your code <span class="badge status">Not tested yet</span></h3>
+          <span style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn small c-copy" title="Copy to paste into IDLE or VS Code">📋 Copy</button>
+            <button class="btn small c-reset">↺ Reset</button>
+            <button class="btn primary small c-run">▶ Run and test</button>
+          </span>
+        </div>
+        <textarea class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code editor"></textarea>
+        <div class="out" aria-live="polite"><span class="info">Your output and test results appear here.</span></div>
+        <p style="font-size:14px;color:var(--muted);margin:8px 0 0">Prefer IDLE or VS Code? Press <b>Copy</b>, write it there, then paste it back here to test it. Save your finished file as <code>bst_${key}.py</code>.</p>
+      </div>
+      <div class="lockbox">
+        <h3 style="margin:0 0 4px">🔒 Model answer</h3>
+        <div class="why lockwhy" style="padding:0;margin:0">This unlocks when your tests pass, the timer runs out, or you've used all 3 hints. Have a proper go first!</div>
+        <button class="btn small s-btn" style="margin-top:10px" disabled>Show model answer</button>
+        <div class="sol"></div>
+      </div>
+    </div>`;
+  const q = s => el.querySelector(s);
+  const ed = q(".editor");
+  ed.value = T.starter;
+  ed.addEventListener("keydown", e => {
+    const s = ed.selectionStart, en = ed.selectionEnd, v = ed.value;
+    if (e.key === "Tab") {
+      e.preventDefault();
+      if (e.shiftKey) {
+        const ls = v.lastIndexOf("\n", s - 1) + 1;
+        if (v.slice(ls, ls + 4) === "    ") { ed.value = v.slice(0, ls) + v.slice(ls + 4); ed.selectionStart = ed.selectionEnd = Math.max(ls, s - 4); }
+      } else { ed.setRangeText("    ", s, en, "end"); }
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const ls = v.lastIndexOf("\n", s - 1) + 1, line = v.slice(ls, s);
+      let ind = line.match(/^ */)[0];
+      if (/:\s*(#.*)?$/.test(line)) ind += "    ";
+      ed.setRangeText("\n" + ind, s, en, "end");
+    }
+  });
+  function updateLock(){
+    const unlocked = passed || timeUp || hintsShown >= 3;
+    q(".s-btn").disabled = !unlocked;
+    if (unlocked) q(".lockwhy").textContent = passed ? "Well done! Compare your code with the model answer." : "Compare the model answer with your code carefully, then try to fix yours.";
+  }
+  q(".t-btn").onclick = () => {
+    if (ticking) { clearInterval(ticking); ticking = null; q(".t-btn").textContent = "▶ Resume"; return; }
+    q(".t-btn").textContent = "⏸ Pause";
+    ticking = setInterval(() => {
+      left--; q(".t").textContent = `${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;
+      if (left <= 0) { clearInterval(ticking); ticking = null; timeUp = true; q(".timer").classList.add("up"); q(".t-btn").textContent = "Time's up"; q(".t-btn").disabled = true; updateLock(); }
+    }, 1000);
+  };
+  q(".h-btn").onclick = () => {
+    if (hintsShown >= 3) return;
+    q(".hints").insertAdjacentHTML("beforeend", `<div class="hint"><b>Hint ${hintsShown+1}:</b> ${T.hints[hintsShown]}</div>`);
+    hintsShown++;
+    q(".h-btn").textContent = hintsShown < 3 ? `💡 Show hint ${hintsShown+1} of 3` : "No more hints";
+    q(".h-btn").disabled = hintsShown >= 3;
+    updateLock();
+  };
+  q(".s-btn").onclick = () => {
+    q(".sol").innerHTML = `<div class="codebox" style="margin-top:10px">${codeHTML(T.solution.split("\n"))}</div>
+      <details class="check"><summary>Stretch task answer</summary><div class="codebox" style="margin-top:8px">${codeHTML(T.stretchSol.split("\n"))}</div></details>`;
+    q(".s-btn").hidden = true;
+  };
+  q(".c-reset").onclick = () => { if (confirm("Reset to the starter code? Your changes will be lost.")) ed.value = T.starter; };
+  q(".c-copy").onclick = async () => { try { await navigator.clipboard.writeText(ed.value); } catch { ed.select(); document.execCommand("copy"); } q(".c-copy").textContent = "✓ Copied"; setTimeout(()=>q(".c-copy").textContent="📋 Copy", 1500); };
+  q(".c-run").onclick = async () => {
+    const out = q(".out"), code = ed.value, status = q(".status");
+    q(".c-run").disabled = true;
+    try {
+      const r = await runPython(code, T.test(), msg => out.innerHTML = `<span class="info">${msg}</span>`);
+      if (r.timeout) {
+        out.innerHTML = `<span class="fail">✗ Your code ran for too long and was stopped. Have you made an infinite loop or a recursive call with no base case?</span>`;
+        status.textContent = "Not passing"; status.className = "badge status";
+      } else {
+        let h = "";
+        if (r.out) h += `<b>Your output:</b>\n${esc(r.out)}\n`;
+        if (r.err) {
+          const lines = r.err.trim().split("\n");
+          const lineNo = (r.err.match(/File "<exec>", line (\d+)/g) || []).pop();
+          h += `\n<span class="fail">✗ Error: ${esc(lines[lines.length-1])}${lineNo ? ` (${lineNo.replace(/File "<exec>", /, "")})` : ""}</span>`;
+          if (/IndentationError|expected an indented block/.test(r.err)) h += `\n<span class="info">Tip: everything inside a function, loop or if must be indented 4 more spaces than the line above it.</span>`;
+          if (/'NoneType' object has no attribute/.test(r.err)) h += `\n<span class="info">Tip: you've tried to use .value, .left or .right on None. Check your base case (if node is None) comes first, and that your functions return the node.</span>`;
+          if (/object has no attribute 'value'/.test(r.err) && !/NoneType/.test(r.err)) h += `\n<span class="info">Tip: your Node doesn't have a value attribute yet. Set self.value = value inside __init__.</span>`;
+          if (/RecursionError/.test(r.err)) h += `\n<span class="info">Tip: your function keeps calling itself. Is there a base case, and does each call move to node.left or node.right?</span>`;
+          status.textContent = "Error"; status.className = "badge status";
+        } else {
+          const outAll = (r.out || "").trim().split("\n").map(x => x.trim()).join("\n");
+          if (outAll === T.expected) h += `<span class="pass">✓ Output matches the expected output.</span>\n`;
+          else h += `<span class="info">Expected output:\n${esc(T.expected)}</span>\n`;
+          r.tests.forEach(t => {
+            if (t.startsWith("@@PASS")) h += `<span class="pass">✓ ${esc(t.slice(7))}</span>\n`;
+            else if (t.startsWith("@@FAIL")) h += `<span class="fail">✗ ${esc(t.slice(7))}</span>\n`;
+          });
+          if (r.tests.some(t => t.startsWith("@@PASS"))) { passed = true; solved[key] = true; status.textContent = "✓ All tests pass"; status.className = "badge status ok"; updateLock(); }
+          else { status.textContent = "Not passing yet"; status.className = "badge status"; }
+        }
+        out.innerHTML = h;
+      }
+    } catch (e) {
+      out.innerHTML = `<span class="fail">Python couldn't load in this browser (you might be offline or the school network might block it).</span>\n<span class="info">No problem: press Copy, run your code in IDLE or VS Code, and check your output matches the expected output. The model answer unlocks when the timer finishes or after 3 hints.</span>`;
+    }
+    q(".c-run").disabled = false;
+  };
+}
+
+/* ================= quizzes ================= */
+const BOOK_PICTURE = "the textbook tree (10 at the root; 5 and 12 below it; 3 and 8 below 5; 16 to the right of 12; 6 and 9 below 8; 15 to the left of 16)";
+const QUIZZES = {
+  1: [
+    {cmd:"Define", q:"Which statement defines a <b>leaf</b>?", opts:["A node on the bottom row of the tree","A node with no children","A node with exactly one child","The node at the top of the tree"], a:1, why:"A leaf is any node with no children. It does not have to be on the bottom row."},
+    {cmd:"Define", q:"What is an <b>edge</b> in a tree?", opts:["A node with no children","The link between a parent node and its child","The outermost node on each side","The number of levels in the tree"], a:1, why:"An edge is a connection between a parent and a child: one of the lines in the diagram. In code it is a reference (pointer) such as <code>left</code> or <code>right</code>."},
+    {cmd:"State", q:"State the BST property.", opts:["Each node's left child is smaller than it and its right child is larger","For every node, all values in its left subtree are smaller and all values in its right subtree are larger","The tree has the same number of nodes on the left and the right","Every node has exactly two children"], a:1, why:"The rule covers whole <b>subtrees</b>, not just direct children. A tree can pass the child-only check and still not be a BST."},
+    {cmd:"Sketch", q:"The values 50, 30, 70, 20, 40 are inserted in that order. Where is 40?", opts:["Left child of 30","Right child of 30","Left child of 70","Right child of 20"], a:1, why:"40 &lt; 50, go left to 30. 40 &gt; 30, go right: the right child of 30."},
+    {cmd:"Apply", q:"The names Ava, Alex and Bella are inserted into an empty BST in that order. Where does Alex go?", opts:["Left child of Ava","Right child of Ava","Left child of Bella","It can't go in: a BST can only store numbers"], a:0, why:"Text is compared alphabetically. Alex comes before Ava (l comes before v), so Alex is smaller and goes left. Bella comes after Ava, so it goes right."},
+    {cmd:"Identify", q:"Which insertion order produces the <b>tallest</b> tree?", opts:["4, 2, 6, 1, 3, 5, 7","4, 6, 2, 5, 7, 1, 3","1, 2, 3, 4, 5, 6, 7","4, 2, 1, 3, 6, 5, 7"], a:2, why:"Sorted input puts every new value to the right of the last, making a chain of height 7. The others all make a balanced tree of height 3."},
+    {cmd:"State", q:"A <b>balanced</b> BST holds about 1,000,000 values. Roughly how many comparisons does a search need in the worst case?", opts:["About 20","About 1,000","About 500,000","About 1,000,000"], a:0, why:"Each comparison rules out about half of what's left, so it is O(log n): log₂(1,000,000) ≈ 20."},
+    {cmd:"Explain", self:true, marks:3, q:"Explain why searching a balanced BST is more efficient than searching an unsorted list. <b>[3 marks]</b>", points:[
+      "In an unsorted list every item may have to be checked (linear search), which is O(n)",
+      "In a BST each comparison tells you whether to go left or right, so the other subtree is never searched",
+      "In a balanced BST this halves the remaining values at each step, so a search is O(log n): about 20 comparisons for 1,000,000 values"]}
+  ],
+  2: [
+    {cmd:"State", q:"What does an <b>in-order</b> traversal of any BST output?", opts:["The values in ascending order","The root first, then the leaves","The values in the order they were inserted","The leaves only"], a:0, why:"Left, Node, Right visits every smaller value before a node and every larger value after it, so the output is sorted."},
+    {cmd:"Trace", q:"The values 15, 10, 20, 8, 12 are inserted in that order. State the <b>pre-order</b> traversal.", opts:["8 10 12 15 20","15 10 8 12 20","8 12 10 20 15","15 20 10 12 8"], a:1, why:"Node, Left, Right: 15, then the whole left subtree (10, 8, 12), then the right subtree (20)."},
+    {cmd:"Trace", q:"Using the same tree, state the <b>post-order</b> traversal.", opts:["8 12 10 20 15","15 10 8 12 20","8 10 12 15 20","12 8 20 10 15"], a:0, why:"Left, Right, Node: 8, 12, then their parent 10, then 20, and the root 15 comes last."},
+    {cmd:"Identify", q:"Which traversal would you use to <b>delete every node</b> safely, removing children before their parents?", opts:["Pre-order","In-order","Post-order","Any of them"], a:2, why:"Post-order visits both subtrees before the node, so a node is only removed once all its children have gone."},
+    {cmd:"Trace", q:`Searching ${BOOK_PICTURE} for <b>11</b>: which nodes are compared with 11?`, opts:["10, 12","10, 5, 8, 9","10, 12, 16, 15","Every node"], a:0, why:"11 &gt; 10, go right to 12. 11 &lt; 12, go left: there's nothing there (None), so 11 is not in the tree. Only 2 comparisons."},
+    {cmd:"Describe", q:"In the Python <code>Node</code> class, what does <code>self.left</code> hold?", opts:["The value of the left child","A reference to the left child Node, or None","The number of nodes in the left subtree","A list of all values smaller than the node"], a:1, why:"<code>left</code> and <code>right</code> are references (pointers) to other Node objects, or <code>None</code> when there is no child."}
+  ],
+  3: [
+    {cmd:"Trace", q:`7 is inserted into ${BOOK_PICTURE}. Where does it go?`, opts:["Left child of 8","Right child of 6","Left child of 6","Right child of 5"], a:1, why:"7 &lt; 10 left, 7 &gt; 5 right, 7 &lt; 8 left to 6, 7 &gt; 6 right: the right child of 6."},
+    {cmd:"Describe", q:"How is a <b>leaf</b> deleted from a BST?", opts:["Its value is replaced with its parent's value","Its parent's link to it is set to None","The whole subtree is rebuilt","It is swapped with the root"], a:1, why:"A leaf has no children to look after, so you just remove the link from its parent."},
+    {cmd:"Trace", q:`12 is deleted from ${BOOK_PICTURE}. What happens?`, opts:["10's right link now points to 16","16 is copied into 12's node and 15 moves up","10's right link is set to None","15 replaces 12 and 16 is deleted"], a:0, why:"12 has one child (16), so its parent 10 is linked straight to 16. The subtree under 16 (15) comes with it."},
+    {cmd:"Identify", q:`What is the <b>in-order successor</b> of 10 in ${BOOK_PICTURE}?`, opts:["9","12","15","16"], a:1, why:"Go right once to 12, then left as far as possible. 12 has no left child, so the successor is 12. (9 is the in-order predecessor.)"},
+    {cmd:"Explain", q:"When deleting a node with two children, why is the in-order successor always easy to delete afterwards?", opts:["It is always a leaf","It never has a left child, so it is always case 1 or case 2","It is always the root","It is never in the right subtree"], a:1, why:"The successor is the left-most node of the right subtree. If it had a left child, that child would be smaller and would be the successor instead."},
+    {cmd:"Explain", self:true, marks:3, q:"Explain why replacing a deleted node's value with its in-order successor keeps the tree a valid BST. <b>[3 marks]</b>", points:[
+      "The in-order successor is the smallest value in the deleted node's right subtree",
+      "So it is larger than every value in the left subtree, and smaller than every other value remaining in the right subtree",
+      "Therefore, in the deleted node's position, the BST property (left subtree smaller, right subtree larger) still holds for every node"]}
+  ]
+};
+const answers = {1: [], 2: [], 3: []};
+const NEXT_PAGE = {1: 7, 2: 13, 3: 18};
+function renderQuiz(L, qi = 0){
+  const el = $("quiz" + L), QZ = QUIZZES[L];
+  if (qi >= QZ.length) {
+    const s = answers[L].reduce((a, x) => a + (x ? x.score : 0), 0), m = QZ.reduce((a, Q) => a + (Q.marks || 1), 0);
+    el.innerHTML = `<h3>Lesson ${L} complete!</h3><p style="font-size:20px">You scored <b>${s} / ${m}</b>.</p>
+      <div class="navrow"><button class="btn" id="qRetake${L}">↺ Retake this quiz</button><button class="btn primary" data-go="${NEXT_PAGE[L]}">${L < 3 ? `Start lesson ${L + 1} ▶` : "See my results ▶"}</button></div>`;
+    $("qRetake" + L).onclick = () => { answers[L] = []; renderQuiz(L, 0); };
+    return;
+  }
+  const Q = QZ[qi]; let selected = null;
+  let h = `<div class="qhead"><span><b>Question ${qi + 1}</b> of ${QZ.length}</span><span><span class="qtag">${Q.cmd}</span> <span class="qtag">${Q.marks || 1} mark${(Q.marks || 1) > 1 ? "s" : ""}</span></span></div>
+    <div class="progress"><div style="width:${qi / QZ.length * 100}%"></div></div><div class="qtext">${Q.q}</div>`;
+  if (!Q.self) h += `<div class="opts">${Q.opts.map((o, i) => `<button class="opt" data-i="${i}">${o}</button>`).join("")}</div><div class="navrow"><span></span><button class="btn primary qCheck" disabled>Check answer</button></div>`;
+  else h += `<textarea class="long" placeholder="Write your answer here, as you would in the exam…"></textarea><div class="navrow"><span></span><button class="btn primary qShow">Show mark scheme</button></div>`;
+  el.innerHTML = h;
+  const nextBtn = () => `<div class="navrow"><span></span><button class="btn primary qNext">${qi === QZ.length - 1 ? "Finish ▶" : "Next question ▶"}</button></div>`;
+  if (!Q.self) {
+    el.querySelectorAll(".opt").forEach(b => b.onclick = () => { el.querySelectorAll(".opt").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); selected = +b.dataset.i; el.querySelector(".qCheck").disabled = false; });
+    el.querySelector(".qCheck").onclick = () => {
+      const ok = selected === Q.a;
+      el.querySelectorAll(".opt").forEach((b, i) => { b.disabled = true; if (i === Q.a) b.classList.add("right"); else if (i === selected) b.classList.add("wrong"); });
+      answers[L][qi] = {score: ok ? 1 : 0, of: 1, given: Q.opts[selected]};
+      el.querySelector(".qCheck").parentElement.outerHTML = `<div class="why ${ok ? "good" : "bad"}">${ok ? "✓ <b>Correct!</b> " : "✗ <b>Not quite.</b> "}${Q.why}</div>` + nextBtn();
+      el.querySelector(".qNext").onclick = () => renderQuiz(L, qi + 1);
+    };
+  } else {
+    el.querySelector(".qShow").onclick = () => {
+      const ta = el.querySelector("textarea.long"), txt = ta.value.trim();
+      if (!txt && !confirm("You haven't written anything. Show the mark scheme anyway?")) return;
+      ta.readOnly = true;
+      el.querySelector(".qShow").parentElement.outerHTML = `<div class="ms"><b>Mark scheme:</b> tick each point your answer clearly makes (1 mark each). Be honest!${Q.points.map((p, i) => `<label><input type="checkbox" data-i="${i}"> <span>${p}</span></label>`).join("")}</div>` + nextBtn();
+      el.querySelector(".qNext").onclick = () => {
+        const s = [...el.querySelectorAll(".ms input")].filter(x => x.checked).length;
+        answers[L][qi] = {score: Math.min(s, Q.marks), of: Q.marks, given: txt || "(no answer)"};
+        renderQuiz(L, qi + 1);
+      };
+    };
+  }
+}
+
+/* ================= results ================= */
+function renderResults(){
+  const col = p => p >= 75 ? "var(--done)" : p >= 50 ? "var(--gold)" : "var(--warn)";
+  let tot = 0, max = 0;
+  const lessons = [1, 2, 3].map(L => {
+    const QZ = QUIZZES[L], A = answers[L];
+    const s = A.reduce((a, x) => a + (x ? x.score : 0), 0), m = QZ.reduce((a, Q, i) => a + (A[i] ? (Q.marks || 1) : 0), 0);
+    tot += s; max += m;
+    return {L, s, m, done: A.filter(Boolean).length === QZ.length};
+  });
+  const go2 = {1: 6, 2: 12, 3: 17};
+  let h = max ? `<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-top:8px"><div class="score-big" style="color:${col(tot / max * 100)}">${tot} / ${max}</div><div style="font-size:20px">quiz marks<br><span style="color:var(--muted);font-size:15px">${new Date().toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"})}</span></div></div>` : `<p>You haven't answered any quiz questions yet.</p>`;
+  const names = {1: "Lesson 1: BST basics", 2: "Lesson 2: search and traverse", 3: "Lesson 3: insert and delete"};
+  h += `<div class="areas">${lessons.map(x => { const p = x.m ? Math.round(x.s / x.m * 100) : 0; return `<div class="area"><b>${names[x.L]}</b><div class="pct" style="color:${x.m ? col(p) : "var(--muted)"}">${x.m ? `${x.s} / ${x.m}` : "Not started"}</div><div class="bar"><div style="width:${p}%;background:${col(p)}"></div></div>${!x.done || p < 75 ? `<button class="btn small noprint" style="margin-top:8px" data-go="${go2[x.L]}">${x.done ? "Revisit ▶" : "Go to quiz ▶"}</button>` : ""}</div>`; }).join("")}</div>`;
+  const it = [["terms", "Identify the parts"], ["valid", "Valid BST or not"], ["build", "Build it yourself"], ["search", "Searches traced with no mistakes"], ["trav", "Traversals traced with no mistakes"], ["delete", "Delete practice"]];
+  h += `<h3 style="margin-top:14px">Practice tasks (right first time)</h3><table class="cmp">${it.map(([k, n]) => `<tr><td>${n}</td><td>${score[k] ? `${score[k].first} / ${score[k].total}` : "not started"}</td></tr>`).join("")}</table>`;
+  h += `<p style="margin-top:12px"><b>Coding tasks:</b> ${[["node", "Node class"], ["search", "Search"], ["trav", "Traversals"], ["insert", "Insert"], ["delete", "Delete"]].map(([k, n]) => `${n} ${solved[k] ? "✓ passed" : "not passed in the browser"}`).join(" · ")}</p>`;
+  const wrong = [];
+  [1, 2, 3].forEach(L => QUIZZES[L].forEach((Q, i) => { const a = answers[L][i]; if (a && a.score < a.of) wrong.push([L, i, Q, a]); }));
+  if (wrong.length) {
+    h += `<h3 style="margin-top:16px">To review</h3>` + wrong.map(([L, i, Q, a]) => `<div class="card" style="padding:12px 16px;margin-bottom:10px"><b>L${L} Q${i + 1}.</b> ${Q.q}<br><span style="color:var(--warn)">You: ${esc(a.given)} (${a.score}/${a.of})</span><br>${Q.self ? `<span style="color:var(--done)">Mark scheme: ${Q.points.join("; ")}</span>` : `<span style="color:var(--done)">Answer: ${Q.opts[Q.a]}</span>`}</div>`).join("");
+  } else if (max) h += `<p style="color:var(--done);font-weight:700">Full marks on everything you've answered. Brilliant work!</p>`;
+  $("results").innerHTML = h;
+}
+$("name").oninput = () => $("printName").textContent = $("name").value;
+
+/* ================= init ================= */
+makeTask($("code-node"), "node");
+makeTask($("code-search"), "search");
+makeTask($("code-trav"), "trav");
+makeTask($("code-insert"), "insert");
+makeTask($("code-delete"), "delete");
+[1, 2, 3].forEach(L => renderQuiz(L));
+go(0);
+
+</script>
+</body>
+
+</html>
