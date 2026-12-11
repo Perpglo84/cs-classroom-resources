@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suitcase or Backpack? Static and Dynamic Data Structures Plenary (B2.2.1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@700&display=swap">
+<style>
+:root{--bg:#172033;--panel:#21304A;--line:#33466B;--ink:#fff;--soft:#C9D3E3;--gold:#F5C542;--static:#4F8BF5;--static-soft:#1E3566;--dyn:#F28C38;--dyn-soft:#5A3417;--good:#3FBF7F;--good-soft:#173A2E;--bad:#F07167;--bad-soft:#43212A}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",Arial,sans-serif}
+button{font:inherit;cursor:pointer;border:none}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:4px}
+h1,h2,h3{font-family:"Space Grotesk",Arial,sans-serif;margin:0}
+.wrap{max-width:1500px;margin:0 auto;padding:clamp(16px,2.5vw,36px);min-height:100vh;display:flex;flex-direction:column;gap:clamp(14px,2vh,24px)}
+.screen{display:none;flex:1;flex-direction:column;gap:clamp(14px,2vh,24px)}
+.screen.show{display:flex}
+.eyebrow{color:var(--gold);font-weight:700;letter-spacing:3px;font-size:clamp(14px,1.3vw,20px)}
+.big{background:var(--gold);color:#172033;font-weight:700;font-size:clamp(22px,2.2vw,34px);padding:16px 34px;border-radius:18px}
+.ghost{background:transparent;color:var(--soft);border:2px solid var(--line);font-size:clamp(16px,1.3vw,20px);padding:10px 18px;border-radius:14px}
+.big:disabled{opacity:.4;cursor:default}
+/* start */
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(20px,3vw,48px);align-items:center;flex:1}
+.hero h1{font-size:clamp(48px,6.5vw,104px);line-height:1;margin-top:10px}
+.hero p{font-size:clamp(20px,1.8vw,28px);color:var(--soft);line-height:1.45;margin:18px 0}
+.bags{display:flex;gap:24px;justify-content:center}
+.bag{flex:1;border-radius:28px;padding:26px 20px;text-align:center}
+.bag .ico{font-size:clamp(70px,8vw,130px);line-height:1}
+.bag h3{font-size:clamp(26px,2.4vw,38px);margin-top:10px}
+.bag p{margin:8px 0 0;font-size:clamp(16px,1.3vw,21px);color:var(--soft)}
+.bag.s{background:var(--static-soft);border:4px solid var(--static)}
+.bag.d{background:var(--dyn-soft);border:4px solid var(--dyn)}
+.teams{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin:10px 0 18px}
+.teams label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:18px;color:var(--soft)}
+.teams input{font:inherit;font-size:22px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:#fff;width:230px}
+.rounds{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.rounds span{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-size:18px}
+/* top bar */
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.roundname{font-size:clamp(22px,2vw,32px);font-weight:700;font-family:"Space Grotesk",Arial}
+.roundname small{display:block;font-family:"Atkinson Hyperlegible",Arial;font-weight:400;color:var(--soft);font-size:clamp(15px,1.2vw,19px)}
+.score{display:flex;gap:12px}
+.team{background:var(--panel);border:3px solid var(--line);border-radius:18px;padding:10px 20px;min-width:180px;text-align:center;transition:all .25s}
+.team .nm{font-size:clamp(16px,1.3vw,21px);color:var(--soft);font-weight:700}
+.team .pts{font-family:"JetBrains Mono",monospace;font-size:clamp(32px,3vw,48px)}
+.team.on{border-color:var(--gold);background:#3a3420;box-shadow:0 0 0 4px rgba(245,197,66,.25)}
+.team.on .nm::after{content:" · your turn";color:var(--gold)}
+.progress{height:10px;background:var(--panel);border-radius:6px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+/* question */
+.stage{flex:1;display:flex;flex-direction:column;gap:clamp(14px,2vh,22px)}
+.card{background:#fff;color:#172033;border-radius:24px;padding:clamp(20px,2.4vw,36px);font-size:clamp(28px,3vw,50px);font-weight:700;line-height:1.25;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .5s,opacity .5s;margin:0 auto;max-width:1150px;width:100%}
+.card .tag{display:block;font-size:clamp(15px,1.2vw,19px);font-weight:700;letter-spacing:2px;color:#6b7686;margin-bottom:8px}
+.card.flyS{transform:translate(-30%,60%) scale(.3);opacity:0}
+.card.flyD{transform:translate(30%,60%) scale(.3);opacity:0}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,28px)}
+.zone{border-radius:26px;padding:clamp(16px,2vh,26px);font-weight:700;font-size:clamp(26px,2.6vw,42px);color:#fff;display:flex;align-items:center;justify-content:center;gap:16px;min-height:clamp(110px,16vh,170px);transition:transform .15s}
+.zone .ico{font-size:clamp(50px,5vw,80px)}
+.zone small{display:block;font-size:clamp(15px,1.2vw,20px);font-weight:400;opacity:.9}
+.zone.s{background:var(--static-soft);border:5px solid var(--static)}
+.zone.d{background:var(--dyn-soft);border:5px solid var(--dyn)}
+.zone:not(:disabled):hover{transform:scale(1.02)}
+.zone:disabled{cursor:default}
+.zone.right{box-shadow:0 0 0 7px var(--good)}
+.zone.wrong{box-shadow:0 0 0 7px var(--bad);animation:shake .4s}
+.zone.dim{opacity:.35}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.opts{display:grid;grid-template-columns:1fr;gap:12px;max-width:1150px;margin:0 auto;width:100%}
+.opt{background:var(--panel);color:#fff;border:3px solid var(--line);border-radius:18px;padding:16px 22px;font-size:clamp(20px,1.8vw,28px);text-align:left;display:flex;gap:14px;align-items:center}
+.opt b{font-family:"JetBrains Mono",monospace;color:var(--gold)}
+.opt:not(:disabled):hover{border-color:var(--gold)}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,28px);max-width:1150px;margin:0 auto;width:100%}
+.tf button{border-radius:22px;font-size:clamp(30px,3vw,48px);font-weight:700;padding:clamp(20px,3vh,34px);color:#fff}
+.tf .t{background:var(--good-soft);border:5px solid var(--good)}
+.tf .f{background:var(--bad-soft);border:5px solid var(--bad)}
+.tf button.right{box-shadow:0 0 0 7px var(--gold)}
+.tf button.wrong{opacity:.4}
+.feedback{display:none;border-radius:20px;padding:clamp(14px,2vh,22px) clamp(18px,2vw,28px);font-size:clamp(20px,1.8vw,28px);line-height:1.4;max-width:1150px;margin:0 auto;width:100%}
+.feedback.show{display:block}
+.feedback.ok{background:var(--good-soft);border:3px solid var(--good)}
+.feedback.no{background:var(--bad-soft);border:3px solid var(--bad)}
+.feedback strong{font-family:"Space Grotesk",Arial}
+.feedback.ok strong{color:var(--good)} .feedback.no strong{color:var(--bad)}
+.mem{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center;font-size:clamp(15px,1.2vw,19px)}
+.mem i{font-style:normal;font-family:"JetBrains Mono",monospace;padding:6px 10px;border-radius:8px;background:#fff;color:#172033}
+.mem i.e{background:transparent;border:2px dashed #6b7686;color:#6b7686}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1150px;margin:0 auto;width:100%}
+.timer{font-family:"JetBrains Mono",monospace;font-size:clamp(22px,2vw,32px);color:var(--gold);min-width:90px}
+.timer.low{color:var(--bad)}
+/* end */
+.end{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.end h1{font-size:clamp(44px,5.5vw,90px)}
+.final{display:flex;gap:24px}
+.final .team{min-width:240px}
+.exit{background:var(--panel);border:3px solid var(--line);border-radius:22px;padding:22px 28px;max-width:1100px;text-align:left;font-size:clamp(20px,1.8vw,28px);line-height:1.45}
+.exit h3{color:var(--gold);font-size:clamp(22px,2vw,32px);margin-bottom:6px}
+.exit ul{margin:10px 0 0}
+.stage.compact{gap:12px}
+.stage.compact .card{font-size:clamp(22px,2.2vw,36px);padding:14px 24px}
+.stage.compact .zone{min-height:70px;font-size:clamp(20px,2vw,30px);padding:10px}
+.stage.compact .zone .ico{font-size:clamp(32px,3vw,46px)}
+.stage.compact .opt{padding:11px 20px;font-size:clamp(18px,1.6vw,25px)}
+.stage.compact .feedback{font-size:clamp(18px,1.6vw,24px);padding:12px 22px}
+[hidden]{display:none!important}
+@media (max-width:900px){.hero{grid-template-columns:1fr}.zones,.tf{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- START -->
+<section class="screen show" id="start">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">B2.2.1 PLENARY · STATIC AND DYNAMIC DATA STRUCTURES</div>
+      <h1>Suitcase or Backpack?</h1>
+      <p>A suitcase has fixed compartments: that's <b style="color:var(--static)">static</b>. A backpack stretches and shrinks: that's <b style="color:var(--dyn)">dynamic</b>. Two teams take turns. Every answer explains itself.</p>
+      <div class="teams">
+        <label>Team 1 <input id="t1" value="Left side" maxlength="18"></label>
+        <label>Team 2 <input id="t2" value="Right side" maxlength="18"></label>
+        <span style="color:var(--soft);font-size:17px;padding-bottom:12px">(leave Team 2 blank to play solo)</span>
+      </div>
+      <div class="rounds"><span>Round 1: Pack it (10)</span><span>Round 2: Pick the bag (6)</span><span>Round 3: Fact or fib? (6)</span><span>Exit question</span></div>
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <button class="big" id="go">Start ▶</button>
+        <label style="font-size:19px;color:var(--soft);display:flex;gap:8px;align-items:center"><input type="checkbox" id="useTimer" style="width:22px;height:22px"> 20-second timer per question</label>
+      </div>
+    </div>
+    <div class="bags">
+      <div class="bag s"><div class="ico">🧳</div><h3>Static</h3><p>Fixed size, set when it is created.<br>e.g. an array</p></div>
+      <div class="bag d"><div class="ico">🎒</div><h3>Dynamic</h3><p>Grows and shrinks while the program runs.<br>e.g. a linked list</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="game">
+  <div class="top">
+    <div class="roundname" id="rname"></div>
+    <div class="score" id="score"></div>
+  </div>
+  <div class="progress"><i id="bar"></i></div>
+  <div class="stage" id="stage"></div>
+</section>
+
+<!-- END -->
+<section class="screen" id="end">
+  <div class="end">
+    <div class="eyebrow">FINAL SCORES</div>
+    <h1 id="winner"></h1>
+    <div class="final" id="final"></div>
+    <div class="exit">
+      <h3>🎟️ Exit question: everyone answers on their own</h3>
+      <div>A music app stores a user's playlist. Songs are added, removed and moved around all the time. <b>Explain</b> whether a static or a dynamic data structure is more suitable, giving <b>one advantage</b> and <b>one disadvantage</b> of your choice. <b>[3 marks]</b></div>
+      <button class="ghost" id="showMs" style="margin-top:14px">Show mark scheme</button>
+      <ul id="ms" hidden>
+        <li><b>Dynamic</b>, because the number of songs changes frequently and can't be predicted.</li>
+        <li><b>Advantage:</b> it can grow and shrink at runtime, so there is no overflow and no wasted unused space; inserting or removing a song doesn't mean shifting the others.</li>
+        <li><b>Disadvantage:</b> extra memory is needed for pointers, and getting to a song may mean traversing from the start (no direct index access), so it can be slower.</li>
+      </ul>
+    </div>
+    <div style="display:flex;gap:14px"><button class="big" id="again">Play again</button></div>
+  </div>
+</section>
+
+</div>
+<script>
+const $ = id => document.getElementById(id);
+
+/* ---------- questions ---------- */
+const R1 = [
+  {t:"Its size is fixed when it is created", a:"s", e:"A static structure is given a set size up front, and it can't change while the program runs."},
+  {t:"It can grow and shrink while the program runs", a:"d", e:"Dynamic structures request more memory as items are added and release it as they're removed."},
+  {t:"An array", a:"s", e:"The classic static structure: a fixed number of slots, side by side in memory.", mem:"contig"},
+  {t:"A linked list", a:"d", e:"Each node holds a pointer to the next, so nodes can be added or removed anywhere in memory.", mem:"linked"},
+  {t:"Items are stored next to each other (contiguous) in memory", a:"s", e:"Because the slots sit side by side, the computer can work out exactly where item n is.", mem:"contig"},
+  {t:"Items can be scattered around memory, joined by pointers", a:"d", e:"Memory is allocated as needed, wherever there is space, so pointers link the items together.", mem:"linked"},
+  {t:"Fast, direct access to any item using its index", a:"s", e:"Contiguous storage means item 50 can be found straight away. A linked list would have to follow 50 pointers."},
+  {t:"Extra memory is needed to store pointers", a:"d", e:"Each node stores its data and a reference to the next node. That reference is extra overhead."},
+  {t:"Can overflow if you try to store more items than it has space for", a:"s", e:"A fixed size means there is a hard limit. Go past it and you get an overflow error."},
+  {t:"Inserting an item in the middle is easy: just change a couple of pointers", a:"d", e:"In an array you'd have to shift every later item along. In a linked list you just re-link two nodes."}
+];
+const R2 = [
+  {t:"The 12 months of the year in a calendar app", a:"s",
+   r:["The number of items is known and never changes","Months are added and removed regularly","It needs pointers to link each month"], ra:0,
+   e:"There are always exactly 12 months, so a fixed size wastes nothing, and fast index access (month 3 = March) is a bonus."},
+  {t:"Items in an online shopping cart", a:"d",
+   r:["The cart always holds exactly 10 items","Items are added and removed, and the number is unpredictable","Direct index access is the most important need"], ra:1,
+   e:"Shoppers keep adding and removing items, so the structure must grow and shrink. A fixed size would either waste space or overflow."},
+  {t:"The 64 squares of a chessboard in a chess game", a:"s",
+   r:["The board size is fixed, and squares are looked up by position","New squares are added during the game","It saves memory by using pointers"], ra:0,
+   e:"A chessboard is always 8 × 8. Static storage with direct access, like board[row][col], is fast and simple."},
+  {t:"Messages in a busy group chat", a:"d",
+   r:["Messages arrive constantly and the total can't be predicted","Chats are limited to 100 messages","Static structures can't store text"], ra:0,
+   e:"New messages keep arriving, so the size is unknown and keeps growing. A dynamic structure adapts at runtime."},
+  {t:"The step counts for the last 7 days on a fitness watch with very little memory", a:"s",
+   r:["The number of days keeps growing","A fixed, predictable amount of data on a device with limited memory","Dynamic structures are always faster"], ra:1,
+   e:"Embedded devices like watches have little memory and predictable data, so a static structure avoids pointer overhead and wasted space."},
+  {t:"A to-do list app where tasks are often inserted in the middle", a:"d",
+   r:["Tasks are only ever added at the end","Inserting in the middle is efficient: no shifting of other items","It needs fast access by index above all else"], ra:1,
+   e:"A dynamic structure such as a linked list can insert a task anywhere by changing pointers, without shifting the rest."}
+];
+const R3 = [
+  {t:"A linked list lets you jump straight to the 50th item using its index.", a:false,
+   e:"<b>Fib!</b> A linked list has no direct index access. You must start at the head and follow 49 pointers to reach item 50."},
+  {t:"A static data structure's size is fixed when it is created.", a:true,
+   e:"<b>Fact.</b> That's what makes it static: the memory is allocated up front and the size can't change at runtime."},
+  {t:"Dynamic data structures never use any extra memory.", a:false,
+   e:"<b>Fib!</b> They don't leave unused slots, but every node stores a pointer as well as its data. That's memory overhead."},
+  {t:"Inserting into the middle of an array may mean shifting other elements along.", a:true,
+   e:"<b>Fact.</b> The slots are contiguous, so to make a gap every later element has to move one place along."},
+  {t:"The elements of a linked list must be stored next to each other in memory.", a:false,
+   e:"<b>Fib!</b> Linked list nodes can be anywhere in memory. The pointers are what keep them in order."},
+  {t:"If you give an array far more space than you need, memory is wasted.", a:true,
+   e:"<b>Fact.</b> A static structure reserves all of its space up front, even the slots you never use."}
+];
+const ALL = [...R1.map(q => ({...q, round:1})), ...R2.map(q => ({...q, round:2})), ...R3.map(q => ({...q, round:3}))];
+const ROUND_INFO = {
+  1: ["Round 1: Pack it", "Does it belong in the suitcase (static) or the backpack (dynamic)? 1 point"],
+  2: ["Round 2: Pick the bag", "Choose the bag, then the best reason. 1 point each"],
+  3: ["Round 3: Fact or fib?", "Is the statement true or false? 1 point"]
+};
+
+/* ---------- state ---------- */
+let names = [], pts = [0, 0], turn = 0, qi = 0, timer = null;
+const solo = () => names.length === 1;
+
+function scoreboard(){
+  $("score").innerHTML = names.map((n, i) => `<div class="team ${i === turn && !solo() ? "on" : ""}"><div class="nm">${esc(n)}</div><div class="pts">${pts[i]}</div></div>`).join("");
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.toggle("show", s.id === id)); }
+
+function startTimer(onEnd){
+  stopTimer();
+  if (!$("useTimer").checked) return;
+  let left = 20; const el = document.querySelector(".timer");
+  el.textContent = "⏱ 20";
+  timer = setInterval(() => { left--; el.textContent = "⏱ " + left; el.classList.toggle("low", left <= 5); if (left <= 0) { stopTimer(); onEnd(); } }, 1000);
+}
+function stopTimer(){ clearInterval(timer); timer = null; }
+
+function memHTML(kind){
+  if (kind === "contig") return `<div class="mem">Memory: <i>12</i><i>7</i><i>30</i><i>4</i><i class="e">free</i><i class="e">free</i> ← slots side by side, fixed number</div>`;
+  if (kind === "linked") return `<div class="mem">Memory: <i>12 →</i><i class="e">other data</i><i>7 →</i><i class="e">other data</i><i class="e">other data</i><i>30 → None</i> ← nodes anywhere, linked by pointers</div>`;
+  return "";
+}
+
+function award(ok, pointsNow = 1){ if (ok) pts[turn] += pointsNow; scoreboard(); }
+function nextTurn(){ if (!solo()) turn = 1 - turn; }
+
+function render(){
+  const Q = ALL[qi];
+  $("rname").innerHTML = `${ROUND_INFO[Q.round][0]}<small>${ROUND_INFO[Q.round][1]}</small>`;
+  $("bar").style.width = (qi / ALL.length * 100) + "%";
+  scoreboard();
+  const who = solo() ? "" : `<b style="color:var(--gold)">${esc(names[turn])}</b>, `;
+  const num = ALL.filter(x => x.round === Q.round).indexOf(Q) + 1, tot = ALL.filter(x => x.round === Q.round).length;
+  let h = `<div class="card" id="qcard"><span class="tag">${Q.round === 3 ? "FACT OR FIB?" : Q.round === 2 ? "SCENARIO" : "PACK IT"} · ${num} OF ${tot}</span>${Q.t}</div>`;
+  if (Q.round === 1 || Q.round === 2) {
+    h += `<div style="text-align:center;font-size:clamp(18px,1.6vw,26px);color:var(--soft)">${who}${Q.round === 1 ? "which bag does this belong in?" : "which bag would you pick?"}</div>
+      <div class="zones" style="max-width:1150px;margin:0 auto;width:100%">
+        <button class="zone s" data-a="s"><span class="ico">🧳</span><span>Static<small>Suitcase</small></span></button>
+        <button class="zone d" data-a="d"><span class="ico">🎒</span><span>Dynamic<small>Backpack</small></span></button>
+      </div><div id="reasons"></div>`;
+  } else {
+    h += `<div style="text-align:center;font-size:clamp(18px,1.6vw,26px);color:var(--soft)">${who}fact or fib?</div>
+      <div class="tf"><button class="t" data-a="true">✓ Fact</button><button class="f" data-a="false">✗ Fib</button></div>`;
+  }
+  h += `<div class="feedback" id="fb"></div><div class="navrow"><span class="timer"></span><button class="big" id="next" hidden>Next ▶</button></div>`;
+  $("stage").classList.remove("compact");
+  $("stage").innerHTML = h;
+  if (Q.round === 3) document.querySelectorAll(".tf button").forEach(b => b.onclick = () => answerTF(b.dataset.a === "true"));
+  else document.querySelectorAll(".zone").forEach(b => b.onclick = () => answerBag(b.dataset.a));
+  $("next").onclick = next;
+  startTimer(() => Q.round === 3 ? answerTF(null) : answerBag(null));
+}
+
+function finishQ(){ stopTimer(); $("next").hidden = false; $("next").focus(); }
+
+function answerBag(a){
+  const Q = ALL[qi], ok = a === Q.a, name = Q.a === "s" ? "static (suitcase)" : "dynamic (backpack)";
+  stopTimer();
+  document.querySelectorAll(".zone").forEach(z => { z.disabled = true; if (z.dataset.a === Q.a) z.classList.add("right"); else if (z.dataset.a === a) z.classList.add("wrong"); else z.classList.add("dim"); });
+  award(ok);
+  if (ok) $("qcard").classList.add(Q.a === "s" ? "flyS" : "flyD");
+  if (Q.round === 1) {
+    showFb(ok, `${ok ? "Correct! +1." : a === null ? "Time's up!" : "Not this time."} It's <b>${name}</b>. ${Q.e}${memHTML(Q.mem)}`);
+    finishQ();
+  } else {
+    // round 2: now choose the reason (same team, second point)
+    setTimeout(() => { $("qcard").classList.remove("flyS", "flyD"); $("stage").classList.add("compact"); }, ok ? 650 : 0);
+    $("reasons").innerHTML = `<div style="text-align:center;font-size:clamp(18px,1.6vw,26px);color:var(--soft);margin-bottom:10px">${ok ? "✓ Right bag! +1. " : a === null ? "Time's up! " : `✗ It's ${name}. `}Now, <b style="color:#fff">why?</b> Pick the best reason for another point.</div>
+      <div class="opts">${Q.r.map((r, i) => `<button class="opt" data-i="${i}"><b>${"ABC"[i]}</b>${r}</button>`).join("")}</div>`;
+    document.querySelectorAll(".opt").forEach(b => b.onclick = () => answerReason(+b.dataset.i));
+    startTimer(() => answerReason(null));
+  }
+}
+function answerReason(i){
+  const Q = ALL[qi], ok = i === Q.ra;
+  stopTimer();
+  document.querySelectorAll(".opt").forEach((b, j) => { b.disabled = true; if (j === Q.ra) b.classList.add("right"); else if (j === i) b.classList.add("wrong"); });
+  award(ok);
+  showFb(ok, `${ok ? "Great reasoning! +1." : i === null ? "Time's up!" : "Not quite."} ${Q.e}`);
+  finishQ();
+}
+function answerTF(a){
+  const Q = ALL[qi], ok = a === Q.a;
+  stopTimer();
+  document.querySelectorAll(".tf button").forEach(b => { b.disabled = true; const v = b.dataset.a === "true"; if (v === Q.a) b.classList.add("right"); else b.classList.add("wrong"); });
+  award(ok);
+  showFb(ok, `${ok ? "+1! " : a === null ? "Time's up! " : "Not this time! "}${Q.e}`);
+  finishQ();
+}
+function showFb(ok, html){ const f = $("fb"); f.className = "feedback show " + (ok ? "ok" : "no"); f.innerHTML = `<strong>${ok ? "✓ " : "✗ "}</strong>${html}`; }
+
+function next(){
+  qi++; nextTurn();
+  if (qi < ALL.length) render(); else finish();
+}
+function finish(){
+  stopTimer();
+  $("final").innerHTML = names.map((n, i) => `<div class="team"><div class="nm">${esc(n)}</div><div class="pts">${pts[i]}</div></div>`).join("");
+  const max = R1.length + R2.length * 2 + R3.length;
+  $("winner").textContent = solo() ? `You scored ${pts[0]} out of ${max}!` : pts[0] === pts[1] ? "It's a draw! 🤝" : `🏆 ${names[pts[0] > pts[1] ? 0 : 1]} win!`;
+  $("ms").hidden = true; $("showMs").textContent = "Show mark scheme";
+  show("end");
+}
+
+$("go").onclick = () => {
+  names = [$("t1").value.trim() || "Team 1"]; if ($("t2").value.trim()) names.push($("t2").value.trim());
+  pts = [0, 0]; turn = 0; qi = 0;
+  show("game"); render();
+};
+$("again").onclick = () => show("start");
+$("showMs").onclick = () => { const h = $("ms").hidden; $("ms").hidden = !h; $("showMs").textContent = h ? "Hide mark scheme" : "Show mark scheme"; };
+document.addEventListener("keydown", e => { if (e.key === "Enter" && !$("next")?.hidden && $("game").classList.contains("show") && document.activeElement !== $("next")) { $("next")?.click(); } });
+</script>
+</body>
+</html>
