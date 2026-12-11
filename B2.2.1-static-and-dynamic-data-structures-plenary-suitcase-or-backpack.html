@@ -105,6 +105,43 @@ h1,h2,h3{font-family:"Space Grotesk",Arial,sans-serif;margin:0}
 .stage.compact .zone .ico{font-size:clamp(32px,3vw,46px)}
 .stage.compact .opt{padding:11px 20px;font-size:clamp(18px,1.6vw,25px)}
 .stage.compact .feedback{font-size:clamp(18px,1.6vw,24px);padding:12px 22px}
+
+/* v2 */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.4vw,18px);max-width:1400px;margin:0 auto;width:100%}
+.tile{background:#fff;color:#172033;border-radius:20px;padding:clamp(12px,1.6vh,20px);display:flex;flex-direction:column;gap:12px;justify-content:space-between;border:5px solid #fff;transition:all .2s}
+.tile .tx{font-weight:700;font-size:clamp(20px,1.7vw,28px);line-height:1.25;text-align:center}
+.tile .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile .pick button{border-radius:12px;padding:10px 6px;font-weight:700;font-size:clamp(16px,1.3vw,21px);color:#fff;opacity:.55}
+.tile .pick .ps{background:var(--static)} .tile .pick .pd{background:var(--dyn)}
+.tile .pick button.on{opacity:1;box-shadow:0 0 0 4px #172033}
+.tile.s{border-color:var(--static)} .tile.d{border-color:var(--dyn)}
+.tile.ok{border-color:var(--good);background:#e3f6ec} .tile.bad{border-color:var(--bad);background:#fde7e5}
+.tile .why{font-size:clamp(15px,1.15vw,18px);line-height:1.35;color:#33405a}
+.chunks{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:1300px;margin:0 auto}
+.chunk{background:#fff;color:#172033;border-radius:16px;padding:16px 22px;font-size:clamp(26px,2.6vw,42px);font-weight:700;border:5px solid #fff}
+.chunk:not(:disabled):hover{border-color:var(--gold)}
+.chunk.right{border-color:var(--bad);background:#fde7e5;text-decoration:line-through;text-decoration-color:var(--bad)}
+.chunk.wrong{border-color:#9aa6b5;opacity:.6}
+.chunk:disabled{cursor:default}
+.memrow{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:4px auto}
+.memrow .cell{display:flex;flex-direction:column;align-items:center;gap:4px}
+.memrow .cell b{font-family:"JetBrains Mono",monospace;font-size:clamp(24px,2.4vw,38px);background:#fff;color:#172033;border-radius:12px;min-width:clamp(56px,5vw,80px);padding:10px 12px;text-align:center}
+.memrow .cell b.e{background:transparent;border:3px dashed #8a94a3;color:#8a94a3}
+.memrow .cell small{color:var(--soft);font-family:"JetBrains Mono",monospace;font-size:clamp(14px,1.1vw,18px)}
+.memrow .arrow{font-size:clamp(26px,2.4vw,38px);color:var(--gold);font-weight:700}
+.memrow .node{display:flex;border-radius:12px;overflow:hidden;font-family:"JetBrains Mono",monospace;font-size:clamp(22px,2.1vw,34px)}
+.memrow .node b{background:#fff;color:#172033;padding:10px 14px}
+.memrow .node i{background:#C9D3E3;color:#172033;padding:10px 10px;font-style:normal;font-size:.7em;display:flex;align-items:center}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.4vw,20px);max-width:1000px;margin:0 auto;width:100%}
+.nums button{background:var(--panel);border:4px solid var(--line);color:#fff;border-radius:20px;font-family:"JetBrains Mono",monospace;font-size:clamp(40px,4vw,64px);padding:14px}
+.nums button:not(:disabled):hover{border-color:var(--gold)}
+.nums button.right{border-color:var(--good);background:var(--good-soft)} .nums button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.nums button:disabled{cursor:default}
+.steal{background:#3a3420;border:3px solid var(--gold);border-radius:16px;padding:10px 18px;font-size:clamp(18px,1.5vw,24px);text-align:center;max-width:1150px;margin:0 auto;width:100%}
+.ready{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.ready h2{font-size:clamp(40px,4.5vw,72px)}
+.ready p{font-size:clamp(20px,1.8vw,28px);color:var(--soft);max-width:1000px;margin:0}
+@media (max-width:1000px){.tiles{grid-template-columns:1fr 1fr}.nums{grid-template-columns:1fr 1fr}}
 [hidden]{display:none!important}
 @media (max-width:900px){.hero{grid-template-columns:1fr}.zones,.tf{grid-template-columns:1fr}}
 </style>
@@ -118,16 +155,16 @@ h1,h2,h3{font-family:"Space Grotesk",Arial,sans-serif;margin:0}
     <div>
       <div class="eyebrow">B2.2.1 PLENARY · STATIC AND DYNAMIC DATA STRUCTURES</div>
       <h1>Suitcase or Backpack?</h1>
-      <p>A suitcase has fixed compartments: that's <b style="color:var(--static)">static</b>. A backpack stretches and shrinks: that's <b style="color:var(--dyn)">dynamic</b>. Two teams take turns. Every answer explains itself.</p>
+      <p>A suitcase has fixed compartments: that's <b style="color:var(--static)">static</b>. A backpack stretches and shrinks: that's <b style="color:var(--dyn)">dynamic</b>. Two teams take turns, and wrong answers can be stolen. Every answer explains itself, and the questions are shuffled every time you play.</p>
       <div class="teams">
         <label>Team 1 <input id="t1" value="Left side" maxlength="18"></label>
         <label>Team 2 <input id="t2" value="Right side" maxlength="18"></label>
         <span style="color:var(--soft);font-size:17px;padding-bottom:12px">(leave Team 2 blank to play solo)</span>
       </div>
-      <div class="rounds"><span>Round 1: Pack it (10)</span><span>Round 2: Pick the bag (6)</span><span>Round 3: Fact or fib? (6)</span><span>Exit question</span></div>
+      <div class="rounds"><span>1 · Packing frenzy</span><span>2 · Pick the bag and say why</span><span>3 · Spot the error</span><span>4 · Memory race</span><span>Exit question</span></div>
       <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
         <button class="big" id="go">Start ▶</button>
-        <label style="font-size:19px;color:var(--soft);display:flex;gap:8px;align-items:center"><input type="checkbox" id="useTimer" style="width:22px;height:22px"> 20-second timer per question</label>
+        <label style="font-size:19px;color:var(--soft);display:flex;gap:8px;align-items:center"><input type="checkbox" id="useTimer" style="width:22px;height:22px"> 25-second timer per question (the frenzy is always timed)</label>
       </div>
     </div>
     <div class="bags">
@@ -170,175 +207,246 @@ h1,h2,h3{font-family:"Space Grotesk",Arial,sans-serif;margin:0}
 </div>
 <script>
 const $ = id => document.getElementById(id);
-
-/* ---------- questions ---------- */
-const R1 = [
-  {t:"Its size is fixed when it is created", a:"s", e:"A static structure is given a set size up front, and it can't change while the program runs."},
-  {t:"It can grow and shrink while the program runs", a:"d", e:"Dynamic structures request more memory as items are added and release it as they're removed."},
-  {t:"An array", a:"s", e:"The classic static structure: a fixed number of slots, side by side in memory.", mem:"contig"},
-  {t:"A linked list", a:"d", e:"Each node holds a pointer to the next, so nodes can be added or removed anywhere in memory.", mem:"linked"},
-  {t:"Items are stored next to each other (contiguous) in memory", a:"s", e:"Because the slots sit side by side, the computer can work out exactly where item n is.", mem:"contig"},
-  {t:"Items can be scattered around memory, joined by pointers", a:"d", e:"Memory is allocated as needed, wherever there is space, so pointers link the items together.", mem:"linked"},
-  {t:"Fast, direct access to any item using its index", a:"s", e:"Contiguous storage means item 50 can be found straight away. A linked list would have to follow 50 pointers."},
-  {t:"Extra memory is needed to store pointers", a:"d", e:"Each node stores its data and a reference to the next node. That reference is extra overhead."},
-  {t:"Can overflow if you try to store more items than it has space for", a:"s", e:"A fixed size means there is a hard limit. Go past it and you get an overflow error."},
-  {t:"Inserting an item in the middle is easy: just change a couple of pointers", a:"d", e:"In an array you'd have to shift every later item along. In a linked list you just re-link two nodes."}
-];
-const R2 = [
-  {t:"The 12 months of the year in a calendar app", a:"s",
-   r:["The number of items is known and never changes","Months are added and removed regularly","It needs pointers to link each month"], ra:0,
-   e:"There are always exactly 12 months, so a fixed size wastes nothing, and fast index access (month 3 = March) is a bonus."},
-  {t:"Items in an online shopping cart", a:"d",
-   r:["The cart always holds exactly 10 items","Items are added and removed, and the number is unpredictable","Direct index access is the most important need"], ra:1,
-   e:"Shoppers keep adding and removing items, so the structure must grow and shrink. A fixed size would either waste space or overflow."},
-  {t:"The 64 squares of a chessboard in a chess game", a:"s",
-   r:["The board size is fixed, and squares are looked up by position","New squares are added during the game","It saves memory by using pointers"], ra:0,
-   e:"A chessboard is always 8 × 8. Static storage with direct access, like board[row][col], is fast and simple."},
-  {t:"Messages in a busy group chat", a:"d",
-   r:["Messages arrive constantly and the total can't be predicted","Chats are limited to 100 messages","Static structures can't store text"], ra:0,
-   e:"New messages keep arriving, so the size is unknown and keeps growing. A dynamic structure adapts at runtime."},
-  {t:"The step counts for the last 7 days on a fitness watch with very little memory", a:"s",
-   r:["The number of days keeps growing","A fixed, predictable amount of data on a device with limited memory","Dynamic structures are always faster"], ra:1,
-   e:"Embedded devices like watches have little memory and predictable data, so a static structure avoids pointer overhead and wasted space."},
-  {t:"A to-do list app where tasks are often inserted in the middle", a:"d",
-   r:["Tasks are only ever added at the end","Inserting in the middle is efficient: no shifting of other items","It needs fast access by index above all else"], ra:1,
-   e:"A dynamic structure such as a linked list can insert a task anywhere by changing pointers, without shifting the rest."}
-];
-const R3 = [
-  {t:"A linked list lets you jump straight to the 50th item using its index.", a:false,
-   e:"<b>Fib!</b> A linked list has no direct index access. You must start at the head and follow 49 pointers to reach item 50."},
-  {t:"A static data structure's size is fixed when it is created.", a:true,
-   e:"<b>Fact.</b> That's what makes it static: the memory is allocated up front and the size can't change at runtime."},
-  {t:"Dynamic data structures never use any extra memory.", a:false,
-   e:"<b>Fib!</b> They don't leave unused slots, but every node stores a pointer as well as its data. That's memory overhead."},
-  {t:"Inserting into the middle of an array may mean shifting other elements along.", a:true,
-   e:"<b>Fact.</b> The slots are contiguous, so to make a gap every later element has to move one place along."},
-  {t:"The elements of a linked list must be stored next to each other in memory.", a:false,
-   e:"<b>Fib!</b> Linked list nodes can be anywhere in memory. The pointers are what keep them in order."},
-  {t:"If you give an array far more space than you need, memory is wasted.", a:true,
-   e:"<b>Fact.</b> A static structure reserves all of its space up front, even the slots you never use."}
-];
-const ALL = [...R1.map(q => ({...q, round:1})), ...R2.map(q => ({...q, round:2})), ...R3.map(q => ({...q, round:3}))];
-const ROUND_INFO = {
-  1: ["Round 1: Pack it", "Does it belong in the suitcase (static) or the backpack (dynamic)? 1 point"],
-  2: ["Round 2: Pick the bag", "Choose the bag, then the best reason. 1 point each"],
-  3: ["Round 3: Fact or fib?", "Is the statement true or false? 1 point"]
-};
-
-/* ---------- state ---------- */
-let names = [], pts = [0, 0], turn = 0, qi = 0, timer = null;
-const solo = () => names.length === 1;
-
-function scoreboard(){
-  $("score").innerHTML = names.map((n, i) => `<div class="team ${i === turn && !solo() ? "on" : ""}"><div class="nm">${esc(n)}</div><div class="pts">${pts[i]}</div></div>`).join("");
-}
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.toggle("show", s.id === id)); }
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-function startTimer(onEnd){
+/* ---------- content ---------- */
+const FRENZY = [
+  ["Its size is fixed when it is created", "s", "Memory is reserved up front; the size can't change at runtime."],
+  ["An array", "s", "The classic static structure: a fixed number of slots."],
+  ["Items sit side by side (contiguous) in memory", "s", "Contiguous slots let the computer calculate where any item is."],
+  ["Jump straight to any item using its index", "s", "Address = start + index × item size, so access is direct."],
+  ["Can overflow when it is full", "s", "A fixed size is a hard limit; storing more causes an overflow."],
+  ["Wastes memory if you make it too big", "s", "Unused slots are still reserved."],
+  ["Simple to implement and understand", "s", "No pointers to manage, just a block of slots."],
+  ["Suits embedded systems with little memory and predictable data", "s", "Fixed, predictable data with no pointer overhead."],
+  ["Grows and shrinks while the program runs", "d", "Memory is requested and released at runtime."],
+  ["A linked list", "d", "Each node points to the next, so nodes are added and removed as needed."],
+  ["Nodes are scattered in memory, joined by pointers", "d", "Memory is allocated wherever there is space; pointers keep the order."],
+  ["Each item needs extra memory for a pointer", "d", "Storing the link to the next node is memory overhead."],
+  ["Inserting in the middle just means changing pointers", "d", "No shifting: re-link the neighbouring nodes."],
+  ["To reach an item you must traverse from the start", "d", "There's no index arithmetic; follow the pointers one by one."],
+  ["Suits data that changes size unpredictably", "d", "It adapts to however many items there are."],
+  ["Memory is allocated only when it is needed", "d", "No unused slots are reserved in advance."]
+];
+const SCEN = [
+  {t:"The 12 months of the year in a calendar app", a:"s", r:["The number of items is known and never changes","Months are added and removed regularly","It needs pointers to link each month"], ra:0, e:"Always exactly 12, so a fixed size wastes nothing, and month 3 can be read directly by index."},
+  {t:"Items in an online shopping cart", a:"d", r:["The cart always holds exactly 10 items","Items are added and removed, and the number is unpredictable","Direct index access is the most important need"], ra:1, e:"Shoppers keep adding and removing items, so a fixed size would waste space or overflow."},
+  {t:"The 64 squares of a chessboard in a chess game", a:"s", r:["New squares are added during the game","It saves memory by using pointers","The board size is fixed, and squares are looked up by position"], ra:2, e:"Always 8 × 8, so direct access like board[row][col] is fast and simple."},
+  {t:"Messages in a busy group chat", a:"d", r:["Chats are limited to 100 messages","Messages keep arriving and the total can't be predicted","Static structures can't store text"], ra:1, e:"The size is unknown and keeps growing, so it needs to grow at runtime."},
+  {t:"Step counts for the last 7 days on a fitness watch with very little memory", a:"s", r:["A fixed, predictable amount of data on a device with limited memory","The number of days keeps growing","Dynamic structures are always faster"], ra:0, e:"Embedded devices have little memory and predictable data, so pointer overhead would be wasted."},
+  {t:"A to-do list where tasks are often inserted in the middle", a:"d", r:["Tasks are only ever added at the end","It needs fast access by index above all else","Inserting in the middle is efficient: no shifting of other items"], ra:2, e:"A linked list can insert anywhere by changing pointers, without shifting the rest."},
+  {t:"Seat bookings for a 200-seat theatre", a:"s", r:["The number of seats is fixed, and each seat number maps to an index","Seats are constantly being built and removed","Static structures use pointers"], ra:0, e:"The theatre always has 200 seats, so seat 57 can be found directly at its index."},
+  {t:"Customer records in a company database that keeps growing", a:"d", r:["The number of customers is fixed","The data grows and changes, so the size can't be predicted","Linked lists allow direct index access"], ra:1, e:"Databases handle growing, changing data, so they need structures that resize at runtime."}
+];
+const ERRORS = [
+  {c:["In a linked list,", "you can jump straight to the 50th node", "if you know its position."], w:1, f:["you must follow pointers from the head to the 50th node","you can store every node side by side","you can never add new nodes"], fa:0, fixed:"In a linked list, you must follow pointers from the head to reach the 50th node, even if you know its position.", e:"There is no direct index access: you visit the nodes one at a time."},
+  {c:["A linked list", "is the classic example of a static data structure,", "with a fixed number of slots."], w:0, f:["A queue","An array","A pointer"], fa:1, fixed:"An array is the classic example of a static data structure, with a fixed number of slots.", e:"A linked list is dynamic: it grows and shrinks at runtime."},
+  {c:["Dynamic structures", "give the fastest direct access to any item,", "because their items sit side by side in memory."], w:0, f:["Static structures","Linked lists","All data structures"], fa:0, fixed:"Static structures give the fastest direct access to any item, because their items sit side by side in memory.", e:"Contiguous slots let the computer calculate any item's address straight away."},
+  {c:["Static structures suit the 12 months of the year,", "because their size is fixed", "and every item needs extra memory for a pointer."], w:2, f:["and they can grow at runtime.","and no memory is needed for pointers.","and they are stored in scattered nodes."], fa:1, fixed:"Static structures suit the 12 months of the year, because their size is fixed and no memory is needed for pointers.", e:"Arrays store just the data; it's linked lists that need pointers."},
+  {c:["Inserting into the middle of a linked list", "is efficient,", "because every later node must shift along."], w:2, f:["because the list has a fixed size.","because only a couple of pointers change.","because nodes are side by side."], fa:1, fixed:"Inserting into the middle of a linked list is efficient, because only a couple of pointers change.", e:"Nothing shifts: you just re-link the neighbouring nodes."},
+  {c:["To read an item in an array,", "the computer works out its address", "by following pointers from the first item."], w:2, f:["by searching every item in turn.","using the start address and the index.","by resizing the array."], fa:1, fixed:"To read an item in an array, the computer works out its address using the start address and the index.", e:"Address = start + index × item size, so access is direct."},
+  {c:["Dynamic structures", "use less memory per item than arrays,", "because each node stores a pointer."], w:1, f:["always overflow when full,","are stored contiguously,","use more memory per item than arrays,"], fa:2, fixed:"Dynamic structures use more memory per item than arrays, because each node stores a pointer.", e:"The pointer in every node is extra memory overhead."},
+  {c:["Linked list nodes", "must be stored next to each other", "and are joined by pointers."], w:1, f:["must be the same size as an array","can be stored anywhere in memory","are always kept sorted"], fa:1, fixed:"Linked list nodes can be stored anywhere in memory and are joined by pointers.", e:"The pointers are what keep scattered nodes in order."}
+];
+const ARR = (vals, size) => `<div class="memrow">${Array.from({length:size}, (_, i) => `<div class="cell"><b class="${vals[i] === undefined ? "e" : ""}">${vals[i] ?? " "}</b><small>[${i}]</small></div>`).join("")}</div>`;
+const LL = vals => `<div class="memrow"><span style="color:var(--soft);font-size:clamp(16px,1.3vw,20px)">head →</span>${vals.map((v, i) => `<span class="node"><b>${v}</b><i>${i < vals.length - 1 ? "next" : "None"}</i></span>${i < vals.length - 1 ? '<span class="arrow">→</span>' : ""}`).join("")}</div>`;
+const RACE = [
+  {t:"This array has space for 7 items. To insert <b>15</b> at index 1, how many items must shift one place to the right?", d:() => ARR([12,7,30,4,9],7), o:[1,3,4,6], a:4, e:"7, 30, 4 and 9 all move up one slot to make a gap at index 1. That's 4 shifts: inserting into the middle of an array is slow."},
+  {t:"Starting at the first node (12), how many <i>next</i> pointers must you follow to reach <b>4</b>?", d:() => LL([12,7,30,4,9]), o:[1,3,4,5], a:3, e:"12 → 7 → 30 → 4: 3 pointers. There's no shortcut: no direct index access."},
+  {t:"How many steps does it take to read the item at index 3 of this array?", d:() => ARR([12,7,30,4,9],5), o:[1,3,4,5], a:1, e:"Just 1. The address is calculated directly (start + 3 × item size), however long the array is."},
+  {t:"To delete <b>30</b> from this linked list, how many existing pointers must be changed?", d:() => LL([12,7,30,4,9]), o:[0,1,2,3], a:1, e:"Just 1: 7's next pointer is changed to point at 4. Nothing else moves."},
+  {t:"This array was created with space for 8 items. How many slots are reserved but unused?", d:() => ARR([12,7,30,4,9],8), o:[0,3,5,8], a:3, e:"3 empty slots are reserved even though they're not used: wasted memory, a drawback of static structures."},
+  {t:"A linked list holds 1,000 nodes. In the <b>worst case</b>, how many nodes must be visited to find a value?", d:() => LL([12,7,"…",9]), o:[1,10,500,1000], a:1000, e:"The value could be the last node, or missing altogether, so all 1,000 nodes may need visiting."}
+];
+
+/* ---------- game state ---------- */
+let names = [], pts = [0, 0], turn = 0, steps = [], si = 0, timer = null;
+const solo = () => names.length === 1;
+const other = () => 1 - turn;
+function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.toggle("show", s.id === id)); }
+function scoreboard(){ $("score").innerHTML = names.map((n, i) => `<div class="team ${i === turn && !solo() ? "on" : ""}"><div class="nm">${esc(n)}</div><div class="pts">${pts[i]}</div></div>`).join(""); }
+function add(team, n = 1){ pts[team] += n; scoreboard(); }
+function startTimer(sec, onEnd, force){
   stopTimer();
-  if (!$("useTimer").checked) return;
-  let left = 20; const el = document.querySelector(".timer");
-  el.textContent = "⏱ 20";
+  if (!force && !$("useTimer").checked) return;
+  let left = sec; const el = document.querySelector(".timer"); if (!el) return;
+  el.textContent = "⏱ " + left;
   timer = setInterval(() => { left--; el.textContent = "⏱ " + left; el.classList.toggle("low", left <= 5); if (left <= 0) { stopTimer(); onEnd(); } }, 1000);
 }
 function stopTimer(){ clearInterval(timer); timer = null; }
+const ROUNDS = {
+  1: ["Round 1: Packing frenzy", "Sort your hand into the right bag before the clock runs out. 1 point per card"],
+  2: ["Round 2: Pick the bag and say why", "1 point for the bag, 1 for the reason. Wrong bag? The other team can steal the reason"],
+  3: ["Round 3: Spot the error", "Every statement has ONE mistake. Tap it (1 point), then choose the fix (1 point)"],
+  4: ["Round 4: Memory race", "Count it out on the diagram. Wrong? The other team can steal"]
+};
+function header(r){ $("rname").innerHTML = `${ROUNDS[r][0]}<small>${ROUNDS[r][1]}</small>`; $("bar").style.width = (si / steps.length * 100) + "%"; scoreboard(); }
+const who = () => solo() ? "" : `<b style="color:var(--gold)">${esc(names[turn])}</b>, `;
+function fb(ok, html){ return `<div class="feedback show ${ok ? "ok" : "no"}"><strong>${ok ? "✓ " : "✗ "}</strong>${html}</div>`; }
+function nextBtn(label = "Next ▶"){ return `<div class="navrow"><span class="timer"></span><button class="big" id="next">${label}</button></div>`; }
+function bindNext(){ $("next").onclick = () => { stopTimer(); si++; if (si < steps.length) steps[si](); else finish(); }; $("next").focus(); }
 
-function memHTML(kind){
-  if (kind === "contig") return `<div class="mem">Memory: <i>12</i><i>7</i><i>30</i><i>4</i><i class="e">free</i><i class="e">free</i> ← slots side by side, fixed number</div>`;
-  if (kind === "linked") return `<div class="mem">Memory: <i>12 →</i><i class="e">other data</i><i>7 →</i><i class="e">other data</i><i class="e">other data</i><i>30 → None</i> ← nodes anywhere, linked by pointers</div>`;
-  return "";
-}
-
-function award(ok, pointsNow = 1){ if (ok) pts[turn] += pointsNow; scoreboard(); }
-function nextTurn(){ if (!solo()) turn = 1 - turn; }
-
-function render(){
-  const Q = ALL[qi];
-  $("rname").innerHTML = `${ROUND_INFO[Q.round][0]}<small>${ROUND_INFO[Q.round][1]}</small>`;
-  $("bar").style.width = (qi / ALL.length * 100) + "%";
-  scoreboard();
-  const who = solo() ? "" : `<b style="color:var(--gold)">${esc(names[turn])}</b>, `;
-  const num = ALL.filter(x => x.round === Q.round).indexOf(Q) + 1, tot = ALL.filter(x => x.round === Q.round).length;
-  let h = `<div class="card" id="qcard"><span class="tag">${Q.round === 3 ? "FACT OR FIB?" : Q.round === 2 ? "SCENARIO" : "PACK IT"} · ${num} OF ${tot}</span>${Q.t}</div>`;
-  if (Q.round === 1 || Q.round === 2) {
-    h += `<div style="text-align:center;font-size:clamp(18px,1.6vw,26px);color:var(--soft)">${who}${Q.round === 1 ? "which bag does this belong in?" : "which bag would you pick?"}</div>
-      <div class="zones" style="max-width:1150px;margin:0 auto;width:100%">
-        <button class="zone s" data-a="s"><span class="ico">🧳</span><span>Static<small>Suitcase</small></span></button>
-        <button class="zone d" data-a="d"><span class="ico">🎒</span><span>Dynamic<small>Backpack</small></span></button>
-      </div><div id="reasons"></div>`;
-  } else {
-    h += `<div style="text-align:center;font-size:clamp(18px,1.6vw,26px);color:var(--soft)">${who}fact or fib?</div>
-      <div class="tf"><button class="t" data-a="true">✓ Fact</button><button class="f" data-a="false">✗ Fib</button></div>`;
+/* ---------- build a game ---------- */
+function newGame(){
+  names = [$("t1").value.trim() || "Team 1"]; if ($("t2").value.trim()) names.push($("t2").value.trim());
+  pts = [0, 0]; turn = 0; si = 0; steps = [];
+  const teams = names.length;
+  // round 1: deal a balanced random hand of 6 per team
+  const S = shuffle(FRENZY.filter(f => f[1] === "s")), D = shuffle(FRENZY.filter(f => f[1] === "d"));
+  for (let t = 0; t < teams; t++) {
+    const nS = 2 + Math.floor(Math.random() * 3); // 2-4 static cards, so the mix can't be guessed
+    const hand = shuffle([...S.splice(0, nS), ...D.splice(0, 6 - nS)]);
+    steps.push(() => readyScreen(t, hand));
   }
-  h += `<div class="feedback" id="fb"></div><div class="navrow"><span class="timer"></span><button class="big" id="next" hidden>Next ▶</button></div>`;
-  $("stage").classList.remove("compact");
-  $("stage").innerHTML = h;
-  if (Q.round === 3) document.querySelectorAll(".tf button").forEach(b => b.onclick = () => answerTF(b.dataset.a === "true"));
-  else document.querySelectorAll(".zone").forEach(b => b.onclick = () => answerBag(b.dataset.a));
-  $("next").onclick = next;
-  startTimer(() => Q.round === 3 ? answerTF(null) : answerBag(null));
+  // round 2: 4 random scenarios
+  let sc; do { sc = shuffle(SCEN).slice(0, 4); } while (sc.every(q => q.a === sc[0].a) || sc.every((q, i) => i === 0 || q.a !== sc[i - 1].a));
+  sc.forEach((q, i) => steps.push(() => scenario(q, i % teams)));
+  // round 3: 4 random error statements, with the fix options shuffled
+  let errs; do { errs = shuffle(ERRORS).slice(0, 4); } while (new Set(errs.map(q => q.w)).size < 3);
+  errs.forEach((q, i) => steps.push(() => spot(q, i % teams)));
+  // round 4: 4 random memory questions
+  shuffle(RACE).slice(0, 4).forEach((q, i) => steps.push(() => race(q, i % teams)));
+  show("game"); steps[0]();
 }
 
-function finishQ(){ stopTimer(); $("next").hidden = false; $("next").focus(); }
+/* ---------- round 1: frenzy ---------- */
+function readyScreen(t, hand){
+  turn = t; header(1);
+  $("stage").innerHTML = `<div class="ready"><div class="eyebrow">PACKING FRENZY</div><h2>${solo() ? "Ready?" : esc(names[t]) + ", get ready!"}</h2>
+    <p>You'll get <b>6 cards</b>. For each one, tap <b style="color:var(--static)">🧳 Static</b> or <b style="color:var(--dyn)">🎒 Dynamic</b>. You have <b>45 seconds</b>, and you can change your mind until you lock in. ${solo() ? "" : "The other team must stay silent!"}</p>
+    <button class="big" id="goF">Deal the cards ▶</button></div>`;
+  $("goF").onclick = () => frenzy(t, hand);
+}
+function frenzy(t, hand){
+  const picks = {};
+  $("stage").innerHTML = `<div style="text-align:center;font-size:clamp(18px,1.6vw,26px);color:var(--soft)">${who()}sort every card, then press <b style="color:#fff">Lock in</b>.</div>
+    <div class="tiles">${hand.map((c, i) => `<div class="tile" data-i="${i}"><div class="tx">${c[0]}</div><div class="pick"><button class="ps" data-v="s">🧳 Static</button><button class="pd" data-v="d">🎒 Dynamic</button></div></div>`).join("")}</div>
+    <div class="navrow"><span class="timer"></span><button class="big" id="lock">Lock in 🔒</button></div>`;
+  document.querySelectorAll(".tile").forEach(tile => tile.querySelectorAll(".pick button").forEach(b => b.onclick = () => {
+    picks[tile.dataset.i] = b.dataset.v;
+    tile.querySelectorAll(".pick button").forEach(x => x.classList.toggle("on", x === b));
+    tile.className = "tile " + b.dataset.v;
+  }));
+  const lock = () => {
+    stopTimer();
+    let got = 0;
+    document.querySelectorAll(".tile").forEach(tile => {
+      const c = hand[tile.dataset.i], ok = picks[tile.dataset.i] === c[1]; if (ok) got++;
+      tile.className = "tile " + (ok ? "ok" : "bad");
+      tile.querySelector(".pick").outerHTML = `<div class="why"><b>${ok ? "✓" : "✗"} ${c[1] === "s" ? "🧳 Static" : "🎒 Dynamic"}.</b> ${c[2]}</div>`;
+    });
+    add(t, got);
+    document.querySelector(".navrow").outerHTML = fb(got >= 4, `<b>${got} out of 6</b> packed correctly${got === 6 ? ". Perfect packing!" : got >= 4 ? ". Nice work!" : ". Read the explanations on the red cards."}`) + nextBtn();
+    bindNext();
+  };
+  $("lock").onclick = lock;
+  startTimer(45, lock, true);
+}
 
-function answerBag(a){
-  const Q = ALL[qi], ok = a === Q.a, name = Q.a === "s" ? "static (suitcase)" : "dynamic (backpack)";
-  stopTimer();
-  document.querySelectorAll(".zone").forEach(z => { z.disabled = true; if (z.dataset.a === Q.a) z.classList.add("right"); else if (z.dataset.a === a) z.classList.add("wrong"); else z.classList.add("dim"); });
-  award(ok);
-  if (ok) $("qcard").classList.add(Q.a === "s" ? "flyS" : "flyD");
-  if (Q.round === 1) {
-    showFb(ok, `${ok ? "Correct! +1." : a === null ? "Time's up!" : "Not this time."} It's <b>${name}</b>. ${Q.e}${memHTML(Q.mem)}`);
-    finishQ();
-  } else {
-    // round 2: now choose the reason (same team, second point)
-    setTimeout(() => { $("qcard").classList.remove("flyS", "flyD"); $("stage").classList.add("compact"); }, ok ? 650 : 0);
-    $("reasons").innerHTML = `<div style="text-align:center;font-size:clamp(18px,1.6vw,26px);color:var(--soft);margin-bottom:10px">${ok ? "✓ Right bag! +1. " : a === null ? "Time's up! " : `✗ It's ${name}. `}Now, <b style="color:#fff">why?</b> Pick the best reason for another point.</div>
-      <div class="opts">${Q.r.map((r, i) => `<button class="opt" data-i="${i}"><b>${"ABC"[i]}</b>${r}</button>`).join("")}</div>`;
-    document.querySelectorAll(".opt").forEach(b => b.onclick = () => answerReason(+b.dataset.i));
-    startTimer(() => answerReason(null));
-  }
+/* ---------- round 2: scenario + reason, with steal ---------- */
+function scenario(q, t){
+  turn = t; header(2);
+  const order = shuffle([0, 1, 2]);
+  $("stage").innerHTML = `<div class="card"><span class="tag">SCENARIO</span>${q.t}</div>
+    <div style="text-align:center;font-size:clamp(18px,1.6vw,26px);color:var(--soft)">${who()}which bag would you pick?</div>
+    <div class="zones" style="max-width:1150px;margin:0 auto;width:100%"><button class="zone s" data-a="s"><span class="ico">🧳</span><span>Static<small>Suitcase</small></span></button><button class="zone d" data-a="d"><span class="ico">🎒</span><span>Dynamic<small>Backpack</small></span></button></div>
+    <div id="reasons"></div><div id="fbx"></div><div class="navrow"><span class="timer"></span></div>`;
+  const reasonStage = (team, intro) => {
+    $("stage").classList.add("compact");
+    $("reasons").innerHTML = `<div class="${team === turn ? "" : "steal"}" style="text-align:center;font-size:clamp(18px,1.6vw,26px);color:var(--soft);margin-bottom:10px">${intro}</div>
+      <div class="opts">${order.map((ri, k) => `<button class="opt" data-i="${ri}"><b>${"ABC"[k]}</b>${q.r[ri]}</button>`).join("")}</div>`;
+    document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      stopTimer();
+      const i = +b.dataset.i, ok = i === q.ra;
+      document.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (+x.dataset.i === q.ra) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); });
+      if (ok) add(team);
+      $("fbx").innerHTML = fb(ok, `${ok ? (team === turn ? "Great reasoning! +1. " : `Stolen! +1 to ${esc(names[team])}. `) : "Not quite. "}${q.e}`);
+      document.querySelector(".navrow").outerHTML = nextBtn(); bindNext();
+    });
+    startTimer(25, () => document.querySelectorAll(".opt")[0] && (document.querySelectorAll(".opt").forEach(x => x.disabled = true), $("fbx").innerHTML = fb(false, "Time's up! " + q.e), document.querySelector(".navrow").outerHTML = nextBtn(), bindNext()));
+  };
+  document.querySelectorAll(".zone").forEach(z => z.onclick = () => {
+    stopTimer();
+    const ok = z.dataset.a === q.a, name = q.a === "s" ? "static (suitcase)" : "dynamic (backpack)";
+    document.querySelectorAll(".zone").forEach(x => { x.disabled = true; if (x.dataset.a === q.a) x.classList.add("right"); else if (x === z) x.classList.add("wrong"); else x.classList.add("dim"); });
+    if (ok) { add(turn); reasonStage(turn, `✓ Right bag! +1. Now, <b style="color:#fff">why?</b> Pick the best reason for another point.`); }
+    else if (!solo()) reasonStage(other(), `✗ It's <b>${name}</b>. <b style="color:var(--gold)">${esc(names[other()])}, steal!</b> Pick the best reason for 1 point.`);
+    else reasonStage(turn, `✗ It's <b>${name}</b>. Can you still pick the best reason? 1 point.`);
+  });
+  startTimer(25, () => { document.querySelectorAll(".zone").forEach(x => { x.disabled = true; if (x.dataset.a === q.a) x.classList.add("right"); }); if (!solo()) reasonStage(other(), `⏱ Time's up! <b style="color:var(--gold)">${esc(names[other()])}, steal!</b> Pick the best reason.`); else reasonStage(turn, "⏱ Time's up! Pick the best reason."); });
 }
-function answerReason(i){
-  const Q = ALL[qi], ok = i === Q.ra;
-  stopTimer();
-  document.querySelectorAll(".opt").forEach((b, j) => { b.disabled = true; if (j === Q.ra) b.classList.add("right"); else if (j === i) b.classList.add("wrong"); });
-  award(ok);
-  showFb(ok, `${ok ? "Great reasoning! +1." : i === null ? "Time's up!" : "Not quite."} ${Q.e}`);
-  finishQ();
-}
-function answerTF(a){
-  const Q = ALL[qi], ok = a === Q.a;
-  stopTimer();
-  document.querySelectorAll(".tf button").forEach(b => { b.disabled = true; const v = b.dataset.a === "true"; if (v === Q.a) b.classList.add("right"); else b.classList.add("wrong"); });
-  award(ok);
-  showFb(ok, `${ok ? "+1! " : a === null ? "Time's up! " : "Not this time! "}${Q.e}`);
-  finishQ();
-}
-function showFb(ok, html){ const f = $("fb"); f.className = "feedback show " + (ok ? "ok" : "no"); f.innerHTML = `<strong>${ok ? "✓ " : "✗ "}</strong>${html}`; }
 
-function next(){
-  qi++; nextTurn();
-  if (qi < ALL.length) render(); else finish();
+/* ---------- round 3: spot the error ---------- */
+function spot(q, t){
+  turn = t; header(3);
+  const order = shuffle([0, 1, 2]);
+  $("stage").innerHTML = `<div style="text-align:center;font-size:clamp(18px,1.6vw,26px);color:var(--soft)">${who()}this statement contains <b style="color:#fff">one mistake</b>. Tap the part that's wrong.</div>
+    <div class="chunks">${q.c.map((c, i) => `<button class="chunk" data-i="${i}">${c}</button>`).join("")}</div>
+    <div id="fixes"></div><div id="fbx"></div><div class="navrow"><span class="timer"></span></div>`;
+  const fixStage = () => {
+    $("fixes").innerHTML = `<div style="text-align:center;font-size:clamp(18px,1.6vw,26px);color:var(--soft);margin:6px 0 10px">Now choose the correction that makes it true:</div>
+      <div class="opts">${order.map((fi, k) => `<button class="opt" data-i="${fi}"><b>${"ABC"[k]}</b>${q.f[fi]}</button>`).join("")}</div>`;
+    document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      stopTimer();
+      const ok = +b.dataset.i === q.fa;
+      document.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (+x.dataset.i === q.fa) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); });
+      if (ok) add(turn);
+      $("fbx").innerHTML = fb(ok, `${ok ? "+1! " : "Not quite. "}<b>Corrected:</b> “${q.fixed}” ${q.e}`);
+      document.querySelector(".navrow").outerHTML = nextBtn(); bindNext();
+    });
+    startTimer(25, () => { document.querySelectorAll(".opt").forEach(x => x.disabled = true); $("fbx").innerHTML = fb(false, "Time's up! " + q.e); document.querySelector(".navrow").outerHTML = nextBtn(); bindNext(); });
+  };
+  document.querySelectorAll(".chunk").forEach(b => b.onclick = () => {
+    stopTimer();
+    const ok = +b.dataset.i === q.w;
+    document.querySelectorAll(".chunk").forEach(x => { x.disabled = true; if (+x.dataset.i === q.w) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); });
+    if (ok) add(turn);
+    $("fbx").innerHTML = "";
+    $("fixes").insertAdjacentHTML("beforebegin", `<div style="text-align:center;font-size:clamp(18px,1.6vw,26px)">${ok ? "✓ Spotted it! +1." : "✗ The mistake is the part crossed out in red."}</div>`);
+    fixStage();
+  });
+  startTimer(25, () => { document.querySelectorAll(".chunk").forEach(x => { x.disabled = true; if (+x.dataset.i === q.w) x.classList.add("right"); }); fixStage(); });
 }
+
+/* ---------- round 4: memory race, with steal ---------- */
+function race(q, t){
+  turn = t; header(4);
+  const opts = shuffle(q.o);
+  $("stage").innerHTML = `<div class="card" style="font-size:clamp(24px,2.4vw,40px)"><span class="tag">MEMORY RACE</span>${q.t}</div>
+    ${q.d()}
+    <div style="text-align:center;font-size:clamp(18px,1.6vw,26px);color:var(--soft)" id="raceWho">${who()}what's your answer?</div>
+    <div class="nums">${opts.map(o => `<button data-v="${o}">${o.toLocaleString("en-GB")}</button>`).join("")}</div>
+    <div id="fbx"></div><div class="navrow"><span class="timer"></span></div>`;
+  let stealing = false;
+  const end = (ok, team, prefix) => {
+    stopTimer();
+    document.querySelectorAll(".nums button").forEach(x => { x.disabled = true; if (+x.dataset.v === q.a) x.classList.add("right"); });
+    if (ok) add(team);
+    $("fbx").innerHTML = fb(ok, prefix + q.e);
+    document.querySelector(".navrow").outerHTML = nextBtn(); bindNext();
+  };
+  document.querySelectorAll(".nums button").forEach(b => b.onclick = () => {
+    const ok = +b.dataset.v === q.a;
+    if (ok) return end(true, stealing ? other() : turn, stealing ? `Stolen! +1 to ${esc(names[other()])}. ` : "Correct! +1. ");
+    b.classList.add("wrong"); b.disabled = true;
+    if (!stealing && !solo()) { stealing = true; stopTimer(); $("raceWho").innerHTML = `<span class="steal" style="display:inline-block">✗ Not ${b.dataset.v}. <b style="color:var(--gold)">${esc(names[other()])}, steal!</b></span>`; startTimer(25, () => end(false, 0, "Time's up! ")); }
+    else end(false, 0, `Not ${b.dataset.v}. `);
+  });
+  startTimer(25, () => { if (!solo()) { stealing = true; $("raceWho").innerHTML = `<span class="steal" style="display:inline-block">⏱ Time's up! <b style="color:var(--gold)">${esc(names[other()])}, steal!</b></span>`; startTimer(25, () => end(false, 0, "Time's up! ")); } else end(false, 0, "Time's up! "); });
+}
+
+/* ---------- end ---------- */
 function finish(){
   stopTimer();
   $("final").innerHTML = names.map((n, i) => `<div class="team"><div class="nm">${esc(n)}</div><div class="pts">${pts[i]}</div></div>`).join("");
-  const max = R1.length + R2.length * 2 + R3.length;
-  $("winner").textContent = solo() ? `You scored ${pts[0]} out of ${max}!` : pts[0] === pts[1] ? "It's a draw! 🤝" : `🏆 ${names[pts[0] > pts[1] ? 0 : 1]} win!`;
+  $("winner").textContent = solo() ? `You scored ${pts[0]}!` : pts[0] === pts[1] ? "It's a draw! 🤝" : `🏆 ${names[pts[0] > pts[1] ? 0 : 1]} win!`;
   $("ms").hidden = true; $("showMs").textContent = "Show mark scheme";
   show("end");
 }
-
-$("go").onclick = () => {
-  names = [$("t1").value.trim() || "Team 1"]; if ($("t2").value.trim()) names.push($("t2").value.trim());
-  pts = [0, 0]; turn = 0; qi = 0;
-  show("game"); render();
-};
+$("go").onclick = newGame;
 $("again").onclick = () => show("start");
 $("showMs").onclick = () => { const h = $("ms").hidden; $("ms").hidden = !h; $("showMs").textContent = h ? "Hide mark scheme" : "Show mark scheme"; };
-document.addEventListener("keydown", e => { if (e.key === "Enter" && !$("next")?.hidden && $("game").classList.contains("show") && document.activeElement !== $("next")) { $("next")?.click(); } });
 </script>
 </body>
 </html>
